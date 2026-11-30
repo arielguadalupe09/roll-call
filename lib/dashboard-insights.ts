@@ -247,3 +247,75 @@ export function computeInsights(stats: ClassStats[]): Insight[] {
 
   return insights;
 }
+
+/** Monday of the week a "YYYY-MM-DD" date falls in, as "YYYY-MM-DD" (pure date math, no timezone). */
+export function weekStartOf(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  const t = Date.UTC(y, m - 1, d);
+  const dow = new Date(t).getUTCDay(); // 0 = Sunday
+  return new Date(t - ((dow + 6) % 7) * DAY_MS).toISOString().slice(0, 10);
+}
+
+type ClassAttendanceInput = { students: Student[]; attendance: Attendance[] };
+
+/**
+ * Attendance rate per week across every class, oldest to newest -- the
+ * Dashboard's trend chart. Each class contributes (students x its own
+ * sessions that week) to the denominator, so a big class weighs more than a
+ * small one, same as pooling every check-in. Keeps the latest `maxWeeks`
+ * weeks that had at least one session.
+ */
+export function computeWeeklySeries(
+  classes: ClassAttendanceInput[],
+  maxWeeks = 12,
+): { date: string; rate: number; sessions: number }[] {
+  const expected = new Map<string, number>();
+  const attended = new Map<string, number>();
+  const sessions = new Map<string, number>();
+
+  for (const c of classes) {
+    if (c.students.length === 0) continue;
+    for (const date of new Set(c.attendance.map((a) => a.date))) {
+      const week = weekStartOf(date);
+      expected.set(week, (expected.get(week) ?? 0) + c.students.length);
+      sessions.set(week, (sessions.get(week) ?? 0) + 1);
+    }
+    for (const a of c.attendance) {
+      if (!isAttended(a)) continue;
+      const week = weekStartOf(a.date);
+      attended.set(week, (attended.get(week) ?? 0) + 1);
+    }
+  }
+
+  return Array.from(expected.keys())
+    .sort()
+    .slice(-maxWeeks)
+    .map((week) => ({
+      date: week,
+      rate: Math.min(1, (attended.get(week) ?? 0) / expected.get(week)!),
+      sessions: sessions.get(week) ?? 0,
+    }));
+}
+
+export type StatusMix = { present: number; late: number; excused: number; absent: number };
+
+/**
+ * How every expected check-in (students x sessions, per class) turned out.
+ * A student with no attendance row for a session counts as absent, the
+ * same way the attendance rate treats them.
+ */
+export function computeStatusMix(classes: ClassAttendanceInput[]): StatusMix {
+  const mix: StatusMix = { present: 0, late: 0, excused: 0, absent: 0 };
+  let expected = 0;
+  for (const c of classes) {
+    if (c.students.length === 0) continue;
+    expected += c.students.length * new Set(c.attendance.map((a) => a.date)).size;
+    for (const a of c.attendance) {
+      if (a.status === "present") mix.present += 1;
+      else if (a.status === "late") mix.late += 1;
+      else if (a.status === "excused") mix.excused += 1;
+    }
+  }
+  mix.absent = Math.max(0, expected - mix.present - mix.late - mix.excused);
+  return mix;
+}

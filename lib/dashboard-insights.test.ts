@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   computeClassStats,
   computeInsights,
+  computeStatusMix,
   computeStudentActivityCounts,
+  computeWeeklySeries,
+  weekStartOf,
   type ClassStats,
 } from "./dashboard-insights";
 import type { Attendance, ClassRow, GradingConfig, Student } from "./types";
@@ -227,5 +230,63 @@ describe("computeInsights", () => {
   it("returns no insights for a fully healthy, fully configured class", () => {
     const insights = computeInsights([stat({ studentCount: 10, attendanceRate: 0.95 })]);
     expect(insights).toEqual([]);
+  });
+});
+
+// --- weekly trend + status mix ---
+
+const bareStudent = (id: string): Student => ({ id }) as Student;
+const weekAtt = (student_id: string, date: string, status: Attendance["status"] = "present"): Attendance =>
+  ({ id: `${student_id}-${date}`, class_id: "c", student_id, date, status }) as Attendance;
+
+describe("weekStartOf", () => {
+  it("returns the Monday of the week", () => {
+    expect(weekStartOf("2026-11-30")).toBe("2026-11-30"); // Monday
+    expect(weekStartOf("2026-11-29")).toBe("2026-11-23"); // Sunday
+    expect(weekStartOf("2026-11-25")).toBe("2026-11-23");
+    expect(weekStartOf("2026-03-01")).toBe("2026-02-23"); // across a month boundary
+  });
+});
+
+describe("computeWeeklySeries", () => {
+  it("pools classes, weighting by students x sessions", () => {
+    const a = {
+      students: [bareStudent("a1"), bareStudent("a2")],
+      attendance: [weekAtt("a1", "2026-11-23"), weekAtt("a2", "2026-11-23", "late"), weekAtt("a1", "2026-11-25")],
+    };
+    const b = {
+      students: [bareStudent("b1"), bareStudent("b2"), bareStudent("b3"), bareStudent("b4")],
+      attendance: [weekAtt("b1", "2026-11-24"), weekAtt("b2", "2026-11-24", "absent"), weekAtt("b1", "2026-11-30")],
+    };
+    const series = computeWeeklySeries([a, b]);
+    // Week of 11-23: a has 2 sessions x 2 students = 4, b has 1 x 4 = 4; attended 3 + 1 = 4.
+    expect(series).toEqual([
+      { date: "2026-11-23", rate: 0.5, sessions: 3 },
+      { date: "2026-11-30", rate: 0.25, sessions: 1 },
+    ]);
+  });
+
+  it("keeps only the latest weeks and skips empty classes", () => {
+    const c = {
+      students: [bareStudent("s")],
+      attendance: ["2026-11-02", "2026-11-09", "2026-11-16"].map((d) => weekAtt("s", d)),
+    };
+    const empty = { students: [], attendance: [weekAtt("x", "2026-10-01")] };
+    expect(computeWeeklySeries([c, empty], 2).map((p) => p.date)).toEqual(["2026-11-09", "2026-11-16"]);
+  });
+});
+
+describe("computeStatusMix", () => {
+  it("counts missing rows as absent", () => {
+    const c = {
+      students: [bareStudent("a"), bareStudent("b"), bareStudent("c")],
+      attendance: [
+        weekAtt("a", "2026-11-23"),
+        weekAtt("b", "2026-11-23", "late"),
+        weekAtt("a", "2026-11-24", "excused"),
+        weekAtt("b", "2026-11-24", "absent"),
+      ],
+    };
+    expect(computeStatusMix([c])).toEqual({ present: 1, late: 1, excused: 1, absent: 3 });
   });
 });

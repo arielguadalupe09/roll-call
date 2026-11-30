@@ -33,8 +33,7 @@ export default function ClassAnalytics({
         </div>
 
         <div className="min-w-[12rem] flex-1">
-          <p className="mb-1 text-sm text-ink/70">Attendance per session</p>
-          <SessionTrendChart series={sessionSeries} />
+          <SessionTrendChart series={sessionSeries} title="Attendance per session" />
         </div>
       </div>
 

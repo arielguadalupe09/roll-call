@@ -1,34 +1,74 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { LOW_ATTENDANCE_THRESHOLD } from "@/lib/dashboard-insights";
-import { tierFor, TIER_BG, type Tier } from "@/lib/chart-tiers";
-import { ChartTooltip } from "@/app/_components/chart-tooltip";
+import { tierFor, type Tier } from "@/lib/chart-tiers";
 import { TierLegend } from "@/app/_components/chart-legend";
 
 function shortDate(date: string): string {
   return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-const GRIDLINES = [0, 50, 100];
+const GRIDLINES = [0, 25, 50, 100];
 
-// Two-tone bars: a pale full-height column (100%) behind the solid fill,
-// both from the same palette hue -- navy on slate-light, gold on gold-soft.
-const GHOST_BG: Record<Tier, string> = {
-  good: "bg-slate-light",
-  warning: "bg-slate-light",
-  critical: "bg-gold-soft",
+// Each point gets an equal column, capped so a few points sit as a compact,
+// centered group (bar ~55% of its column, max 24px) instead of spreading
+// across the whole plot. The x-axis reuses the same columns so dates stay
+// under their bars.
+const COLUMN_MAX = "max-w-12";
+
+// Same navy/gold duotone as TIER_BG (lib/chart-tiers.ts), as bars (rounded tops, near-square base) with
+// a vertical gradient: full tone at the baseline, fading lighter toward the
+// cap. Literal class names so Tailwind's scanner generates them.
+const BAR_FILL: Record<Tier, string> = {
+  good: "bg-linear-to-t from-chart-good to-slate",
+  warning: "bg-linear-to-t from-chart-warning to-slate",
+  critical: "bg-linear-to-t from-chart-critical to-gold/55",
 };
 
+const BADGE: Record<Tier, string> = {
+  good: "bg-navy text-card",
+  warning: "bg-navy text-card",
+  critical: "bg-gold text-navy",
+};
+
+const BADGE_ARROW: Record<Tier, string> = {
+  good: "border-t-navy",
+  warning: "border-t-navy",
+  critical: "border-t-gold",
+};
+
+/** Indices that get a date under them: first, last, and evenly spaced between. */
+function tickIndices(count: number, maxTicks = 6): Set<number> {
+  if (count <= maxTicks) return new Set(Array.from({ length: count }, (_, i) => i));
+  const step = Math.ceil((count - 1) / (maxTicks - 1));
+  const ticks = new Set<number>([0, count - 1]);
+  // Skip a tick that would crowd the last label.
+  for (let i = step; i < count - 1 - step / 2; i += step) ticks.add(i);
+  return ticks;
+}
+
 /**
- * Per-session attendance bars for a single class: two-tone navy/gold bars
- * on faint gridlines, with the 75% threshold marked in gold on the axis.
- * Hovering a bar dims the rest; bars grow in on mount (skipped under
- * prefers-reduced-motion).
+ * Per-session attendance as slim gradient bars (navy = meeting the 75%
+ * bar, gold = below it) on faint dashed gridlines, with the threshold as a
+ * dashed gold line. One bar is always "active" -- the latest session by
+ * default, or whichever the pointer/keyboard focus is on -- and carries a
+ * floating value badge, a ring on its cap, and a highlighted date; the rest
+ * soften. Bars grow in on mount (skipped under prefers-reduced-motion).
  */
-export function SessionTrendChart({ series }: { series: { date: string; rate: number }[] }) {
+export function SessionTrendChart({
+  series,
+  title,
+  pointPrefix = "",
+}: {
+  series: { date: string; rate: number }[];
+  title?: string;
+  // Read before each point's date by screen readers, e.g. "Week of ".
+  pointPrefix?: string;
+}) {
   const plotRef = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
 
   useLayoutEffect(() => {
     if (!plotRef.current) return;
@@ -37,81 +77,154 @@ export function SessionTrendChart({ series }: { series: { date: string; rate: nu
       gsap.from("[data-session-bar]", {
         scaleY: 0,
         transformOrigin: "bottom center",
-        duration: 0.55,
+        duration: 0.7,
         stagger: 0.03,
         ease: "power3.out",
       });
+      gsap.from("[data-session-badge]", { autoAlpha: 0, y: 6, duration: 0.3, delay: 0.5 });
     });
     return () => mm.revert();
   }, [series]);
 
+  const header = (
+    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+      {title ? <p className="text-sm font-medium text-ink/70">{title}</p> : <span />}
+      {series.length > 0 && <TierLegend />}
+    </div>
+  );
+
   if (series.length === 0) {
-    return <p className="text-sm text-ink/60">No sessions recorded yet.</p>;
+    return (
+      <div>
+        {header}
+        <p className="text-sm text-ink/60">No sessions recorded yet.</p>
+      </div>
+    );
   }
 
   const thresholdPct = Math.round(LOW_ATTENDANCE_THRESHOLD * 100);
+  const ticks = tickIndices(series.length);
+  const active = hovered ?? series.length - 1;
 
   return (
     <div>
-      <div className="mb-3 flex justify-end">
-        <TierLegend />
-      </div>
-      <div ref={plotRef} className="flex gap-2">
-        <div aria-hidden="true" className="relative h-28 w-8 shrink-0 font-mono text-[10px] leading-none text-ink/40">
+      {header}
+      {/* pt leaves room for the badge above a 100% bar */}
+      <div ref={plotRef} className="flex gap-3 pt-10">
+        {/* Y axis */}
+        <div aria-hidden="true" className="relative h-40 w-8 shrink-0 text-[10px] leading-none text-ink/35">
           {GRIDLINES.map((g) => (
-            <span key={g} className="absolute right-0 translate-y-1/2" style={{ bottom: `${g}%` }}>
+            <span key={g} className="absolute right-0 translate-y-1/2 tabular-nums" style={{ bottom: `${g}%` }}>
               {g}%
             </span>
           ))}
-          <span
-            className="absolute right-0 translate-y-1/2 font-semibold text-warning-text"
-            style={{ bottom: `${thresholdPct}%` }}
-          >
-            {thresholdPct}%
-          </span>
         </div>
 
-        <div className="relative min-w-0 flex-1">
-          {GRIDLINES.map((g) => (
+        <div className="min-w-0 flex-1">
+          <div className="relative h-40">
+            {GRIDLINES.map((g) => (
+              <div
+                key={g}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 border-t border-dashed border-line"
+                style={{ bottom: `${g}%` }}
+              />
+            ))}
+
+            {/* 75% threshold */}
             <div
-              key={g}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 border-t border-line"
-              style={{ bottom: `${g}%` }}
-            />
-          ))}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 z-[1] border-t border-dashed border-gold"
-            style={{ bottom: `${thresholdPct}%` }}
-          />
-          <div className="group/plot relative flex h-28 items-end gap-1 sm:gap-1.5" role="img" aria-label="Attendance rate per session">
-            {series.map((point) => {
-              const pct = Math.round(point.rate * 100);
-              return (
-                <ChartTooltip
-                  key={point.date}
-                  label={`${shortDate(point.date)}: ${pct}%`}
-                  className="h-full min-w-0 max-w-10 flex-1"
-                >
+              className="pointer-events-none absolute inset-x-0 border-t border-dashed border-gold/80"
+              style={{ bottom: `${thresholdPct}%` }}
+            >
+              <span className="absolute -left-3 -translate-x-full -translate-y-1/2 text-[10px] font-semibold leading-none text-warning-text">
+                {thresholdPct}%
+              </span>
+            </div>
+
+            <div
+              className="relative flex h-full items-end justify-center"
+              role="img"
+              aria-label={`Attendance rate per session, ${series.length} sessions`}
+              onMouseLeave={() => setHovered(null)}
+            >
+              {series.map((point, i) => {
+                const pct = Math.round(point.rate * 100);
+                const tier = tierFor(point.rate);
+                const isActive = i === active;
+                const height = Math.max(4, pct);
+                return (
                   <div
-                    className={`relative h-full w-full overflow-hidden rounded-t-md rounded-b-[2px] transition-opacity duration-150 group-hover/plot:opacity-35 group-hover/tip:opacity-100! ${GHOST_BG[tierFor(point.rate)]}`}
+                    key={point.date}
+                    tabIndex={0}
+                    aria-label={`${pointPrefix}${shortDate(point.date)}: ${pct}% present`}
+                    className={`relative flex h-full min-w-0 flex-1 cursor-default items-end justify-center outline-none ${COLUMN_MAX}`}
+                    onMouseEnter={() => setHovered(i)}
+                    onFocus={() => setHovered(i)}
+                    onBlur={() => setHovered(null)}
                   >
                     <div
                       data-session-bar
-                      className={`absolute inset-x-0 bottom-0 rounded-t-md ${TIER_BG[tierFor(point.rate)]}`}
-                      style={{ height: `${Math.max(3, pct)}%` }}
+                      className={`w-[55%] min-w-1 max-w-6 rounded-t-md rounded-b-[2px] transition-[opacity,box-shadow] duration-200 ${BAR_FILL[tier]} ${
+                        isActive ? "opacity-100 shadow-[0_6px_16px_-6px_rgba(20,33,61,0.55)]" : "opacity-45"
+                      }`}
+                      style={{ height: `${height}%` }}
                     />
+
+                    {isActive && (
+                      <>
+                        {/* cap ring */}
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute left-1/2 z-[2] h-2.5 w-2.5 -translate-x-1/2 translate-y-1/2 rounded-full border-2 bg-card ${
+                            tier === "critical" ? "border-gold" : "border-navy"
+                          }`}
+                          style={{ bottom: `calc(${height}% - 5px)` }}
+                        />
+                        {/* floating value badge */}
+                        <div
+                          data-session-badge
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-1/2 z-[3] -translate-x-1/2"
+                          style={{ bottom: `calc(${height}% + 10px)` }}
+                        >
+                          <div
+                            className={`whitespace-nowrap rounded-full px-2.5 py-1 text-center text-[11px] font-semibold leading-none tabular-nums shadow-md ${BADGE[tier]}`}
+                          >
+                            {pct}%
+                          </div>
+                          <div
+                            className={`mx-auto h-0 w-0 border-x-[5px] border-t-[5px] border-x-transparent ${BADGE_ARROW[tier]}`}
+                          />
+                        </div>
+                      </>
+                    )}
                   </div>
-                </ChartTooltip>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* X axis: equal-width columns matching the bars above */}
+          <div aria-hidden="true" className="relative mt-3 flex h-3 justify-center text-[10px] leading-none">
+            {series.map((point, i) => {
+              const isActive = i === active;
+              if (!ticks.has(i) && !isActive) return <div key={point.date} className={`min-w-0 flex-1 ${COLUMN_MAX}`} />;
+              // The active date draws over any neighbouring tick (bg-card).
+              return (
+                <div key={point.date} className={`relative min-w-0 flex-1 ${COLUMN_MAX}`}>
+                  <span
+                    className={`absolute top-0 left-1/2 -translate-x-1/2 whitespace-nowrap ${
+                      isActive ? "z-[1] rounded-full bg-card font-semibold text-navy" : "text-ink/40"
+                    }`}
+                  >
+                    {shortDate(point.date)}
+                  </span>
+                </div>
               );
             })}
           </div>
         </div>
-      </div>
-      <div className="mt-2 flex justify-between pl-10 font-mono text-[10px] text-ink/50">
-        <span>{shortDate(series[0].date)}</span>
-        {series.length > 1 && <span>{shortDate(series[series.length - 1].date)}</span>}
       </div>
     </div>
   );

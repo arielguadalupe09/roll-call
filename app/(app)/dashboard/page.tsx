@@ -4,7 +4,9 @@ import type { Attendance, ClassRow, GradingConfig, ScheduleEntry, Student } from
 import {
   computeClassStats,
   computeInsights,
+  computeStatusMix,
   computeStudentActivityCounts,
+  computeWeeklySeries,
   LOW_ATTENDANCE_THRESHOLD,
   TREND_DROP_THRESHOLD,
   type ClassStats,
@@ -13,7 +15,7 @@ import CollapsibleSection from "@/app/_components/collapsible-section";
 import CreateClassForm from "./create-class-form";
 import ArchivedClasses from "./archived-classes";
 import ClassList from "./class-list";
-import { AttendanceByClassChart, AttentionBreakdown } from "./dashboard-charts";
+import { AttendanceByClassChart, AttendanceTrendCard, AttentionBreakdown, DeltaChip } from "./dashboard-charts";
 import { StatCard } from "@/app/_components/stat-card";
 import { TileIcon } from "@/app/_components/tile-icon";
 import { InsightsPanel } from "./insights-panel";
@@ -119,13 +121,16 @@ export default async function DashboardPage() {
     }));
   const otherInsights = computeInsights(stats.map((s) => ({ ...s, lowAttendanceStudentCount: 0 })));
 
-  const studentActivity = computeStudentActivityCounts(
-    classList.map((c) => ({
-      id: c.id,
-      students: studentsByClass.get(c.id) ?? [],
-      attendance: attendanceByClass.get(c.id) ?? [],
-    })),
-  );
+  const classAttendance = classList.map((c) => ({
+    id: c.id,
+    students: studentsByClass.get(c.id) ?? [],
+    attendance: attendanceByClass.get(c.id) ?? [],
+  }));
+  const studentActivity = computeStudentActivityCounts(classAttendance);
+  const weeklySeries = computeWeeklySeries(classAttendance);
+  const statusMix = computeStatusMix(classAttendance);
+  const latestWeek = weeklySeries.at(-1);
+  const priorWeek = weeklySeries.at(-2);
   const ratesWithData = stats.map((s) => s.attendanceRate).filter((r): r is number => r != null);
   const overallAttendanceRate =
     ratesWithData.length > 0 ? ratesWithData.reduce((a, b) => a + b, 0) / ratesWithData.length : null;
@@ -174,9 +179,9 @@ export default async function DashboardPage() {
             figure={{
               kind: "breakdown",
               segments: [
-                { tone: "success", count: studentActivity.active, label: "Active" },
-                { tone: "warning", count: studentActivity.atRisk, label: "At-risk" },
-                { tone: "danger", count: studentActivity.inactive, label: "Inactive" },
+                { tone: "success", count: studentActivity.active, label: "90%+ attendance" },
+                { tone: "warning", count: studentActivity.atRisk, label: "75–89%" },
+                { tone: "danger", count: studentActivity.inactive, label: "Below 75%" },
               ],
             }}
           />
@@ -191,6 +196,13 @@ export default async function DashboardPage() {
                 classList.length === 1 ? "" : "es"
               }`,
             }}
+            footnote={
+              latestWeek && priorWeek ? (
+                <div className="mt-3">
+                  <DeltaChip previous={priorWeek.rate} current={latestWeek.rate} suffix=" this week" />
+                </div>
+              ) : undefined
+            }
           />
           <StatCard
             href="#insights"
@@ -209,11 +221,8 @@ export default async function DashboardPage() {
           />
         </div>
 
-        <div className="mt-4 rounded-[10px] bg-card p-4">
-          <CreateClassForm
-            teacherId={user.id}
-            defaultUsePrelims={teacherRow?.default_use_prelims ?? false}
-          />
+        <div className="mt-4">
+          <AttendanceTrendCard weekly={weeklySeries} mix={statusMix} />
         </div>
 
         <div className="mt-4">
@@ -239,6 +248,13 @@ export default async function DashboardPage() {
               others={otherInsights}
             />
           </CollapsibleSection>
+        </div>
+
+        <div className="mt-4 rounded-[10px] bg-card p-4">
+          <CreateClassForm
+            teacherId={user.id}
+            defaultUsePrelims={teacherRow?.default_use_prelims ?? false}
+          />
         </div>
 
         <div className="mt-4">
