@@ -41,6 +41,9 @@ export type Student = {
   class_id: string;
   name: string;
   code: string;
+  // School-issued student number (migration 0046). The same on every class
+  // row of one student, across teachers, so one QR code covers every subject.
+  student_number?: string | null;
   device_id: string | null;
   // Optional; used only for "your grade is posted" emails (migration 0044).
   email?: string | null;

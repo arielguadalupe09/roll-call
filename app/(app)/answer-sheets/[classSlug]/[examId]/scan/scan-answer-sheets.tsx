@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import jsQR from "jsqr";
 import { createClient } from "@/lib/supabase/client";
+import { normalizeStudentNumber } from "@/lib/student-lookup";
 import { syncItemScoresToGradebook, type CheckedPaper } from "@/lib/item-score-sync";
 import type { MajorExam, MajorExamItemResponse, Student } from "@/lib/types";
 import {
@@ -155,7 +156,17 @@ export default function ScanAnswerSheets({
   const fileRef = useRef<HTMLInputElement>(null);
 
   const studentById = useMemo(() => new Map(students.map((s) => [s.id, s])), [students]);
-  const studentByCode = useMemo(() => new Map(students.map((s) => [s.code.toUpperCase(), s])), [students]);
+  // A sheet's QR carries the student's class code or student number.
+  const studentByCode = useMemo(
+    () =>
+      new Map(
+        students.flatMap((s) => [
+          ...(s.student_number ? [[normalizeStudentNumber(s.student_number), s] as const] : []),
+          [s.code.toUpperCase(), s] as const,
+        ]),
+      ),
+    [students],
+  );
 
   // Stop the camera when leaving the page.
   useEffect(() => () => stopCamera(), []);
@@ -450,11 +461,17 @@ export default function ScanAnswerSheets({
           ? "This answer key was printed for a different exam! Check before saving."
           : null;
     } else if (parsed) {
-      const student = studentByCode.get(parsed.studentCode.toUpperCase());
-      if (parsed.majorExamId !== exam.id) qrNote = "This sheet was printed for a different exam! Check before saving.";
+      const student =
+        studentByCode.get(parsed.studentCode.toUpperCase()) ??
+        studentByCode.get(normalizeStudentNumber(parsed.studentCode));
+      // A sheet from another exam (another subject's, since a student number
+      // is the same in every class) is never filed under this exam by
+      // itself: the student stays unpicked until the teacher chooses.
+      if (parsed.majorExamId !== exam.id)
+        qrNote = "This sheet was printed for a different exam (maybe another subject)! Choose the student only if it really belongs here.";
       else if (!student) qrNote = `Code ${parsed.studentCode} isn't in this class — choose the student.`;
       else qrNote = null;
-      if (student) studentId = student.id;
+      if (student && parsed.majorExamId === exam.id) studentId = student.id;
     }
     if (!isKey && !key) {
       qrNote =

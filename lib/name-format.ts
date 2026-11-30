@@ -93,6 +93,39 @@ export const MIDDLE_NAME_HEADERS = new Set([
   "middle",
 ]);
 export const FULL_NAME_HEADERS = new Set(["name", "fullname", "studentname"]);
+// Headers (letters only, per normalizeHeader) of a class list's student
+// number column -- "Student No.", "ID Number", "Stud. No", "SR Code", ...
+export const STUDENT_NUMBER_HEADERS = new Set([
+  "studentno",
+  "studentnumber",
+  "studentnum",
+  "studno",
+  "studnumber",
+  "studentid",
+  "studid",
+  "studentidno",
+  "studentidnumber",
+  "idno",
+  "idnumber",
+  "id",
+  "srcode",
+]);
+
+// One imported row: the roster name, plus the student number when the
+// class list has a student number column.
+export type ImportedStudent = { name: string; studentNumber: string | null };
+
+// A cell that reads as a student number: at least 4 digits, nothing but
+// digits, letters, dashes, spaces or dots ("2021-01234", "2021 01234").
+function looksLikeStudentNumber(cell: unknown): boolean {
+  const text = String(cell ?? "").trim();
+  return /^[A-Za-z0-9][A-Za-z0-9 .-]*$/.test(text) && (text.match(/\d/g)?.length ?? 0) >= 4;
+}
+
+function cleanStudentNumber(cell: unknown): string | null {
+  const text = String(cell ?? "").trim();
+  return text ? text : null;
+}
 
 // Builds "Lastname, Firstname M.I." roster names from an imported
 // spreadsheet's rows. Many school class-list templates (including this
@@ -102,8 +135,17 @@ export const FULL_NAME_HEADERS = new Set(["name", "fullname", "studentname"]);
 // middle name, so this checks for the split-column shape first and only
 // falls back to a single free-text name column when it isn't present.
 export function namesFromImportRows(rows: Record<string, unknown>[]): string[] {
+  return studentsFromImportRows(rows).map((s) => s.name);
+}
+
+export function studentsFromImportRows(rows: Record<string, unknown>[]): ImportedStudent[] {
   if (rows.length === 0) return [];
   const keys = Object.keys(rows[0]);
+  const numberKey = keys.find((k) => STUDENT_NUMBER_HEADERS.has(normalizeHeader(k)));
+  const withNumber = (r: Record<string, unknown>, name: string): ImportedStudent => ({
+    name,
+    studentNumber: numberKey ? cleanStudentNumber(r[numberKey]) : null,
+  });
 
   const lastNameKey = keys.find((k) => LAST_NAME_HEADERS.has(normalizeHeader(k)));
   const firstNameKey = keys.find((k) => FIRST_NAME_HEADERS.has(normalizeHeader(k)));
@@ -116,7 +158,7 @@ export function namesFromImportRows(rows: Record<string, unknown>[]): string[] {
         const first = String(r[firstNameKey] ?? "").trim();
         const middleRaw = middleNameKey ? String(r[middleNameKey] ?? "").trim() : "";
         const isPlaceholder = normalizeHeader(middleRaw) === "na";
-        if (!last && !first) return "";
+        if (!last && !first) return withNumber(r, "");
 
         // A separate Middle Name column is authoritative -- trust the split
         // and don't second-guess First Name's own words. Without one, some
@@ -128,16 +170,17 @@ export function namesFromImportRows(rows: Record<string, unknown>[]): string[] {
           middleRaw && !isPlaceholder
             ? `${first} ${middleRaw[0].toUpperCase()}.`.trim()
             : abbreviateMiddleName(first.split(" ").filter(Boolean));
-        return [last, given].filter(Boolean).join(", ");
+        return withNumber(r, [last, given].filter(Boolean).join(", "));
       })
-      .filter((n) => n.length > 0);
+      .filter((s) => s.name.length > 0);
   }
 
-  const nameKey = keys.find((k) => FULL_NAME_HEADERS.has(normalizeHeader(k))) ?? keys[0];
+  const nameKey =
+    keys.find((k) => FULL_NAME_HEADERS.has(normalizeHeader(k))) ?? keys.find((k) => k !== numberKey) ?? keys[0];
   return rows
-    .map((r) => String(r[nameKey] ?? "").trim())
-    .filter((n) => n.length > 0)
-    .map((n) => toLastNameFirst(n));
+    .map((r) => withNumber(r, String(r[nameKey] ?? "").trim()))
+    .filter((s) => s.name.length > 0)
+    .map((s) => ({ ...s, name: toLastNameFirst(s.name) }));
 }
 
 const HEADER_SEARCH_ROWS = 20;
@@ -157,6 +200,10 @@ function looksLikeHeaderRow(row: unknown[]): boolean {
 // the first few rows for the one that actually looks like a name header
 // row instead of assuming it's row 1, then hands off to namesFromImportRows.
 export function namesFromImportMatrix(matrix: unknown[][]): string[] {
+  return studentsFromImportMatrix(matrix).map((s) => s.name);
+}
+
+export function studentsFromImportMatrix(matrix: unknown[][]): ImportedStudent[] {
   if (matrix.length === 0) return [];
 
   const searchLimit = Math.min(matrix.length, HEADER_SEARCH_ROWS);
@@ -171,17 +218,31 @@ export function namesFromImportMatrix(matrix: unknown[][]): string[] {
   if (headerRowIndex === -1) {
     const columnCount = Math.max(0, ...matrix.map((row) => row.length));
 
-    if (columnCount >= 2) {
+    // A first column of student numbers (most non-empty rows look like
+    // one) shifts the name columns one to the right.
+    const filled = matrix.filter((row) => String(row[0] ?? "").trim());
+    const numberFirst =
+      columnCount >= 2 && filled.length > 0 && filled.filter((row) => looksLikeStudentNumber(row[0])).length >= filled.length * 0.8;
+    const offset = numberFirst ? 1 : 0;
+
+    if (columnCount - offset >= 2) {
       // No header row, but multiple bare columns -- the common shape for
       // this app's class lists (and the one that broke on a real import):
       // Last Name, First Name, [Middle Name], with no header labeling them
       // at all. Assumes that fixed column order rather than guessing.
       const rows: Record<string, unknown>[] = matrix.map((row) => ({
-        "Last Name": row[0] ?? "",
-        "First Name": row[1] ?? "",
-        "Middle Name": row[2] ?? "",
+        ...(numberFirst ? { "Student No.": row[0] ?? "" } : {}),
+        "Last Name": row[offset] ?? "",
+        "First Name": row[offset + 1] ?? "",
+        "Middle Name": row[offset + 2] ?? "",
       }));
-      return namesFromImportRows(rows);
+      return studentsFromImportRows(rows);
+    }
+    if (numberFirst) {
+      // Student number, then one full name per row.
+      return studentsFromImportRows(
+        matrix.map((row) => ({ "Student No.": row[0] ?? "", Name: row[1] ?? "" })),
+      );
     }
 
     // A single bare column, no header -- e.g. one full name per row.
@@ -190,7 +251,7 @@ export function namesFromImportMatrix(matrix: unknown[][]): string[] {
     return matrix
       .map((row) => row.map((cell) => String(cell ?? "").trim()).filter(Boolean).join(" "))
       .filter((n) => n.length > 0)
-      .map((n) => toLastNameFirst(n));
+      .map((n) => ({ name: toLastNameFirst(n), studentNumber: null }));
   }
 
   const headerRow = matrix[headerRowIndex].map((cell) => String(cell ?? "").trim());
@@ -205,7 +266,7 @@ export function namesFromImportMatrix(matrix: unknown[][]): string[] {
       return record;
     });
 
-  return namesFromImportRows(rows);
+  return studentsFromImportRows(rows);
 }
 
 // Splits a "Lastname, Firstname M.I." roster name back into parts for

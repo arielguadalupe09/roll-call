@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { normalizeStudentNumber } from "@/lib/student-lookup";
 import { todayLocalDate } from "@/lib/date";
 import { playBeep } from "@/lib/beep";
 import type { AttendanceStatus, ParticipationType } from "@/lib/types";
@@ -162,12 +163,19 @@ export default function ScanClient({
     const currentDate = dateRef.current;
     const currentMode = modeRef.current;
 
-    const { data: student } = await supabase
-      .from("students")
-      .select("*")
-      .eq("class_id", classId)
-      .eq("code", code.trim())
-      .maybeSingle();
+    // The student's own class code, or their student number -- the one QR
+    // a student carries for every subject (lib/student-lookup.ts). Both are
+    // letters and digits only once normalized, so they're safe in the filter.
+    const value = normalizeStudentNumber(code);
+    const { data: student } = value
+      ? await supabase
+          .from("students")
+          .select("*")
+          .eq("class_id", classId)
+          .or(`code.eq.${value},student_number.eq.${value}`)
+          .limit(1)
+          .maybeSingle()
+      : { data: null };
 
     if (!student) {
       setToast({ kind: "error", message: `Unknown code: ${code}` });

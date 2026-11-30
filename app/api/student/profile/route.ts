@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { bindDeviceIfUnset, checkDeviceLock, rebindDevice } from "@/lib/student-device-lock";
+import { findEnrollments } from "@/lib/student-lookup";
 import { buildRecordCardData, fetchClassGradingData } from "@/lib/record-card-data";
 import { computeDhvsuGrades, gradeDescriptive } from "@/lib/dhvsu-grade";
 import { releasedGrade } from "@/lib/grade-release";
@@ -35,18 +36,60 @@ export async function POST(request: NextRequest) {
 
   const supabase = createAdminClient();
 
-  const { data: student } = await supabase
-    .from("students")
-    .select("*")
-    .eq("code", code.trim().toUpperCase())
-    .maybeSingle();
+  // A per-class code is one row; a student number is every subject the
+  // student is enrolled in, across teachers (lib/student-lookup.ts).
+  const enrollments = await findEnrollments(supabase, code);
 
-  if (!student) {
+  if (!enrollments.length) {
     return NextResponse.json(
       { error: "That code doesn't match any student." },
       { status: 404 },
     );
   }
+
+  const { data: classRows } = await supabase
+    .from("classes")
+    .select("id, name, subject, program_type, archived, teacher_id")
+    .in("id", enrollments.map((e) => e.class_id));
+  const classById = new Map(
+    ((classRows as Pick<ClassRow, "id" | "name" | "subject" | "program_type" | "archived" | "teacher_id">[] | null) ?? []).map(
+      (c) => [c.id, c],
+    ),
+  );
+  const enrolled = enrollments.filter((e) => classById.has(e.class_id));
+  if (!enrolled.length) {
+    return NextResponse.json({ error: "Class not found." }, { status: 404 });
+  }
+
+  // Folds the old standalone /checkin flow into this one visit: if the
+  // teacher has a session open for this class right now, viewing this
+  // profile also marks the student present for it -- no separate check-in
+  // page needed. With a student number, that's every one of the student's
+  // classes with a session open (normally just the one they're sitting in).
+  // "No server-computed date" on purpose -- this route runs in UTC while the
+  // school is UTC+8, so matching against a server-computed "today" would
+  // misidentify the date for hours around midnight. Gate on session
+  // existence instead, and use the session's own teacher-set date.
+  const { data: openSessionRows } = await supabase
+    .from("sessions")
+    .select("id, class_id, date, opened_at")
+    .in("class_id", enrolled.map((e) => e.class_id))
+    .is("closed_at", null)
+    .order("opened_at", { ascending: false });
+  const openSessionByClass = new Map<string, { class_id: string; date: string }>();
+  for (const row of (openSessionRows as { class_id: string; date: string }[] | null) ?? []) {
+    if (!openSessionByClass.has(row.class_id)) openSessionByClass.set(row.class_id, row);
+  }
+
+  // Which subject to show: the one asked for, else one with a session open
+  // right now, else a current (not archived) class, newest enrollment first.
+  const requestedClassId = typeof body?.classId === "string" ? body.classId : null;
+  const student =
+    enrolled.find((e) => e.class_id === requestedClassId) ??
+    enrolled.find((e) => openSessionByClass.has(e.class_id)) ??
+    enrolled.find((e) => !classById.get(e.class_id)!.archived) ??
+    enrolled[0];
+  const classRow = classById.get(student.class_id)!;
 
   const lock = await checkDeviceLock(supabase, student, deviceId, confirmDeviceSwitch);
   if (!lock.ok) {
@@ -55,52 +98,55 @@ export async function POST(request: NextRequest) {
       { status: 403 },
     );
   }
-  if (confirmDeviceSwitch) {
-    await rebindDevice(supabase, student, deviceId);
-  } else {
-    await bindDeviceIfUnset(supabase, student, deviceId);
+  // Every row is the same student, so the device goes on all of them --
+  // otherwise opening another subject would ask "is this you?" again.
+  for (const row of enrolled) {
+    if (confirmDeviceSwitch) await rebindDevice(supabase, row, deviceId);
+    else await bindDeviceIfUnset(supabase, row, deviceId);
   }
 
-  const { data: classRow } = await supabase
-    .from("classes")
-    .select("id, name, program_type")
-    .eq("id", student.class_id)
-    .maybeSingle();
-
-  if (!classRow) {
-    return NextResponse.json({ error: "Class not found." }, { status: 404 });
-  }
-
-  // Folds the old standalone /checkin flow into this one visit: if the
-  // teacher has a session open for this class right now, viewing this
-  // profile also marks the student present for it -- no separate check-in
-  // page needed. "No server-computed date" on purpose -- this route runs in
-  // UTC while the school is UTC+8, so matching against a server-computed
-  // "today" would misidentify the date for hours around midnight. Gate on
-  // session existence instead, and use the session's own teacher-set date.
   // A duplicate insert (already checked in, or double-submitted) hits the
   // attendance table's unique constraint and is treated as success, not an
   // error.
-  const { data: openSession } = await supabase
-    .from("sessions")
-    .select("id, class_id, date")
-    .eq("class_id", student.class_id)
-    .is("closed_at", null)
-    .order("opened_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
   let justCheckedIn = false;
-  if (openSession) {
+  const checkedInClassNames: string[] = [];
+  for (const row of enrolled) {
+    const openSession = openSessionByClass.get(row.class_id);
+    if (!openSession) continue;
     const { error: attendanceError } = await supabase.from("attendance").insert({
       class_id: openSession.class_id,
-      student_id: student.id,
+      student_id: row.id,
       date: openSession.date,
       method: "self",
       status: "present",
     });
-    justCheckedIn = !attendanceError || attendanceError.code === "23505";
+    if (!attendanceError || attendanceError.code === "23505") {
+      checkedInClassNames.push(classById.get(row.class_id)!.name);
+      if (row.id === student.id) justCheckedIn = true;
+    }
   }
+
+  // Teacher names for the subject picker, when there's more than one.
+  const teacherIds = [...new Set(enrolled.map((e) => classById.get(e.class_id)!.teacher_id))];
+  const { data: teacherRows } =
+    enrolled.length > 1
+      ? await supabase.from("teachers").select("id, full_name").in("id", teacherIds)
+      : { data: [] as { id: string; full_name: string | null }[] };
+  const teacherName = new Map(
+    ((teacherRows as { id: string; full_name: string | null }[] | null) ?? []).map((t) => [t.id, t.full_name]),
+  );
+  const subjects = enrolled
+    .map((e) => {
+      const c = classById.get(e.class_id)!;
+      return {
+        classId: c.id,
+        className: c.name,
+        subject: c.subject,
+        teacherName: teacherName.get(c.teacher_id) ?? null,
+        archived: c.archived,
+      };
+    })
+    .sort((a, b) => Number(a.archived) - Number(b.archived) || a.className.localeCompare(b.className));
 
   // Carried over from the old standalone /checkin confirmation screen, now
   // that this route covers both jobs.
@@ -330,7 +376,12 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({
     studentName: student.name,
-    className: (classRow as ClassRow).name,
+    className: classRow.name,
+    classId: classRow.id,
+    subjects,
+    // Every class the student was just checked in to (with a student
+    // number, possibly not the one shown).
+    checkedInClassNames,
     email: (student as Student).email ?? null,
     justCheckedIn,
     announcements: announcementRows ?? [],

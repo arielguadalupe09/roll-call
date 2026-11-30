@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { findStudent } from "@/lib/student-lookup";
 import { checkDeviceLock } from "@/lib/student-device-lock";
 import type { ExamAttempt } from "@/lib/types";
 
@@ -38,11 +39,7 @@ export async function POST(request: NextRequest) {
 
   const supabase = createAdminClient();
 
-  const { data: student } = await supabase
-    .from("students")
-    .select("*")
-    .eq("code", code.trim().toUpperCase())
-    .maybeSingle();
+  const student = await findStudent(supabase, code, { attemptId });
 
   if (!student) {
     return NextResponse.json({ error: "That code doesn't match any student." }, { status: 404 });

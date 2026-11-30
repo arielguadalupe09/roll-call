@@ -61,7 +61,7 @@ export async function GET(request: Request) {
     const admin = createAdminClient();
     const [classes, students, sessions, attempts] = await Promise.all([
       fetchAll((f, t) => admin.from("classes").select("id, name, archived").range(f, t)),
-      fetchAll((f, t) => admin.from("students").select("id, class_id, name, code").range(f, t)),
+      fetchAll((f, t) => admin.from("students").select("id, class_id, name, code, student_number, created_at").range(f, t)),
       fetchAll((f, t) =>
         admin.from("sessions").select("id, class_id, date, opened_at, closed_at").is("closed_at", null).range(f, t),
       ),

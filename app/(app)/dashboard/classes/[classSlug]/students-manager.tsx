@@ -5,13 +5,17 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { generateStudentCode } from "@/lib/codes";
 import {
-  namesFromImportMatrix,
+  nameKey,
   splitDuplicateNames,
+  studentsFromImportMatrix,
   toLastNameFirst,
 } from "@/lib/name-format";
+import { normalizeStudentNumber } from "@/lib/student-lookup";
 import type { ClassRow, Student } from "@/lib/types";
 import { normalizeEmail } from "@/lib/email";
 import { matchEmailRows, rowsFromHtml } from "@/lib/email-import";
+import { matchStudentNumberRows, type NumberImportRow } from "@/lib/student-number-import";
+import NumberImportReview, { type NumberAssignment } from "./number-import-review";
 import { useToast } from "@/app/_components/toast";
 import { useConfirm } from "@/app/_components/confirm-provider";
 import IconButton from "@/app/_components/icon-button";
@@ -20,6 +24,15 @@ import Button from "@/app/_components/button";
 import { Input, Select } from "@/app/_components/input";
 
 const MAX_ATTEMPTS = 5;
+
+// A unique violation on (class_id, student_number) -- unlike a colliding
+// random code, retrying won't help.
+function isStudentNumberConflict(error: { code?: string; message?: string } | null): boolean {
+  return error?.code === "23505" && /student_number/.test(error.message ?? "");
+}
+const NUMBER_TAKEN = "That student number is already used by another student in this class.";
+const numberElsewhere = (n: string) =>
+  `Student number ${n} is already used by a different student in another class. Check the number -- saving it would mix up their records.`;
 
 type SortMode = "original" | "az" | "za";
 const NEXT_SORT: Record<SortMode, SortMode> = {
@@ -56,6 +69,7 @@ export default function StudentsManager({
   const router = useRouter();
   const [students, setStudents] = useState(initialStudents);
   const [name, setName] = useState("");
+  const [studentNumber, setStudentNumber] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -64,6 +78,7 @@ export default function StudentsManager({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editEmail, setEditEmail] = useState("");
+  const [editNumber, setEditNumber] = useState("");
   const [editSaving, setEditSaving] = useState(false);
   const [transferIds, setTransferIds] = useState<string[] | null>(null);
   const [transferClasses, setTransferClasses] = useState<
@@ -107,7 +122,10 @@ export default function StudentsManager({
     const rows = displayedStudents.map((student, i) => ({ student, n: i + 1 }));
     if (!q) return rows;
     return rows.filter(
-      ({ student }) => student.name.toLowerCase().includes(q) || student.code.toLowerCase().includes(q),
+      ({ student }) =>
+        student.name.toLowerCase().includes(q) ||
+        student.code.toLowerCase().includes(q) ||
+        (student.student_number ?? "").toLowerCase().includes(normalizeStudentNumber(q).toLowerCase() || q),
     );
   }, [displayedStudents, query]);
   const allVisibleSelected =
@@ -141,6 +159,23 @@ export default function StudentsManager({
     setSelected(new Set());
   }
 
+  // Student numbers another class (any teacher's) already uses for a
+  // different person -- checked on the server, which can see every class.
+  // Throws when the check itself fails, so a number is never saved unchecked.
+  async function numbersUsedElsewhere(entries: { studentNumber: string; name: string }[]): Promise<Set<string>> {
+    if (!entries.length) return new Set();
+    const res = await fetch("/api/student-numbers/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ classId, entries }),
+    });
+    const body = (await res.json().catch(() => null)) as { conflicts?: string[]; error?: string } | null;
+    if (!res.ok || !Array.isArray(body?.conflicts)) {
+      throw new Error(body?.error ?? "Couldn't check the student numbers. Try again.");
+    }
+    return new Set(body.conflicts);
+  }
+
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
@@ -148,6 +183,25 @@ export default function StudentsManager({
     setError(null);
 
     const formattedName = toLastNameFirst(name);
+    const number = normalizeStudentNumber(studentNumber) || null;
+    if (number && students.some((s) => s.student_number === number)) {
+      setError(NUMBER_TAKEN);
+      setLoading(false);
+      return;
+    }
+    if (number) {
+      try {
+        if ((await numbersUsedElsewhere([{ studentNumber: number, name: formattedName }])).has(number)) {
+          setError(numberElsewhere(number));
+          setLoading(false);
+          return;
+        }
+      } catch (err) {
+        setError((err as Error).message);
+        setLoading(false);
+        return;
+      }
+    }
     const { duplicates } = splitDuplicateNames(
       [formattedName],
       students.map((s) => s.name),
@@ -168,7 +222,7 @@ export default function StudentsManager({
       const code = generateStudentCode();
       const { data, error: insertError } = await supabase
         .from("students")
-        .insert({ class_id: classId, name: formattedName, code })
+        .insert({ class_id: classId, name: formattedName, code, student_number: number })
         .select()
         .single();
 
@@ -176,11 +230,16 @@ export default function StudentsManager({
         setStudents((prev) => [...prev, data as Student]);
         showToast(`"${formattedName}" added`);
         setName("");
+        setStudentNumber("");
         setLoading(false);
         router.refresh();
         return;
       }
 
+      if (isStudentNumberConflict(insertError)) {
+        lastError = NUMBER_TAKEN;
+        break;
+      }
       // 23505 = unique_violation - the code collided, try again with a new one.
       if (insertError?.code === "23505") {
         lastError = insertError.message;
@@ -218,38 +277,113 @@ export default function StudentsManager({
       return;
     }
 
-    const allNames = namesFromImportMatrix(matrix);
+    const imported = studentsFromImportMatrix(matrix).map((s) => ({
+      ...s,
+      studentNumber: normalizeStudentNumber(s.studentNumber) || null,
+    }));
 
-    if (allNames.length === 0) {
+    if (imported.length === 0) {
       setError("No student names found in that file.");
       setImporting(false);
       return;
     }
 
-    // Skip names already in the class (or repeated within the file) so a
-    // re-import doesn't create a second copy of every student.
-    const { fresh: names, duplicates } = splitDuplicateNames(
-      allNames,
-      students.map((s) => s.name),
-    );
+    const supabase = createClient();
 
-    if (names.length === 0) {
-      setError(
-        `All ${allNames.length} names in that file are already in this class.`,
-      );
+    // Students already in the class (same student number, else same name)
+    // aren't added again -- but a re-imported class list fills in the
+    // student numbers they don't have yet, which is how an existing class
+    // gets onto one-QR-for-every-subject.
+    const byNumber = new Map(students.filter((s) => s.student_number).map((s) => [s.student_number!, s]));
+    // Only students without a number can be matched by name -- two people
+    // can share a name, but not a student number.
+    const unnumberedByName = new Map(students.filter((s) => !s.student_number).map((s) => [nameKey(s.name), s]));
+    const allNames = new Set(students.map((s) => nameKey(s.name)));
+    const numberUpdates = new Map<string, string>();
+    const seen = new Set<string>();
+    const rowsToAdd: typeof imported = [];
+    for (const row of imported) {
+      // Repeated within the file itself.
+      const key = row.studentNumber ? `#${row.studentNumber}` : nameKey(row.name);
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      if (row.studentNumber) {
+        if (byNumber.has(row.studentNumber)) continue;
+        const existing = unnumberedByName.get(nameKey(row.name));
+        if (existing) {
+          numberUpdates.set(existing.id, row.studentNumber);
+          unnumberedByName.delete(nameKey(row.name));
+          continue;
+        }
+      } else if (allNames.has(nameKey(row.name))) {
+        continue;
+      }
+      rowsToAdd.push(row);
+    }
+    const duplicates = imported.length - rowsToAdd.length - numberUpdates.size;
+
+    // A number another class uses for a different person is left out (the
+    // student is still added, without it) and listed for the teacher.
+    let leftOut: string[] = [];
+    try {
+      const nameById = new Map(students.map((s) => [s.id, s.name]));
+      const used = await numbersUsedElsewhere([
+        ...[...numberUpdates].map(([id, studentNumber]) => ({ studentNumber, name: nameById.get(id) ?? "" })),
+        ...rowsToAdd.filter((r) => r.studentNumber).map((r) => ({ studentNumber: r.studentNumber!, name: r.name })),
+      ]);
+      for (const [id, number] of numberUpdates) {
+        if (used.has(number)) {
+          numberUpdates.delete(id);
+          leftOut.push(number);
+        }
+      }
+      for (const row of rowsToAdd) {
+        if (row.studentNumber && used.has(row.studentNumber)) {
+          leftOut.push(row.studentNumber);
+          row.studentNumber = null;
+        }
+      }
+      leftOut = [...new Set(leftOut)];
+    } catch (err) {
+      setError((err as Error).message);
+      setImporting(false);
+      return;
+    }
+    const leftOutNote = leftOut.length
+      ? `Left out student number${leftOut.length === 1 ? "" : "s"} ${leftOut.join(", ")}: another class has ${leftOut.length === 1 ? "it" : "them"} under a different student's name. Check ${leftOut.length === 1 ? "it" : "them"} before adding by Edit.`
+      : null;
+
+    let numbersSaved = 0;
+    for (const [id, number] of numberUpdates) {
+      const { error: updateError } = await supabase.from("students").update({ student_number: number }).eq("id", id);
+      if (!updateError) {
+        numbersSaved++;
+        setStudents((prev) => prev.map((s) => (s.id === id ? { ...s, student_number: number } : s)));
+      }
+    }
+
+    if (rowsToAdd.length === 0) {
+      if (numbersSaved > 0) {
+        showToast(`Added student numbers for ${numbersSaved} student${numbersSaved === 1 ? "" : "s"}`);
+        router.refresh();
+        if (leftOutNote) setError(leftOutNote);
+      } else {
+        setError(leftOutNote ?? `All ${imported.length} students in that file are already in this class.`);
+      }
       setImporting(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
-    const supabase = createClient();
     let lastError: string | null = null;
 
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-      const payload = names.map((studentName) => ({
+      const payload = rowsToAdd.map((row) => ({
         class_id: classId,
-        name: studentName,
+        name: row.name,
         code: generateStudentCode(),
+        student_number: row.studentNumber,
       }));
 
       const { data, error: insertError } = await supabase
@@ -261,16 +395,20 @@ export default function StudentsManager({
         setStudents((prev) => [...prev, ...(data as Student[])]);
         showToast(
           `${data.length} student${data.length === 1 ? "" : "s"} imported` +
-            (duplicates.length > 0
-              ? `, ${duplicates.length} duplicate${duplicates.length === 1 ? "" : "s"} skipped`
-              : ""),
+            (numbersSaved > 0 ? `, ${numbersSaved} student number${numbersSaved === 1 ? "" : "s"} added` : "") +
+            (duplicates > 0 ? `, ${duplicates} duplicate${duplicates === 1 ? "" : "s"} skipped` : ""),
         );
+        if (leftOutNote) setError(leftOutNote);
         setImporting(false);
         if (fileInputRef.current) fileInputRef.current.value = "";
         router.refresh();
         return;
       }
 
+      if (isStudentNumberConflict(insertError)) {
+        lastError = NUMBER_TAKEN;
+        break;
+      }
       // 23505 = unique_violation - a generated code collided, retry the batch.
       if (insertError?.code === "23505") {
         lastError = insertError.message;
@@ -359,12 +497,14 @@ export default function StudentsManager({
     setEditingId(student.id);
     setEditName(student.name);
     setEditEmail(student.email ?? "");
+    setEditNumber(student.student_number ?? "");
   }
 
   function cancelEdit() {
     setEditingId(null);
     setEditName("");
     setEditEmail("");
+    setEditNumber("");
   }
 
   function editKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -390,32 +530,152 @@ export default function StudentsManager({
     />
   );
 
+  const numberField = (
+    <Input
+      type="text"
+      value={editNumber}
+      onChange={(e) => setEditNumber(e.target.value)}
+      onKeyDown={editKeyDown}
+      placeholder="Student no."
+      aria-label="Student number (optional)"
+      title="The school student number. Students with one use a single QR code for every subject."
+      autoComplete="off"
+      className="w-full font-mono !py-1"
+    />
+  );
+
   // Bulk "add emails" from an Excel/CSV sheet or a Word document. Rows are
   // matched to students by code or name (lib/email-import.ts); nothing is
   // saved until the teacher confirms the summary.
   const emailFileRef = useRef<HTMLInputElement>(null);
   const [importingEmails, setImportingEmails] = useState(false);
 
+  // Every row of an Excel/CSV file (all sheets) or a Word document; null
+  // (with an error shown) for any other file type.
+  async function readRows(file: File): Promise<unknown[][] | null> {
+    const buffer = await file.arrayBuffer();
+    if (/\.docx$/i.test(file.name)) {
+      const mammoth = await import("mammoth");
+      const { value: html } = await mammoth.convertToHtml({ arrayBuffer: buffer });
+      return rowsFromHtml(html, (h) => new DOMParser().parseFromString(h, "text/html"));
+    }
+    if (/\.(xlsx|xls|csv)$/i.test(file.name)) {
+      const XLSX = await import("xlsx");
+      const workbook = XLSX.read(buffer, { type: "array" });
+      return workbook.SheetNames.flatMap((name) =>
+        XLSX.utils.sheet_to_json<unknown[]>(workbook.Sheets[name], { header: 1, defval: "" }),
+      );
+    }
+    setError("Use an Excel (.xlsx, .xls, .csv) or Word (.docx) file. For an old .doc file, save it as .docx first.");
+    return null;
+  }
+
+  // Bulk "add student numbers": rows are scored against every student
+  // (lib/student-number-import.ts), then the teacher reviews every pairing
+  // in NumberImportReview -- and can change any of them -- before saving.
+  const numberFileRef = useRef<HTMLInputElement>(null);
+  const [importingNumbers, setImportingNumbers] = useState(false);
+  const [numberReview, setNumberReview] = useState<NumberImportRow[] | null>(null);
+  const [savingNumbers, setSavingNumbers] = useState(false);
+  // "number|studentId" pairs the server refused: another class has that
+  // number under a different student's name.
+  const [numberClashes, setNumberClashes] = useState<Set<string>>(new Set());
+
+  async function handleNumberImport(file: File) {
+    setImportingNumbers(true);
+    setError(null);
+    try {
+      const rows = await readRows(file);
+      if (!rows) return;
+      const matched = matchStudentNumberRows(rows, students);
+      if (matched.length === 0) {
+        setError("No student numbers found in that file.");
+        return;
+      }
+      setNumberClashes(new Set());
+      setNumberReview(matched);
+    } catch {
+      setError("Couldn't read that file. Make sure it's a valid Excel or Word file.");
+    } finally {
+      setImportingNumbers(false);
+      if (numberFileRef.current) numberFileRef.current.value = "";
+    }
+  }
+
+  async function saveNumbers(toSave: NumberAssignment[]) {
+    setSavingNumbers(true);
+    // Checked against every other class first; a clash keeps the review open
+    // with those rows marked, so the teacher fixes them or saves the rest.
+    try {
+      const nameById = new Map(students.map((s) => [s.id, s.name]));
+      const used = await numbersUsedElsewhere(
+        toSave.map((m) => ({ studentNumber: m.studentNumber, name: nameById.get(m.studentId) ?? "" })),
+      );
+      const clashes = toSave.filter((m) => used.has(m.studentNumber));
+      if (clashes.length) {
+        setNumberClashes((prev) => new Set([...prev, ...clashes.map((m) => `${m.studentNumber}|${m.studentId}`)]));
+        setSavingNumbers(false);
+        return;
+      }
+    } catch (err) {
+      setError((err as Error).message);
+      setSavingNumbers(false);
+      return;
+    }
+    const supabase = createClient();
+    // Clear numbers being moved between students first, so swapping two
+    // students' numbers doesn't trip the one-number-per-class rule.
+    const moving = toSave.filter((m) =>
+      students.some((s) => s.id !== m.studentId && s.student_number === m.studentNumber),
+    );
+    if (moving.length) {
+      await supabase
+        .from("students")
+        .update({ student_number: null })
+        .eq("class_id", classId)
+        .in("student_number", moving.map((m) => m.studentNumber));
+    }
+    const failed: string[] = [];
+    for (let i = 0; i < toSave.length; i += 10) {
+      await Promise.all(
+        toSave.slice(i, i + 10).map(async (m) => {
+          const { error: updateError } = await supabase
+            .from("students")
+            .update({ student_number: m.studentNumber })
+            .eq("id", m.studentId);
+          if (updateError) failed.push(students.find((s) => s.id === m.studentId)?.name ?? m.studentNumber);
+        }),
+      );
+    }
+    const failedSet = new Set(failed);
+    const saved = new Map(
+      toSave
+        .filter((m) => !failedSet.has(students.find((s) => s.id === m.studentId)?.name ?? m.studentNumber))
+        .map((m) => [m.studentId, m.studentNumber]),
+    );
+    const movedNumbers = new Set(moving.map((m) => m.studentNumber));
+    setStudents((prev) =>
+      prev.map((s) =>
+        saved.has(s.id)
+          ? { ...s, student_number: saved.get(s.id) }
+          : s.student_number && movedNumbers.has(s.student_number)
+            ? { ...s, student_number: null }
+            : s,
+      ),
+    );
+    setSavingNumbers(false);
+    setNumberReview(null);
+    if (failed.length) setError(`Couldn't save student numbers for: ${failed.join("; ")}`);
+    showToast(`Saved ${saved.size} student number${saved.size === 1 ? "" : "s"}.`);
+    router.refresh();
+  }
+
   async function handleEmailImport(file: File) {
     setImportingEmails(true);
     setError(null);
     try {
-      const buffer = await file.arrayBuffer();
-      let rows: unknown[][];
-      if (/\.docx$/i.test(file.name)) {
-        const mammoth = await import("mammoth");
-        const { value: html } = await mammoth.convertToHtml({ arrayBuffer: buffer });
-        rows = rowsFromHtml(html, (h) => new DOMParser().parseFromString(h, "text/html"));
-      } else if (/\.(xlsx|xls|csv)$/i.test(file.name)) {
-        const XLSX = await import("xlsx");
-        const workbook = XLSX.read(buffer, { type: "array" });
-        rows = workbook.SheetNames.flatMap((name) =>
-          XLSX.utils.sheet_to_json<unknown[]>(workbook.Sheets[name], { header: 1, defval: "" }),
-        );
-      } else {
-        setError("Use an Excel (.xlsx, .xls, .csv) or Word (.docx) file. For an old .doc file, save it as .docx first.");
-        return;
-      }
+      const rows = await readRows(file);
+      if (!rows) return;
 
       const { matches, unmatched, invalid } = matchEmailRows(rows, students);
       const changes = matches.filter((m) => students.find((s) => s.id === m.studentId)?.email !== m.email);
@@ -488,12 +748,30 @@ export default function StudentsManager({
       showToast("That email address doesn't look right.");
       return;
     }
+    const number = normalizeStudentNumber(editNumber) || null;
+    if (number && students.some((s) => s.id !== editingId && s.student_number === number)) {
+      showToast(NUMBER_TAKEN);
+      return;
+    }
     setEditSaving(true);
+    if (number) {
+      try {
+        if ((await numbersUsedElsewhere([{ studentNumber: number, name: toLastNameFirst(editName) }])).has(number)) {
+          setEditSaving(false);
+          showToast(numberElsewhere(number));
+          return;
+        }
+      } catch (err) {
+        setEditSaving(false);
+        showToast((err as Error).message);
+        return;
+      }
+    }
 
     const supabase = createClient();
     const { data, error: updateError } = await supabase
       .from("students")
-      .update({ name: toLastNameFirst(editName), email })
+      .update({ name: toLastNameFirst(editName), email, student_number: number })
       .eq("id", editingId)
       .select()
       .single();
@@ -501,7 +779,7 @@ export default function StudentsManager({
     setEditSaving(false);
 
     if (updateError) {
-      showToast(updateError.message);
+      showToast(isStudentNumberConflict(updateError) ? NUMBER_TAKEN : updateError.message);
       return;
     }
 
@@ -585,6 +863,16 @@ export default function StudentsManager({
           onChange={(e) => setName(e.target.value)}
           className="min-w-0 flex-1"
         />
+        <Input
+          type="text"
+          placeholder="Student no. (optional)"
+          value={studentNumber}
+          onChange={(e) => setStudentNumber(e.target.value)}
+          aria-label="Student number (optional)"
+          title="The school student number. Students with one use a single QR code for every subject."
+          autoComplete="off"
+          className="w-full font-mono sm:w-48"
+        />
         <Button type="submit" disabled={loading} className="whitespace-nowrap">
           {loading ? "Adding..." : "Add student"}
         </Button>
@@ -612,25 +900,47 @@ export default function StudentsManager({
           if (file) handleEmailImport(file);
         }}
       />
+      <input
+        ref={numberFileRef}
+        type="file"
+        accept=".xlsx,.xls,.csv,.docx"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) handleNumberImport(file);
+        }}
+      />
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <div className="flex w-full gap-3 sm:w-auto">
-          <Button
-            disabled={importing}
-            onClick={() => fileInputRef.current?.click()}
-            className="flex-1 whitespace-nowrap sm:flex-none"
-          >
-            <UploadIcon />
-            {importing ? "Importing..." : "Import students"}
-          </Button>
-          <Button
-            disabled={importingEmails || students.length === 0}
-            onClick={() => emailFileRef.current?.click()}
-            className="flex-1 whitespace-nowrap sm:flex-none"
-          >
-            <UploadIcon />
-            {importingEmails ? "Reading emails..." : "Import emails"}
-          </Button>
-        </div>
+        <ImportMenu
+          busyLabel={
+            importing
+              ? "Importing..."
+              : importingEmails
+                ? "Reading emails..."
+                : importingNumbers
+                  ? "Reading numbers..."
+                  : null
+          }
+          items={[
+            {
+              label: "Students",
+              hint: "Class list from Excel; a Student No. column is picked up too",
+              onSelect: () => fileInputRef.current?.click(),
+            },
+            {
+              label: "Emails",
+              hint: "Excel or Word, with each student's name or code",
+              onSelect: () => emailFileRef.current?.click(),
+              disabled: students.length === 0,
+            },
+            {
+              label: "Student numbers",
+              hint: "Excel or Word, with each student's name or code",
+              onSelect: () => numberFileRef.current?.click(),
+              disabled: students.length === 0,
+            },
+          ]}
+        />
         <div className="flex w-full gap-3 sm:ml-auto sm:w-auto">
           <Button href={`/record-card/${classSlug}`} variant="highlight" className="flex-1 text-center sm:flex-none">
             Record Cards (all students)
@@ -642,8 +952,8 @@ export default function StudentsManager({
       </div>
 
       <p className="mt-2 text-xs text-muted">
-        Import students from Excel (.xlsx, .xls, .csv). Import emails from Excel or Word (.docx) with each
-        student&apos;s name or code and email.
+        Import a class list (Excel), or emails or student numbers (Excel or Word) matched to students by name or
+        code. A student with a student number uses one QR code for every subject, with every teacher.
       </p>
 
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
@@ -662,7 +972,7 @@ export default function StudentsManager({
               <Input
                 ref={searchRef}
                 type="search"
-                placeholder="Search name or code"
+                placeholder="Search name, student no. or code"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -671,7 +981,7 @@ export default function StudentsManager({
                     e.currentTarget.blur();
                   }
                 }}
-                aria-label="Search students by name or code"
+                aria-label="Search students by name, student number or code"
                 className="w-full !py-1.5 pr-8 text-sm"
               />
               {!query && (
@@ -722,8 +1032,9 @@ export default function StudentsManager({
                 </th>
                 <th className="hidden w-10 py-2 sm:table-cell">#</th>
                 <th className="py-2">Name</th>
-                <th className="hidden w-[30%] py-2 md:table-cell">Email</th>
-                <th className="hidden w-40 py-2 sm:table-cell">Code</th>
+                <th className="hidden w-[26%] py-2 md:table-cell">Email</th>
+                <th className="hidden w-40 py-2 sm:table-cell">Student no.</th>
+                <th className="hidden w-28 py-2 sm:table-cell">Code</th>
                 <th className="py-2 pr-3" />
               </tr>
             </thead>
@@ -780,9 +1091,11 @@ export default function StudentsManager({
                       {!isEditing && s.email && (
                         <span className="block truncate text-xs text-muted md:hidden">{s.email}</span>
                       )}
+                      {isEditing && <div className="mt-1.5 sm:hidden">{numberField}</div>}
                       {!isEditing && (
                         <span className="mt-0.5 block font-mono text-xs text-slate sm:hidden">
-                          <span className="text-muted">{n}.</span> {s.code}
+                          <span className="text-muted">{n}.</span> {s.student_number ? `${s.student_number} · ` : ""}
+                          {s.code}
                         </span>
                       )}
                     </td>
@@ -797,7 +1110,16 @@ export default function StudentsManager({
                         <span className="text-sm text-ink/25">—</span>
                       )}
                     </td>
-                    <td className="hidden py-1.5 font-mono text-slate sm:table-cell">{s.code}</td>
+                    <td className="hidden py-1.5 pr-2 font-mono text-slate sm:table-cell">
+                      {isEditing ? (
+                        numberField
+                      ) : s.student_number ? (
+                        <span title="Student number: one QR code for every subject">{s.student_number}</span>
+                      ) : (
+                        <span className="text-ink/25">—</span>
+                      )}
+                    </td>
+                    <td className="hidden py-1.5 pr-2 font-mono text-slate sm:table-cell">{s.code}</td>
                     <td className="py-1.5 pr-3 text-right">
                       {isEditing ? (
                         <div className="flex justify-end gap-2">
@@ -850,7 +1172,7 @@ export default function StudentsManager({
               })}
               {visibleRows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-4 text-ink/60">
+                  <td colSpan={7} className="px-3 py-4 text-ink/60">
                     {displayedStudents.length === 0 ? "No students yet." : `No students match "${query.trim()}".`}
                   </td>
                 </tr>
@@ -860,6 +1182,17 @@ export default function StudentsManager({
           </div>
         </CollapsibleSection>
       </div>
+
+      {numberReview && (
+        <NumberImportReview
+          rows={numberReview}
+          students={students}
+          saving={savingNumbers}
+          clashes={numberClashes}
+          onCancel={() => setNumberReview(null)}
+          onSave={saveNumbers}
+        />
+      )}
 
       {transferIds && (
         <div
@@ -912,6 +1245,78 @@ export default function StudentsManager({
               </Button>
             </div>
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type ImportItem = { label: string; hint: string; onSelect: () => void; disabled?: boolean };
+
+// The one "Import" button: a small menu of what to import.
+function ImportMenu({ items, busyLabel }: { items: ImportItem[]; busyLabel: string | null }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(e: MouseEvent) {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative w-full sm:w-auto">
+      <Button
+        disabled={!!busyLabel}
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="w-full whitespace-nowrap sm:w-auto"
+      >
+        <UploadIcon />
+        {busyLabel ?? "Import"}
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 16 16"
+          fill="none"
+          aria-hidden="true"
+          className={`ml-1 transition-transform ${open ? "rotate-180" : ""}`}
+        >
+          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </Button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute left-0 z-20 mt-1.5 w-72 overflow-hidden rounded-[10px] border border-line bg-card py-1 shadow-lg"
+        >
+          {items.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              role="menuitem"
+              disabled={item.disabled}
+              onClick={() => {
+                setOpen(false);
+                item.onSelect();
+              }}
+              className="block w-full px-3.5 py-2 text-left transition hover:bg-slate-light disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <span className="block text-sm font-medium text-ink">{item.label}</span>
+              <span className="block text-xs text-muted">{item.hint}</span>
+            </button>
+          ))}
         </div>
       )}
     </div>

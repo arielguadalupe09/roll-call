@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { findStudent } from "@/lib/student-lookup";
 import { bindDeviceIfUnset, checkDeviceLock } from "@/lib/student-device-lock";
 import { nextStatusAfterUpload } from "@/lib/submission-status";
 import type { Assignment, Submission } from "@/lib/types";
@@ -41,11 +42,7 @@ export async function POST(request: NextRequest) {
 
   const supabase = createAdminClient();
 
-  const { data: student } = await supabase
-    .from("students")
-    .select("*")
-    .eq("code", code.trim().toUpperCase())
-    .maybeSingle();
+  const student = await findStudent(supabase, code, { assignmentId });
 
   if (!student) {
     return NextResponse.json(

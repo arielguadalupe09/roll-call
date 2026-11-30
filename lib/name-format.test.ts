@@ -4,8 +4,10 @@ import {
   namesFromImportRows,
   parseStudentName,
   splitDuplicateNames,
+  studentsFromImportMatrix,
   toLastNameFirst,
 } from "./name-format";
+import { normalizeStudentNumber } from "./student-lookup";
 
 describe("toLastNameFirst", () => {
   it("moves a trailing surname to the front and abbreviates the middle name", () => {
@@ -172,5 +174,54 @@ describe("splitDuplicateNames", () => {
     );
     expect(fresh).toEqual(["Reyes, Ana"]);
     expect(duplicates).toEqual(["Cruz, Juan D.", "cruz juan d", "Reyes, Ana"]);
+  });
+});
+
+describe("studentsFromImportMatrix", () => {
+  it("picks up a Student No. column under a letterhead", () => {
+    const matrix = [
+      ["Don Honorio Ventura State University"],
+      ["No.", "Student No.", "Last Name", "First Name", "Middle Name"],
+      [1, "2021-01234", "Cruz", "Juan", "Perez"],
+      [2, "2021-05678", "Santos", "Maria", ""],
+    ];
+    expect(studentsFromImportMatrix(matrix)).toEqual([
+      { name: "Cruz, Juan P.", studentNumber: "2021-01234" },
+      { name: "Santos, Maria", studentNumber: "2021-05678" },
+    ]);
+  });
+
+  it("reads a headerless list whose first column is student numbers", () => {
+    const matrix = [
+      ["2021-01234", "Cruz", "Juan", "Perez"],
+      ["2021-05678", "Santos", "Maria", ""],
+    ];
+    expect(studentsFromImportMatrix(matrix)).toEqual([
+      { name: "Cruz, Juan P.", studentNumber: "2021-01234" },
+      { name: "Santos, Maria", studentNumber: "2021-05678" },
+    ]);
+  });
+
+  it("leaves the number null without a number column", () => {
+    expect(studentsFromImportMatrix([["Cruz", "Juan", "Perez"]])).toEqual([
+      { name: "Cruz, Juan P.", studentNumber: null },
+    ]);
+  });
+
+  it("reads a Name column next to an ID Number column", () => {
+    const matrix = [
+      ["ID Number", "Name"],
+      ["202101234", "Juan Perez Cruz"],
+    ];
+    expect(studentsFromImportMatrix(matrix)).toEqual([{ name: "Cruz, Juan P.", studentNumber: "202101234" }]);
+  });
+});
+
+describe("normalizeStudentNumber", () => {
+  it("drops spaces, dashes and dots and uppercases", () => {
+    expect(normalizeStudentNumber(" 2021-01234 ")).toBe("202101234");
+    expect(normalizeStudentNumber("2021 01234")).toBe("202101234");
+    expect(normalizeStudentNumber("sr-21.0042a")).toBe("SR210042A");
+    expect(normalizeStudentNumber(null)).toBe("");
   });
 });

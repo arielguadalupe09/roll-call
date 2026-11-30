@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { sameStudentName } from "./name-match";
 
 export type DeviceLockResult =
   | { ok: true }
@@ -27,7 +28,7 @@ function normalizeName(name: string): string {
 export async function checkDeviceLock(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: SupabaseClient<any, any, any>,
-  student: { id: string; name: string; device_id: string | null },
+  student: { id: string; name: string; device_id: string | null; student_number?: string | null },
   deviceId: string | null,
   // Set once the student has actively confirmed "yes, this is me" in
   // response to a needsConfirmation response below -- skips straight to ok
@@ -45,12 +46,21 @@ export async function checkDeviceLock(
 
   const { data: deviceOwners } = await supabase
     .from("students")
-    .select("id, name")
+    .select("*")
     .eq("device_id", deviceId)
     .neq("id", student.id);
 
+  // The same student number is the same person even when two teachers typed
+  // the name differently ("Cruz, Juan" vs "Cruz, Juan P.") -- but only while
+  // the names still agree, so a number typed wrong in one class can't let one
+  // phone act as two different students.
   const impersonatingSomeoneElse = (deviceOwners ?? []).some(
-    (owner: { name: string }) => normalizeName(owner.name) !== normalizeName(student.name),
+    (owner: { name: string; student_number?: string | null }) =>
+      !(
+        student.student_number &&
+        owner.student_number === student.student_number &&
+        sameStudentName(owner.name, student.name)
+      ) && normalizeName(owner.name) !== normalizeName(student.name),
   );
 
   if (impersonatingSomeoneElse) {

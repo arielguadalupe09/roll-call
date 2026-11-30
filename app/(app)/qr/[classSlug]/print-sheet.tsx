@@ -59,21 +59,23 @@ export default function PrintSheet({
             key={s.id}
             className="flex flex-col items-center gap-2 rounded-sm border border-gray-300 p-4 text-center"
           >
+            {/* With a student number the card works in every subject and
+                every teacher's class, so it isn't labelled with this one. */}
             <div className="flex h-8 w-full items-center justify-center px-1">
-              {subject && (
+              {(s.student_number || subject) && (
                 <p className="line-clamp-2 text-center font-mono text-xs font-semibold text-gray-500">
-                  {subject}
+                  {s.student_number ? "All subjects" : subject}
                 </p>
               )}
             </div>
-            <QRCodeSVG value={s.code} size={128} />
+            <QRCodeSVG value={s.student_number || s.code} size={128} />
             <div className="flex h-14 w-full items-center justify-center px-1">
               <p className="line-clamp-2 font-display text-lg font-semibold text-black">
                 {s.name}
               </p>
             </div>
             <p className="font-mono text-sm tracking-widest text-gray-700">
-              {s.code}
+              {s.student_number || s.code}
             </p>
           </div>
         ))}

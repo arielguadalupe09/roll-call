@@ -231,7 +231,7 @@ export default function LoginPage() {
           {portal === "student" ? (
             <div className="mt-6">
               <StudentCodeEntry
-                prompt="Scan the QR code on your personal card, or type your code below, to sign in."
+                prompt="Scan the QR code on your personal card, or type your student number below, to sign in."
                 submitLabel="Sign in"
                 onSuccess={(_profile, code) => {
                   window.localStorage.setItem(STUDENT_CODE_KEY, code);

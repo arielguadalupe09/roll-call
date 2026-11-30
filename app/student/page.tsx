@@ -7,7 +7,7 @@ import CollapsibleSection from "@/app/_components/collapsible-section";
 import StudentCodeEntry from "@/app/_components/student-code-entry";
 import Button from "@/app/_components/button";
 import { Card, CardHeader } from "@/app/_components/card";
-import { Input } from "@/app/_components/input";
+import { Input, Select } from "@/app/_components/input";
 import PortalTopBar, { type PortalTab } from "@/app/_components/portal-topbar";
 import { toSentenceCase } from "@/lib/text-format";
 import {
@@ -243,14 +243,26 @@ export default function StudentProfilePage() {
     return () => cancelAnimationFrame(id);
   }, []);
 
-  async function refreshProfile(rawCode: string) {
+  // classId picks one of the student's subjects when their student number
+  // covers several; it defaults to the subject already on screen.
+  async function refreshProfile(rawCode: string, classId = profile?.classId) {
     const res = await fetch("/api/student/profile", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: rawCode, deviceId: getDeviceId() }),
+      body: JSON.stringify({ code: rawCode, deviceId: getDeviceId(), classId }),
     });
     const data = await res.json();
     if (res.ok) setProfile(data as Profile);
+    return res.ok;
+  }
+
+  const [switchingSubject, setSwitchingSubject] = useState(false);
+  async function switchSubject(classId: string) {
+    if (!activeCodeRef.current || classId === profile?.classId) return;
+    setSwitchingSubject(true);
+    const ok = await refreshProfile(activeCodeRef.current, classId);
+    setSwitchingSubject(false);
+    if (ok) setTab("overview");
   }
 
   // A remembered code from a *previous, closed* session is only ever a
@@ -463,7 +475,7 @@ export default function StudentProfilePage() {
               </div>
             )}
             <StudentCodeEntry
-              prompt="Scan the QR code on your personal card, or type your code below. If your teacher has a session open, this also checks you in."
+              prompt="Scan the QR code on your personal card, or type your student number below. If your teacher has a session open, this also checks you in."
               submitLabel="Continue"
               onSuccess={(resolvedProfile, resolvedCode) => {
                 window.localStorage.setItem(STUDENT_CODE_KEY, resolvedCode);
@@ -503,10 +515,37 @@ export default function StudentProfilePage() {
             backLabel="Switch code"
           />
           <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6 sm:px-8">
-            {profile.justCheckedIn && (
+            {(profile.subjects?.length ?? 0) > 1 && (
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-muted">Subject</span>
+                <Select
+                  value={profile.classId}
+                  onChange={(e) => switchSubject(e.target.value)}
+                  disabled={switchingSubject}
+                  aria-label="Choose a subject"
+                  className="w-full"
+                >
+                  {profile.subjects!.map((s) => (
+                    <option key={s.classId} value={s.classId}>
+                      {[s.subject, s.className].filter(Boolean).join(" · ")}
+                      {s.teacherName ? ` (${s.teacherName})` : ""}
+                      {s.archived ? " (past)" : ""}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            )}
+            {(profile.checkedInClassNames?.length ?? 0) > 0 ? (
               <div className="rounded-sm border border-success/40 bg-success/10 px-4 py-2.5 text-sm font-medium text-success-text">
-                You&apos;re marked present for today&apos;s session.
+                You&apos;re marked present for today&apos;s session
+                {(profile.subjects?.length ?? 0) > 1 ? ` in ${profile.checkedInClassNames!.join(", ")}` : ""}.
               </div>
+            ) : (
+              profile.justCheckedIn && (
+                <div className="rounded-sm border border-success/40 bg-success/10 px-4 py-2.5 text-sm font-medium text-success-text">
+                  You&apos;re marked present for today&apos;s session.
+                </div>
+              )
             )}
             {(profile.gradeNotices ?? [])
               .filter((n) => n.isNew)

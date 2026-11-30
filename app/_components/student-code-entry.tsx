@@ -15,7 +15,7 @@ type CodeMode = "type" | "scan";
 // same as check-in) and hands the result back rather than rendering a
 // profile itself, so each caller decides what happens next.
 export default function StudentCodeEntry({
-  prompt = "Scan the QR code on your personal card, or type your code below.",
+  prompt = "Scan the QR code on your personal card, or type your student number below.",
   submitLabel = "Continue",
   onSuccess,
 }: {
@@ -147,7 +147,7 @@ export default function StudentCodeEntry({
         ) : (
           <form onSubmit={submitCode} className="mt-4 flex flex-col gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-sm font-medium">Your personal code</span>
+              <span className="text-sm font-medium">Your student number or code</span>
               <Input
                 autoFocus
                 value={code}
@@ -156,7 +156,7 @@ export default function StudentCodeEntry({
                   setPendingConfirmCode(null);
                   setError(null);
                 }}
-                placeholder="e.g. 7F3KQ9M"
+                placeholder="e.g. 2021012345"
                 className="font-mono uppercase tracking-widest"
               />
             </label>
@@ -172,7 +172,7 @@ export default function StudentCodeEntry({
           className="mt-4"
           onClick={() => setCodeMode(codeMode === "scan" ? "type" : "scan")}
         >
-          {codeMode === "scan" ? "Type your code instead" : "Scan your card instead"}
+          {codeMode === "scan" ? "Type it instead" : "Scan your card instead"}
         </Button>
       </div>
 

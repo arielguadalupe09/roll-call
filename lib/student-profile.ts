@@ -80,9 +80,25 @@ export type ExamSummary = {
 };
 export type AnnouncementSummary = { id: string; title: string; body: string; created_at: string };
 
+// One of the student's subjects, when their student number covers several
+// (possibly from different teachers).
+export type StudentSubject = {
+  classId: string;
+  className: string;
+  subject: string | null;
+  teacherName: string | null;
+  archived: boolean;
+};
+
 export type StudentProfile = {
   studentName: string;
   className: string;
+  // The subject this profile shows, and every subject the code covers --
+  // optional so a cached profile from before student numbers still renders.
+  classId?: string;
+  subjects?: StudentSubject[];
+  // Every class this load just checked the student in to.
+  checkedInClassNames?: string[];
   // Where "your grade is posted" emails go (null = none set).
   email: string | null;
   // True when this profile load also just marked the student present --

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkDeviceLock } from "./student-device-lock";
 
-type Row = { id: string; name: string; device_id: string | null };
+type Row = { id: string; name: string; device_id: string | null; student_number?: string | null };
 
 // Mimics just the query shape checkDeviceLock actually chains:
 // .from("students").select("id, name").eq("device_id", deviceId).neq("id", student.id)
@@ -22,6 +22,19 @@ function fakeSupabase(rows: Row[]) {
 }
 
 describe("checkDeviceLock", () => {
+  it("treats rows with the same student number as one person, even when the names differ", async () => {
+    // Two teachers typed the name differently.
+    const supabase = fakeSupabase([
+      { id: "a", name: "Cruz, Juan P.", device_id: "device-a", student_number: "202101234" },
+    ]);
+    const result = await checkDeviceLock(
+      supabase,
+      { id: "b", name: "Cruz, Juan", device_id: null, student_number: "202101234" },
+      "device-a",
+    );
+    expect(result).toEqual({ ok: true });
+  });
+
   it("allows a device with no rows bound to it yet", async () => {
     const supabase = fakeSupabase([]);
     const result = await checkDeviceLock(
