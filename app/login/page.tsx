@@ -177,7 +177,7 @@ export default function LoginPage() {
             Attendance and grading, simplified.
           </p>
           <p data-animate="left-item" className="mt-1 max-w-sm text-sm text-card/70">
-            Pampanga State University — College of Computing Studies
+            Built for schools, colleges &amp; universities
           </p>
 
           <ul className="mt-8 flex max-w-sm flex-col gap-2.5">
