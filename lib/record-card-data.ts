@@ -14,6 +14,7 @@ import type {
   Student,
   Submission,
 } from "@/lib/types";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 export type GridEntry = {
   date: string;
@@ -88,13 +89,17 @@ export async function fetchClassGradingData(
       .eq("class_id", classId)
       .order("date", { ascending: true }),
     supabase.from("major_exams").select("*").eq("class_id", classId),
-    supabase
-      .from("participation_logs")
-      .select("*")
-      .eq("class_id", classId)
-      .eq("type", "recitation")
-      .order("date", { ascending: true }),
-    supabase.from("attendance").select("*").eq("class_id", classId),
+    fetchAllRows((f, t) =>
+      supabase
+        .from("participation_logs")
+        .select("*")
+        .eq("class_id", classId)
+        .eq("type", "recitation")
+        .order("date", { ascending: true })
+        .order("id")
+        .range(f, t),
+    ),
+    fetchAllRows((f, t) => supabase.from("attendance").select("*").eq("class_id", classId).order("id").range(f, t)),
     supabase.from("grade_adjustments").select("*").eq("class_id", classId),
   ]);
 
@@ -115,19 +120,19 @@ export async function fetchClassGradingData(
   const assignmentList = (assignments as Assignment[] | null) ?? [];
   const assignmentIds = assignmentList.map((a) => a.id);
   const { data: submissions } = assignmentIds.length
-    ? await supabase.from("submissions").select("*").in("assignment_id", assignmentIds)
+    ? await fetchAllRows((f, t) => supabase.from("submissions").select("*").in("assignment_id", assignmentIds).order("id").range(f, t))
     : { data: [] as Submission[] };
 
   const assessmentList = (assessments as Assessment[] | null) ?? [];
   const assessmentIds = assessmentList.map((a) => a.id);
   const { data: assessmentScores } = assessmentIds.length
-    ? await supabase.from("assessment_scores").select("*").in("assessment_id", assessmentIds)
+    ? await fetchAllRows((f, t) => supabase.from("assessment_scores").select("*").in("assessment_id", assessmentIds).order("id").range(f, t))
     : { data: [] as AssessmentScore[] };
 
   const majorExamList = (majorExams as MajorExam[] | null) ?? [];
   const majorExamIds = majorExamList.map((e) => e.id);
   const { data: majorExamScores } = majorExamIds.length
-    ? await supabase.from("major_exam_scores").select("*").in("major_exam_id", majorExamIds)
+    ? await fetchAllRows((f, t) => supabase.from("major_exam_scores").select("*").in("major_exam_id", majorExamIds).order("id").range(f, t))
     : { data: [] as MajorExamScore[] };
 
   return {

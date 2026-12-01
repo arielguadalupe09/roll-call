@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Attendance, ClassRow, Student } from "@/lib/types";
 import { computeStudentTiers, type StudentActivityTier } from "@/lib/dashboard-insights";
 import AllStudentsClient from "./all-students-client";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 export default async function AllStudentsPage() {
   const supabase = await createClient();
@@ -16,8 +17,8 @@ export default async function AllStudentsPage() {
 
   const [{ data: students }, { data: attendance }] = classIds.length
     ? await Promise.all([
-        supabase.from("students").select("*").in("class_id", classIds),
-        supabase.from("attendance").select("*").in("class_id", classIds),
+        fetchAllRows((f, t) => supabase.from("students").select("*").in("class_id", classIds).order("id").range(f, t)),
+        fetchAllRows((f, t) => supabase.from("attendance").select("*").in("class_id", classIds).order("id").range(f, t)),
       ])
     : [{ data: [] as Student[] }, { data: [] as Attendance[] }];
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import type { Attendance, ClassRow, GradingConfig, Student } from "@/lib/types";
 import { computeClassStats, computeInsights } from "@/lib/dashboard-insights";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 // Backs the top bar's notification bell with the same insight computation
 // the Dashboard already uses, kept behind a fetch-on-open route (rather
@@ -27,8 +28,8 @@ export async function GET() {
 
   const [{ data: students }, { data: attendance }, { data: gradingConfigs }] = classIds.length
     ? await Promise.all([
-        supabase.from("students").select("*").in("class_id", classIds),
-        supabase.from("attendance").select("*").in("class_id", classIds),
+        fetchAllRows((f, t) => supabase.from("students").select("*").in("class_id", classIds).order("id").range(f, t)),
+        fetchAllRows((f, t) => supabase.from("attendance").select("*").in("class_id", classIds).order("id").range(f, t)),
         supabase.from("grading_configs").select("*").in("class_id", classIds),
       ])
     : [{ data: [] as Student[] }, { data: [] as Attendance[] }, { data: [] as GradingConfig[] }];

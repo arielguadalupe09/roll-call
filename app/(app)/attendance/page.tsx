@@ -4,6 +4,7 @@ import { CardRow } from "@/app/_components/card-row";
 import { StatusPill } from "@/app/_components/status-pill";
 import Button from "@/app/_components/button";
 import AllAttendanceClient from "./all-attendance-client";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 export default async function AllAttendancePage() {
   const supabase = await createClient();
@@ -20,8 +21,8 @@ export default async function AllAttendancePage() {
 
   const [{ data: students }, { data: attendance }, { data: openSessions }] = classIds.length
     ? await Promise.all([
-        supabase.from("students").select("*").in("class_id", classIds),
-        supabase.from("attendance").select("*").in("class_id", classIds),
+        fetchAllRows((f, t) => supabase.from("students").select("*").in("class_id", classIds).order("id").range(f, t)),
+        fetchAllRows((f, t) => supabase.from("attendance").select("*").in("class_id", classIds).order("id").range(f, t)),
         // Gate on "is there a currently open session," never a
         // server-computed "today" -- this app runs in UTC on Vercel but
         // the school is UTC+8 (see CLAUDE.md's check-in gating convention).

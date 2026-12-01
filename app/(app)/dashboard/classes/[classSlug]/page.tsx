@@ -12,6 +12,7 @@ import SubjectEditor from "./subject-editor";
 import ClassRecordInfoForm from "./class-record-info-form";
 import ClassAnalytics from "./class-analytics";
 import ArchiveButton from "../../archive-button";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 export default async function ClassDetailPage({
   params,
@@ -38,7 +39,7 @@ export default async function ClassDetailPage({
         .eq("class_id", classId)
         .order("name", { ascending: true }),
       getTeacherRow((classRow as ClassRow).teacher_id),
-      supabase.from("attendance").select("*").eq("class_id", classId),
+      fetchAllRows((f, t) => supabase.from("attendance").select("*").eq("class_id", classId).order("id").range(f, t)),
       supabase.from("grading_configs").select("*").eq("class_id", classId).maybeSingle(),
     ]);
 

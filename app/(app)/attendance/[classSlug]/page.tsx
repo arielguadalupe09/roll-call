@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Attendance, Student } from "@/lib/types";
 import ManualAttendanceClient from "./manual-attendance-client";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 export default async function ManualAttendancePage({
   params,
@@ -26,7 +27,7 @@ export default async function ManualAttendancePage({
       .select("*")
       .eq("class_id", classId)
       .order("name", { ascending: true }),
-    supabase.from("attendance").select("*").eq("class_id", classId),
+    fetchAllRows((f, t) => supabase.from("attendance").select("*").eq("class_id", classId).order("id").range(f, t)),
   ]);
 
   return (

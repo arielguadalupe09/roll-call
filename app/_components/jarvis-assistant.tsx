@@ -15,6 +15,7 @@ import {
 } from "@/lib/voice-commands";
 import { describeClassAliases, forgetClassAliases, getClassAliases, rememberClassAlias } from "@/lib/voice-memory";
 import Button from "./button";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 type AmbiguousCommand = Extract<VoiceCommand, { type: "class-ambiguous" }>;
 type ChatMessage = { id: string; role: "user" | "assistant"; text: string };
@@ -68,7 +69,7 @@ export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
           await Promise.all([
             supabase.from("classes").select("*").eq("id", classId).single(),
             supabase.from("students").select("*").eq("class_id", classId),
-            supabase.from("attendance").select("*").eq("class_id", classId),
+            fetchAllRows((f, t) => supabase.from("attendance").select("*").eq("class_id", classId).order("id").range(f, t)),
             supabase.from("grading_configs").select("*").eq("class_id", classId).maybeSingle(),
           ]);
         if (!classRow) return "I couldn't find that class anymore.";
@@ -86,8 +87,8 @@ export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
       const [{ data: classRows }, { data: students }, { data: attendance }, { data: gradingConfigs }] =
         await Promise.all([
           supabase.from("classes").select("*").in("id", classIds),
-          supabase.from("students").select("*").in("class_id", classIds),
-          supabase.from("attendance").select("*").in("class_id", classIds),
+          fetchAllRows((f, t) => supabase.from("students").select("*").in("class_id", classIds).order("id").range(f, t)),
+          fetchAllRows((f, t) => supabase.from("attendance").select("*").in("class_id", classIds).order("id").range(f, t)),
           supabase.from("grading_configs").select("*").in("class_id", classIds),
         ]);
 

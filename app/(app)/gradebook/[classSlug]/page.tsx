@@ -18,6 +18,7 @@ import type {
   Submission,
 } from "@/lib/types";
 import GradingHubClient from "./grading-hub-client";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 export default async function GradebookPage({
   params,
@@ -81,11 +82,15 @@ export default async function GradebookPage({
       .eq("class_id", classId)
       .order("created_at", { ascending: false }),
     supabase.from("major_exams").select("*").eq("class_id", classId),
-    supabase
-      .from("participation_logs")
-      .select("*")
-      .eq("class_id", classId)
-      .eq("type", "recitation"),
+    fetchAllRows((f, t) =>
+      supabase
+        .from("participation_logs")
+        .select("*")
+        .eq("class_id", classId)
+        .eq("type", "recitation")
+        .order("id")
+        .range(f, t),
+    ),
     supabase
       .from("classes")
       .select("*")
@@ -98,7 +103,7 @@ export default async function GradebookPage({
       .eq("class_id", classId)
       .order("created_at", { ascending: false }),
     // Attendance is a weighted category in the DHVSU grade (Overview).
-    supabase.from("attendance").select("*").eq("class_id", classId),
+    fetchAllRows((f, t) => supabase.from("attendance").select("*").eq("class_id", classId).order("id").range(f, t)),
     supabase.from("grade_adjustments").select("*").eq("class_id", classId),
     supabase
       .from("grade_releases")
@@ -147,25 +152,29 @@ export default async function GradebookPage({
     { data: majorExamItemResponses },
   ] = await Promise.all([
     teacherClassIds.length
-      ? supabase
-          .from("students")
-          .select("*")
-          .in("class_id", teacherClassIds)
-          .order("name", { ascending: true })
+      ? fetchAllRows((f, t) =>
+          supabase
+            .from("students")
+            .select("*")
+            .in("class_id", teacherClassIds)
+            .order("name", { ascending: true })
+            .order("id")
+            .range(f, t),
+        )
       : Promise.resolve({ data: [] as Student[] }),
     assignmentIds.length
-      ? supabase.from("submissions").select("*").in("assignment_id", assignmentIds)
+      ? fetchAllRows((f, t) => supabase.from("submissions").select("*").in("assignment_id", assignmentIds).order("id").range(f, t))
       : Promise.resolve({ data: [] as Submission[] }),
     assessmentIds.length
-      ? supabase.from("assessment_scores").select("*").in("assessment_id", assessmentIds)
+      ? fetchAllRows((f, t) => supabase.from("assessment_scores").select("*").in("assessment_id", assessmentIds).order("id").range(f, t))
       : Promise.resolve({ data: [] as AssessmentScore[] }),
     majorExamIds.length
-      ? supabase.from("major_exam_scores").select("*").in("major_exam_id", majorExamIds)
+      ? fetchAllRows((f, t) => supabase.from("major_exam_scores").select("*").in("major_exam_id", majorExamIds).order("id").range(f, t))
       : Promise.resolve({ data: [] as MajorExamScore[] }),
     // Item analysis (migration 0043). An error (e.g. table not migrated
     // yet) just leaves data null -> no checked papers.
     majorExamIds.length
-      ? supabase.from("major_exam_item_responses").select("*").in("major_exam_id", majorExamIds)
+      ? fetchAllRows((f, t) => supabase.from("major_exam_item_responses").select("*").in("major_exam_id", majorExamIds).order("id").range(f, t))
       : Promise.resolve({ data: [] as MajorExamItemResponse[] }),
   ]);
 

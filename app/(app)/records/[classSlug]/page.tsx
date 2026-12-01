@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Attendance, ParticipationLog, Student } from "@/lib/types";
 import RecordsClient from "./records-client";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 export default async function RecordsPage({
   params,
@@ -27,16 +28,24 @@ export default async function RecordsPage({
         .select("*")
         .eq("class_id", classId)
         .order("name", { ascending: true }),
-      supabase
-        .from("attendance")
-        .select("*")
-        .eq("class_id", classId)
-        .order("date", { ascending: true }),
-      supabase
-        .from("participation_logs")
-        .select("*")
-        .eq("class_id", classId)
-        .order("date", { ascending: true }),
+      fetchAllRows((f, t) =>
+        supabase
+          .from("attendance")
+          .select("*")
+          .eq("class_id", classId)
+          .order("date", { ascending: true })
+          .order("id")
+          .range(f, t),
+      ),
+      fetchAllRows((f, t) =>
+        supabase
+          .from("participation_logs")
+          .select("*")
+          .eq("class_id", classId)
+          .order("date", { ascending: true })
+          .order("id")
+          .range(f, t),
+      ),
     ]);
 
   return (

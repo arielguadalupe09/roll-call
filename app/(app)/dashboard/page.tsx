@@ -21,6 +21,7 @@ import { TileIcon } from "@/app/_components/tile-icon";
 import { InsightsPanel } from "./insights-panel";
 import { CalendarWidget } from "@/app/_components/calendar-widget";
 import { NextSessionWidget } from "@/app/_components/next-session-widget";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 const ICON_CLASSES = "M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1 1.3H12.5A1.5 1.5 0 0 1 14 5.8v5.7A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5v-7z";
 const ICON_STUDENTS = "M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM10.5 7a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4zM2 13c0-2 1.6-3.5 3.5-3.5S9 11 9 13M9.3 9.7c1.6.1 2.7 1.6 2.7 3.3";
@@ -62,10 +63,10 @@ export default async function DashboardPage() {
     { data: scheduleEntries },
   ] = await Promise.all([
     classIds.length
-      ? supabase.from("students").select("*").in("class_id", classIds)
+      ? fetchAllRows((f, t) => supabase.from("students").select("*").in("class_id", classIds).order("id").range(f, t))
       : Promise.resolve({ data: [] as Student[] }),
     classIds.length
-      ? supabase.from("attendance").select("*").in("class_id", classIds)
+      ? fetchAllRows((f, t) => supabase.from("attendance").select("*").in("class_id", classIds).order("id").range(f, t))
       : Promise.resolve({ data: [] as Attendance[] }),
     classIds.length
       ? supabase.from("grading_configs").select("*").in("class_id", classIds)

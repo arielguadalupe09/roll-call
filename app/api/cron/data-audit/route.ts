@@ -3,6 +3,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { auditData, type AuditFinding } from "@/lib/data-audit";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import {
   describeMissingSchema,
   expectedSchemaFromMigrations,
@@ -11,20 +12,13 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const PAGE = 1000;
-
-// PostgREST caps a single response at 1000 rows, so page through anything
-// that can plausibly be larger than that (students, attempts).
+// Throws on error (the audit should fail loudly rather than report on partial data).
 async function fetchAll<T>(
   build: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
 ): Promise<T[]> {
-  const rows: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await build(from, from + PAGE - 1);
-    if (error) throw new Error(error.message);
-    rows.push(...(data ?? []));
-    if (!data || data.length < PAGE) return rows;
-  }
+  const { data, error } = await fetchAllRows(build);
+  if (error) throw new Error(error.message);
+  return data ?? [];
 }
 
 // Same live-database check the prebuild guard runs, so a migration skipped
