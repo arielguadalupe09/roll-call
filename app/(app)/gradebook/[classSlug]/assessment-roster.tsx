@@ -10,7 +10,8 @@ import type {
   Period,
   Student,
 } from "@/lib/types";
-import ScoreEntryTable, { type ScoreRow } from "./score-entry-table";
+import ScoreEntryTable, { savedRow, type ScoreRow } from "./score-entry-table";
+import { useDebouncedRefresh } from "@/app/_components/use-debounced-refresh";
 import CollapsibleSection from "@/app/_components/collapsible-section";
 import { useToast } from "@/app/_components/toast";
 import Button from "@/app/_components/button";
@@ -91,6 +92,7 @@ export default function AssessmentRoster({
   usePrelims?: boolean;
 }) {
   const router = useRouter();
+  const refreshSoon = useDebouncedRefresh();
   const { showToast } = useToast();
   const confirm = useConfirm();
   const [assessments, setAssessments] = useState(initialAssessments);
@@ -247,6 +249,16 @@ export default function AssessmentRoster({
     }));
   }
 
+  // Saved: clear "Unsaved", unless the box was edited again meanwhile.
+  function markSaved(assessmentId: string, sent: Record<string, string>) {
+    setScoresByAssessment((prev) => {
+      const rows = { ...prev[assessmentId] };
+      for (const [id, score] of Object.entries(sent)) rows[id] = savedRow(rows[id], score);
+      return { ...prev, [assessmentId]: rows };
+    });
+    refreshSoon();
+  }
+
   async function handleSaveScore(assessmentId: string, studentId: string) {
     updateScore(assessmentId, studentId, { saving: true });
     const row = scoresByAssessment[assessmentId][studentId];
@@ -264,8 +276,10 @@ export default function AssessmentRoster({
         { onConflict: "assessment_id,student_id" },
       );
 
-    updateScore(assessmentId, studentId, { saving: false, ...(upsertError ? {} : { dirty: false }) });
-    if (upsertError) showToast(upsertError.message);
+    if (upsertError) {
+      updateScore(assessmentId, studentId, { saving: false });
+      showToast(`Score not saved: ${upsertError.message}`);
+    } else markSaved(assessmentId, { [studentId]: row.score });
   }
 
   // One request for every edited row, instead of a Save click per student.
@@ -287,9 +301,8 @@ export default function AssessmentRoster({
       { onConflict: "assessment_id,student_id" },
     );
 
-    for (const id of dirtyIds) {
-      updateScore(assessmentId, id, { saving: false, ...(upsertError ? {} : { dirty: false }) });
-    }
+    if (upsertError) for (const id of dirtyIds) updateScore(assessmentId, id, { saving: false });
+    else markSaved(assessmentId, Object.fromEntries(dirtyIds.map((id) => [id, rows[id].score])));
     showToast(
       upsertError
         ? upsertError.message

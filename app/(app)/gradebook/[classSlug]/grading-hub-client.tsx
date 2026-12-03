@@ -135,6 +135,12 @@ export default function GradingHubClient({
     }
   }
 
+  // Score tabs stay mounted (hidden) once opened. They hold what was typed and
+  // saved in local state; unmounting them brought back the scores from page
+  // load, which looked like saved scores had disappeared.
+  const [visited, setVisited] = useState<ReadonlySet<Tab>>(() => new Set([tab]));
+  if (!visited.has(tab)) setVisited(new Set([...visited, tab]));
+
   const submissionCounts: Record<string, { submitted: number; total: number }> = {};
   const classStudentIds = new Set(students.map((s) => s.id));
   for (const s of submissions) {
@@ -226,8 +232,8 @@ export default function GradingHubClient({
         />
       )}
 
-      {tab === "quiz" && (
-        <>
+      {visited.has("quiz") && (
+        <div hidden={tab !== "quiz"}>
           <AssessmentRoster
             classId={classId}
             category="quiz"
@@ -246,11 +252,11 @@ export default function GradingHubClient({
               usePrelims={config.use_prelims}
             />
           </div>
-        </>
+        </div>
       )}
 
-      {tab === "written" && (
-        <>
+      {visited.has("written") && (
+        <div hidden={tab !== "written"}>
           <AssessmentRoster
             classId={classId}
             category="written"
@@ -269,11 +275,11 @@ export default function GradingHubClient({
               usePrelims={config.use_prelims}
             />
           </div>
-        </>
+        </div>
       )}
 
-      {tab === "laboratory" && (
-        <>
+      {visited.has("laboratory") && (
+        <div hidden={tab !== "laboratory"}>
           <AssessmentRoster
             classId={classId}
             category="laboratory"
@@ -292,11 +298,11 @@ export default function GradingHubClient({
               usePrelims={config.use_prelims}
             />
           </div>
-        </>
+        </div>
       )}
 
-      {tab === "major-exam" && (
-        <>
+      {visited.has("major-exam") && (
+        <div hidden={tab !== "major-exam"}>
           <MajorExamTab
             classId={classId}
             classSlug={classSlug}
@@ -316,31 +322,35 @@ export default function GradingHubClient({
               usePrelims={config.use_prelims}
             />
           </div>
-        </>
+        </div>
       )}
 
-      {tab === "recitation" && (
-        <AssessmentRoster
-          classId={classId}
-          category="recitation"
-          categoryLabel={label("recitation")}
-          students={students}
-          initialAssessments={recitationAssessments}
-          initialScores={scoresFor(recitationAssessments)}
-          usePrelims={config.use_prelims}
-        />
+      {visited.has("recitation") && (
+        <div hidden={tab !== "recitation"}>
+          <AssessmentRoster
+            classId={classId}
+            category="recitation"
+            categoryLabel={label("recitation")}
+            students={students}
+            initialAssessments={recitationAssessments}
+            initialScores={scoresFor(recitationAssessments)}
+            usePrelims={config.use_prelims}
+          />
+        </div>
       )}
 
-      {tab === "other" && (
-        <AssessmentRoster
-          classId={classId}
-          category="other"
-          categoryLabel={label("other")}
-          students={students}
-          initialAssessments={otherAssessments}
-          initialScores={scoresFor(otherAssessments)}
-          usePrelims={config.use_prelims}
-        />
+      {visited.has("other") && (
+        <div hidden={tab !== "other"}>
+          <AssessmentRoster
+            classId={classId}
+            category="other"
+            categoryLabel={label("other")}
+            students={students}
+            initialAssessments={otherAssessments}
+            initialScores={scoresFor(otherAssessments)}
+            usePrelims={config.use_prelims}
+          />
+        </div>
       )}
     </div>
   );

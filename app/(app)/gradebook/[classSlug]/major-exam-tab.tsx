@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 import type { MajorExam, MajorExamItemResponse, MajorExamKind, MajorExamScore, Period, Student } from "@/lib/types";
 import type { ProgramType } from "@/lib/dhvsu-grade";
 import ItemAnalysisSection, { type ItemAnalysisView } from "./item-analysis-section";
-import ScoreEntryTable, { type ScoreRow } from "./score-entry-table";
+import ScoreEntryTable, { savedRow, type ScoreRow } from "./score-entry-table";
+import { useDebouncedRefresh } from "@/app/_components/use-debounced-refresh";
 import { useToast } from "@/app/_components/toast";
 import Button from "@/app/_components/button";
 import { Card } from "@/app/_components/card";
@@ -72,6 +73,7 @@ function ExamSection({
   onSummary: (summary: Summary) => void;
 }) {
   const { showToast } = useToast();
+  const refreshSoon = useDebouncedRefresh();
   const label = `${PERIOD_TITLE[period]} ${KIND_TITLE[kind].toLowerCase()}`;
   const [exam, setExam] = useState(initialExam);
   const [maxScore, setMaxScore] = useState(String(initialExam?.max_score ?? 100));
@@ -133,6 +135,7 @@ function ExamSection({
       showToast(error.message);
       return null;
     }
+    refreshSoon();
     setExam(data as MajorExam);
     setMaxScore(String(value));
     setEditingMax(false);
@@ -173,6 +176,16 @@ function ExamSection({
 
   const copyCount = copySource ? Object.keys(copySource.scores).length : 0;
 
+  // Saved: clear "Unsaved", unless the box was edited again meanwhile.
+  function markSaved(sent: Record<string, string>) {
+    setRows((prev) => {
+      const next = { ...prev };
+      for (const [id, score] of Object.entries(sent)) next[id] = savedRow(next[id], score);
+      return next;
+    });
+    refreshSoon();
+  }
+
   async function handleSaveScore(studentId: string) {
     if (!exam) return;
     updateRow(studentId, { saving: true });
@@ -189,8 +202,10 @@ function ExamSection({
       { onConflict: "major_exam_id,student_id" },
     );
 
-    updateRow(studentId, { saving: false, ...(error ? {} : { dirty: false }) });
-    if (error) showToast(error.message);
+    if (error) {
+      updateRow(studentId, { saving: false });
+      showToast(`Score not saved: ${error.message}`);
+    } else markSaved({ [studentId]: row.score });
   }
 
   // One request for every edited row, instead of a Save click per student.
@@ -212,7 +227,8 @@ function ExamSection({
       { onConflict: "major_exam_id,student_id" },
     );
 
-    for (const id of dirtyIds) updateRow(id, { saving: false, ...(error ? {} : { dirty: false }) });
+    if (error) for (const id of dirtyIds) updateRow(id, { saving: false });
+    else markSaved(Object.fromEntries(dirtyIds.map((id) => [id, rows[id].score])));
     showToast(error ? error.message : `Saved ${dirtyIds.length} score${dirtyIds.length === 1 ? "" : "s"}`);
   }
 
@@ -364,6 +380,7 @@ function ExamSection({
           programType={programType}
           recordedScores={Object.fromEntries(Object.entries(rows).map(([id, r]) => [id, r.score]))}
           onScoresSynced={(scores, synced) => {
+            refreshSoon();
             // Already saved -- shown as saved, not as unsaved edits.
             for (const [id, score] of Object.entries(scores)) updateRow(id, { score, dirty: false });
             if (synced !== exam.max_score) {

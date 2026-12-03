@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Student } from "@/lib/types";
 import Button from "@/app/_components/button";
 import { Input } from "@/app/_components/input";
@@ -11,7 +11,13 @@ import ScoreAiImport from "./score-ai-import";
 import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/app/_components/table";
 
 // `dirty` = edited (typed or pasted) since it was last saved.
-export type ScoreRow = { score: string; saving: boolean; dirty?: boolean };
+// `saved` = saved since the page opened (shows "Saved" beside the row).
+export type ScoreRow = { score: string; saving: boolean; dirty?: boolean; saved?: boolean };
+
+// A row after `sent` was saved; still dirty if it was edited in the meantime.
+export function savedRow(row: ScoreRow, sent: string): ScoreRow {
+  return { ...row, saving: false, dirty: row.score !== sent, saved: true };
+}
 
 export default function ScoreEntryTable({
   students,
@@ -38,6 +44,15 @@ export default function ScoreEntryTable({
   const rowFor = (id: string): ScoreRow => rows[id] ?? { score: "", saving: false };
   const dirtyCount = students.filter((s) => rowFor(s.id).dirty).length;
   const invalidCount = students.filter((s) => !isValidScore(rowFor(s.id).score, maxScore)).length;
+  // A typed score saves itself when its box loses focus. Pasted, uploaded and
+  // "apply to all" scores are a preview and still wait for Save.
+  const typedId = useRef<string | null>(null);
+  function handleBlur(id: string) {
+    const typed = typedId.current === id;
+    typedId.current = null;
+    const row = rowFor(id);
+    if (typed && row.dirty && isValidScore(row.score, maxScore)) onSave(id);
+  }
   const anySaving = students.some((s) => rowFor(s.id).saving);
 
   // Pasting a column copied from a spreadsheet fills downward from the box
@@ -49,6 +64,7 @@ export default function ScoreEntryTable({
     if (values.length <= 1) return; // a single value pastes normally
 
     e.preventDefault();
+    typedId.current = null;
     let filled = 0;
     let replaced = 0;
     values.forEach((value, i) => {
@@ -120,7 +136,7 @@ export default function ScoreEntryTable({
         )}
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <Button onClick={onSaveAll} disabled={dirtyCount === 0 || invalidCount > 0 || anySaving}>
+        <Button onClick={onSaveAll} disabled={dirtyCount === 0 || invalidCount > 0}>
           {anySaving ? "Saving..." : dirtyCount > 0 ? `Save all (${dirtyCount})` : "Save all"}
         </Button>
         {invalidCount > 0 && (
@@ -129,7 +145,7 @@ export default function ScoreEntryTable({
           </p>
         )}
         <p className="text-xs text-muted">
-          Tip: copy a column of scores from Excel or Google Sheets and paste it into the first score box.
+          Typed scores save when you leave the box. Tip: copy a column of scores from Excel or Google Sheets and paste it into the first score box, then Save all.
         </p>
       </div>
       <div className="mb-3 flex flex-col gap-3">
@@ -171,7 +187,14 @@ export default function ScoreEntryTable({
                     type="text"
                     inputMode="decimal"
                     value={row.score}
-                    onChange={(e) => onScoreChange(s.id, e.target.value)}
+                    onChange={(e) => {
+                      typedId.current = s.id;
+                      onScoreChange(s.id, e.target.value);
+                    }}
+                    onBlur={() => handleBlur(s.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") e.currentTarget.blur();
+                    }}
                     onPaste={(e) => handlePaste(e, index)}
                     aria-invalid={invalid}
                     className={`!w-20 font-mono ${invalid ? "!border-danger" : ""}`}
@@ -183,6 +206,9 @@ export default function ScoreEntryTable({
                       {row.saving ? "Saving..." : "Save"}
                     </Button>
                     {row.dirty && !row.saving && <span className="text-xs text-muted">Unsaved</span>}
+                    {row.saved && !row.dirty && !row.saving && (
+                      <span className="text-xs text-success-text">Saved</span>
+                    )}
                   </div>
                 </TableCell>
               </TableRow>
