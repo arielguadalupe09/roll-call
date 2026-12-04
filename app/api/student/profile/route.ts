@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sessionLiveCutoff } from "@/lib/session-window";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { bindDeviceIfUnset, checkDeviceLock, rebindDevice } from "@/lib/student-device-lock";
 import { findEnrollments } from "@/lib/student-lookup";
@@ -75,6 +76,8 @@ export async function POST(request: NextRequest) {
     .select("id, class_id, date, opened_at")
     .in("class_id", enrolled.map((e) => e.class_id))
     .is("closed_at", null)
+    // A session nobody ended is not "right now" (lib/session-window.ts).
+    .gte("opened_at", sessionLiveCutoff())
     .order("opened_at", { ascending: false });
   const openSessionByClass = new Map<string, { class_id: string; date: string }>();
   for (const row of (openSessionRows as { class_id: string; date: string }[] | null) ?? []) {

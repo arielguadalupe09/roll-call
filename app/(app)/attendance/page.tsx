@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { sessionLiveCutoff } from "@/lib/session-window";
 import type { Attendance, ClassRow, Session, Student } from "@/lib/types";
 import { CardRow } from "@/app/_components/card-row";
 import { StatusPill } from "@/app/_components/status-pill";
@@ -27,7 +28,12 @@ export default async function AllAttendancePage() {
         // server-computed "today" -- this app runs in UTC on Vercel but
         // the school is UTC+8 (see CLAUDE.md's check-in gating convention).
         activeClassIds.length
-          ? supabase.from("sessions").select("*").in("class_id", activeClassIds).is("closed_at", null)
+          ? supabase
+              .from("sessions")
+              .select("*")
+              .in("class_id", activeClassIds)
+              .is("closed_at", null)
+              .gte("opened_at", sessionLiveCutoff())
           : Promise.resolve({ data: [] as Session[] }),
       ])
     : [{ data: [] as Student[] }, { data: [] as Attendance[] }, { data: [] as Session[] }];

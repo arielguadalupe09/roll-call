@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { sessionLiveCutoff } from "@/lib/session-window";
 import { createClient } from "@/lib/supabase/client";
 import { generateSessionToken } from "@/lib/codes";
 import { todayLocalDate } from "@/lib/date";
@@ -61,6 +62,15 @@ export default function SessionClient({
 
     (async () => {
       const supabase = createClient();
+      // End this class's forgotten sessions (opened too long ago to be this
+      // class meeting), so they stop counting anywhere (lib/session-window.ts).
+      await supabase
+        .from("sessions")
+        .update({ closed_at: new Date().toISOString() })
+        .eq("class_id", classId)
+        .is("closed_at", null)
+        .lt("opened_at", sessionLiveCutoff());
+      if (cancelled) return;
       const [{ data: sessionData }, { data: attendanceRows }] =
         await Promise.all([
           supabase
@@ -69,6 +79,7 @@ export default function SessionClient({
             .eq("class_id", classId)
             .eq("date", date)
             .is("closed_at", null)
+            .gte("opened_at", sessionLiveCutoff())
             .order("opened_at", { ascending: false })
             .limit(1)
             .maybeSingle(),

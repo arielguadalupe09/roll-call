@@ -191,6 +191,13 @@ function GradeEmailCard({
   );
 }
 
+// "DIMAALA, LEA FAITH C." -> ", Lea" (first given name, capitalized).
+function welcomeName(name: string | null | undefined): string {
+  const given = name?.split(",")[1]?.trim().split(/\s+/)[0];
+  if (!given) return "";
+  return `, ${given.charAt(0).toUpperCase()}${given.slice(1).toLowerCase()}`;
+}
+
 export default function StudentProfilePage() {
   const [step, setStep] = useState<Step>("code");
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -541,9 +548,14 @@ export default function StudentProfilePage() {
                 {(profile.subjects?.length ?? 0) > 1 ? ` in ${profile.checkedInClassNames!.join(", ")}` : ""}.
               </div>
             ) : (
-              profile.justCheckedIn && (
+              profile.justCheckedIn ? (
                 <div className="rounded-sm border border-success/40 bg-success/10 px-4 py-2.5 text-sm font-medium text-success-text">
                   You&apos;re marked present for today&apos;s session.
+                </div>
+              ) : (
+                // Shown instead when no check-in session is running.
+                <div className="rounded-sm border border-line bg-card px-4 py-2.5 text-sm font-medium text-ink">
+                  Welcome to the GAINS student portal{welcomeName(profile.studentName)}!
                 </div>
               )
             )}
