@@ -164,7 +164,7 @@ export async function POST(request: NextRequest) {
   const recordData = buildRecordCardData(student as Student, classData);
   // Same DHVSU computation as the gradebook and the class record export --
   // but a term's grade only reaches the student once the teacher has
-  // released it, and the final rating only once every term is released.
+  // released it, and the final rating once the last term (Finals) is released.
   const computed = computeDhvsuGrades(classData, [student], classRow.program_type).get(student.id)!;
   // The class-wide releases plus any released to this student alone.
   const { data: releaseRows } = await supabase

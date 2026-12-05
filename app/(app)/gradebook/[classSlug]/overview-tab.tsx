@@ -117,7 +117,9 @@ export default function OverviewTab({
 
   async function releaseTerm(period: Period) {
     const ok = await confirm(
-      `Each of the ${students.length} students will see their ${PERIOD_LABEL[period]} grade, equivalent and remarks in the student portal, with a "New" notice the next time they open it.${
+      `Each of the ${students.length} students will see their ${PERIOD_LABEL[period]} grade, equivalent and remarks${
+        period === periods[periods.length - 1] ? ", plus their final grade," : ""
+      } in the student portal, with a "New" notice the next time they open it.${
         withEmail > 0
           ? ` The ${withEmail} student${withEmail === 1 ? "" : "s"} with an email on file will also get an email saying the grade is posted.`
           : ""
@@ -464,7 +466,7 @@ export default function OverviewTab({
                     <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
-                {PERIOD_LABEL[p]} released
+                {PERIOD_LABEL[p]}{p === periods[periods.length - 1] ? " + final grade" : ""} released
                 <span className="text-xs font-normal text-muted">
                   · {release.seenCount}/{students.length} seen
                   {withEmail > 0 && ` · ${release.emailedCount}/${withEmail} emailed`}
@@ -496,7 +498,9 @@ export default function OverviewTab({
                 disabled={releasing !== null}
                 onClick={() => releaseTerm(p)}
               >
-                {releasing === p ? "Releasing..." : `Release ${PERIOD_LABEL[p]} grades`}
+                {releasing === p
+                  ? "Releasing..."
+                  : `Release ${PERIOD_LABEL[p]}${p === periods[periods.length - 1] ? " + final" : ""} grades`}
                 {individually > 0 && (
                   <span className="font-normal text-card/70">
                     {" "}

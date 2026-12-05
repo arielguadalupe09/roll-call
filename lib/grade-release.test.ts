@@ -27,6 +27,11 @@ describe("releasedGrade", () => {
     expect(g.termEquivalents).toEqual({ midterm: 2.75 });
   });
 
+  it("shows the final rating once Finals is released, even with Midterm unreleased", () => {
+    const g = releasedGrade(computed, terms, new Set<Period>(["finals"]));
+    expect(g).toMatchObject({ midterm: null, finals: 90, final: 85, equivalent: 2.25, released: ["finals"] });
+  });
+
   it("shows the final rating once every term is released", () => {
     const g = releasedGrade(computed, terms, new Set<Period>(["midterm", "finals"]));
     expect(g).toMatchObject({ midterm: 80.2, finals: 90, final: 85, equivalent: 2.25 });
