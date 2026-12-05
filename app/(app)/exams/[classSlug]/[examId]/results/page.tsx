@@ -59,7 +59,7 @@ export default async function ExamResultsPage({
   ]);
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-10">
+    <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
       <div className="mx-auto max-w-4xl">
         <Button href={`/exams/${classSlug}/${examId}`} variant="secondary" size="sm">
           ← Back to exam

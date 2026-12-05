@@ -56,7 +56,7 @@ export default async function ClassDetailPage({
   const lowAttendanceNames = lowAttendanceStudentNames(studentRows, attendanceRows);
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-10">
+    <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-3xl font-semibold text-ink">

@@ -148,7 +148,7 @@ export default async function DashboardPage() {
   const sessionDates = ((monthSessions as { date: string }[] | null) ?? []).map((s) => s.date);
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-10">
+    <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
       <div className="mx-auto max-w-6xl">
         <p className="text-sm font-medium text-warning-text">Dashboard</p>
         <h1 className="mt-1 font-display text-3xl font-semibold text-ink">

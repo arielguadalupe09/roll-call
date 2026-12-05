@@ -84,7 +84,7 @@ export default async function AssignmentsPage({
   }
 
   return (
-    <div className="px-4 py-6 sm:px-8 sm:py-10">
+    <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
       <div className="mx-auto max-w-3xl">
         <AssignmentsClient
           classId={classId}
