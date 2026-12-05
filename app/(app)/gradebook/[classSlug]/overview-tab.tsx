@@ -458,16 +458,16 @@ export default function OverviewTab({
             return release ? (
               <span
                 key={p}
-                className="flex h-8 items-center gap-2 rounded-sm border border-line bg-card px-3 text-sm font-medium text-ink"
+                className="flex h-8 items-center gap-2 rounded-sm bg-slate px-3 text-sm font-medium text-card"
                 title={`Released ${new Date(release.released_at).toLocaleString()}`}
               >
-                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-slate text-card" aria-hidden="true">
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-card text-slate" aria-hidden="true">
                   <svg width="9" height="9" viewBox="0 0 16 16" fill="none">
                     <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
                 {PERIOD_LABEL[p]}{p === periods[periods.length - 1] ? " + final grade" : ""} released
-                <span className="text-xs font-normal text-muted">
+                <span className="text-xs font-normal text-card/70">
                   · {release.seenCount}/{students.length} seen
                   {withEmail > 0 && ` · ${release.emailedCount}/${withEmail} emailed`}
                 </span>
@@ -477,7 +477,7 @@ export default function OverviewTab({
                     disabled={emailing !== null}
                     onClick={() => emailRelease(release)}
                     title="Email students with an email on file who haven't been told yet"
-                    className="text-xs text-muted underline underline-offset-2 hover:text-ink disabled:opacity-50"
+                    className="text-xs text-card/80 underline underline-offset-2 hover:text-card disabled:opacity-50"
                   >
                     {emailing === release.id ? "Emailing..." : "Email"}
                   </button>
@@ -485,7 +485,7 @@ export default function OverviewTab({
                 <button
                   type="button"
                   onClick={() => unreleaseTerm(release)}
-                  className="text-xs text-muted underline underline-offset-2 hover:text-ink"
+                  className="text-xs text-card/80 underline underline-offset-2 hover:text-card"
                 >
                   Undo
                 </button>
@@ -521,7 +521,6 @@ export default function OverviewTab({
           <Button
             href={`/api/export/dhvsu-class-record/${classSlug}`}
             external
-            variant="secondary"
             size="sm"
             className="h-8"
           >
