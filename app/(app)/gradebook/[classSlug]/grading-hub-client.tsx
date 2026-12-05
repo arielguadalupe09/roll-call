@@ -96,7 +96,11 @@ export default function GradingHubClient({
   recitationLogs: ParticipationLog[];
   attendance: Attendance[];
   adjustments: GradeAdjustment[];
-  releases: (GradeRelease & { seenCount: number; emailedCount: number })[];
+  releases: (GradeRelease & {
+    seenCount: number;
+    emailedCount: number;
+    seen: { student_id: string; seen_at: string }[];
+  })[];
   programType: string | null;
   courseType: string | null;
   exams: Exam[];

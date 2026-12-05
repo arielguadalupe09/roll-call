@@ -107,7 +107,7 @@ export default async function GradebookPage({
     supabase.from("grade_adjustments").select("*").eq("class_id", classId),
     supabase
       .from("grade_releases")
-      .select("*, grade_release_views(student_id), grade_notifications(student_id, status)")
+      .select("*, grade_release_views(student_id, seen_at), grade_notifications(student_id, status)")
       .eq("class_id", classId),
   ]);
   // How many students have opened each released term's notice, and how
@@ -117,7 +117,7 @@ export default async function GradebookPage({
   const releaseData =
     (releaseRows as
       | (GradeRelease & {
-          grade_release_views: { student_id: string }[] | null;
+          grade_release_views: { student_id: string; seen_at: string }[] | null;
           grade_notifications: { student_id: string; status: string }[] | null;
         })[]
       | null) ?? [];
@@ -129,8 +129,16 @@ export default async function GradebookPage({
     const counted = release.student_id ? [release] : releaseData.filter((x) => x.period === release.period);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dropped from the props
     const { grade_release_views: _views, grade_notifications: _notifications, ...r } = release;
+    // Who has seen it and when (their first look, across the term's releases),
+    // for Overview's "seen" list.
+    const firstSeen = new Map<string, string>();
+    for (const v of counted.flatMap((x) => x.grade_release_views ?? [])) {
+      const prev = firstSeen.get(v.student_id);
+      if (!prev || v.seen_at < prev) firstSeen.set(v.student_id, v.seen_at);
+    }
     return {
       ...r,
+      seen: [...firstSeen].map(([student_id, seen_at]) => ({ student_id, seen_at })),
       seenCount: new Set(counted.flatMap(seenBy)).size,
       emailedCount: new Set(counted.flatMap(emailedTo)).size,
     };

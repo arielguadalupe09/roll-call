@@ -34,6 +34,7 @@ import { StatCard } from "@/app/_components/stat-card";
 import { TileIcon } from "@/app/_components/tile-icon";
 import { tierFor, TIER_TEXT, type Tier } from "@/lib/chart-tiers";
 import EmptyCriteriaNotice from "./empty-criteria-notice";
+import ReleaseSeenDialog from "./release-seen-dialog";
 import AttendanceGapNotice, { type AttendanceGap } from "./attendance-gap-notice";
 import { isDhvsuAttendance, resolveAttendanceRules } from "@/lib/attendance-rules";
 import { periodForDate } from "@/lib/record-card-data";
@@ -114,7 +115,11 @@ export default function OverviewTab({
   recitationLogs: ParticipationLog[];
   attendance: Attendance[];
   adjustments: GradeAdjustment[];
-  releases: (GradeRelease & { seenCount: number; emailedCount: number })[];
+  releases: (GradeRelease & {
+    seenCount: number;
+    emailedCount: number;
+    seen: { student_id: string; seen_at: string }[];
+  })[];
   programType: string | null;
   classId: string;
 }) {
@@ -124,6 +129,9 @@ export default function OverviewTab({
   // releasing gives each student a one-time "your grade is out" notice.
   const [releases, setReleases] = useState(initialReleases);
   const [releasing, setReleasing] = useState<Period | null>(null);
+  // The released term whose "who has seen it" list is open.
+  const [seenListFor, setSeenListFor] = useState<Period | null>(null);
+  const closeSeenList = useCallback(() => setSeenListFor(null), []);
 
   async function releaseTerm(period: Period) {
     const gap = attendanceGapsAll.find((g) => g.period === period);
@@ -149,7 +157,7 @@ export default function OverviewTab({
       showToast(error.message);
       return;
     }
-    setReleases((prev) => [...prev, { ...(data as GradeRelease), seenCount: 0, emailedCount: 0 }]);
+    setReleases((prev) => [...prev, { ...(data as GradeRelease), seenCount: 0, emailedCount: 0, seen: [] }]);
     if (withEmail > 0) {
       await emailRelease(data as GradeRelease, `${PERIOD_LABEL[period]} grades released.`);
     } else {
@@ -216,7 +224,7 @@ export default function OverviewTab({
       showToast(error.message);
       return;
     }
-    setReleases((prev) => [...prev, { ...(data as GradeRelease), seenCount: 0, emailedCount: 0 }]);
+    setReleases((prev) => [...prev, { ...(data as GradeRelease), seenCount: 0, emailedCount: 0, seen: [] }]);
     const prefix = `${PERIOD_LABEL[period]} grade released to ${student.name}.`;
     if (student.email) await emailRelease(data as GradeRelease, prefix);
     else showToast(prefix);
@@ -496,8 +504,20 @@ export default function OverviewTab({
     2 + // equivalent + remarks
     (showReleaseCol ? 1 : 0);
 
+  const seenListRelease = seenListFor ? classRelease(seenListFor) : undefined;
+
   return (
     <div className="mt-6">
+      {seenListFor && seenListRelease && (
+        <ReleaseSeenDialog
+          title={`Who has seen their ${PERIOD_LABEL[seenListFor]}${
+            seenListFor === periods[periods.length - 1] ? " and final" : ""
+          } grade`}
+          students={students}
+          seen={seenListRelease.seen}
+          onClose={closeSeenList}
+        />
+      )}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard
           label="Students"
@@ -573,7 +593,15 @@ export default function OverviewTab({
                 </span>
                 {PERIOD_LABEL[p]}{p === periods[periods.length - 1] ? " + final grade" : ""} released
                 <span className="text-xs font-normal text-card/70">
-                  · {release.seenCount}/{students.length} seen
+                  ·{" "}
+                  <button
+                    type="button"
+                    onClick={() => setSeenListFor(p)}
+                    title="See which students have opened their grade"
+                    className="underline decoration-card/40 underline-offset-2 hover:text-card"
+                  >
+                    {release.seenCount}/{students.length} seen
+                  </button>
                   {withEmail > 0 && ` · ${release.emailedCount}/${withEmail} emailed`}
                 </span>
                 {release.emailedCount < withEmail && (
