@@ -7,11 +7,13 @@ export default function ClassAnalytics({
   insights,
   sessionSeries,
   lowAttendanceNames,
+  classSlug,
 }: {
   stats: ClassStats;
   insights: Insight[];
   sessionSeries: { date: string; rate: number }[];
   lowAttendanceNames: string[];
+  classSlug: string;
 }) {
   const trend = stats.weekTrend;
 
@@ -33,7 +35,11 @@ export default function ClassAnalytics({
         </div>
 
         <div className="min-w-[12rem] flex-1">
-          <SessionTrendChart series={sessionSeries} title="Attendance per session" />
+          <SessionTrendChart
+            series={sessionSeries}
+            title="Attendance per session"
+            pointHrefPrefix={`/attendance/${classSlug}?date=`}
+          />
         </div>
       </div>
 

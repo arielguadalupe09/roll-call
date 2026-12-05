@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { LOW_ATTENDANCE_THRESHOLD } from "@/lib/dashboard-insights";
 import { tierFor, type Tier } from "@/lib/chart-tiers";
@@ -56,16 +57,21 @@ function tickIndices(count: number, maxTicks = 6): Set<number> {
  * default, or whichever the pointer/keyboard focus is on -- and carries a
  * floating value badge, a ring on its cap, and a highlighted date; the rest
  * soften. Bars grow in on mount (skipped under prefers-reduced-motion).
+ * With pointHrefPrefix, each bar is a link to that date (prefix + date),
+ * and the badge names the date as well as the rate.
  */
 export function SessionTrendChart({
   series,
   title,
   pointPrefix = "",
+  pointHrefPrefix,
 }: {
   series: { date: string; rate: number }[];
   title?: string;
   // Read before each point's date by screen readers, e.g. "Week of ".
   pointPrefix?: string;
+  // e.g. "/attendance/<class>?date=": makes each bar open that date.
+  pointHrefPrefix?: string;
 }) {
   const plotRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -144,7 +150,8 @@ export function SessionTrendChart({
 
             <div
               className="relative flex h-full items-end justify-center"
-              role="img"
+              // Links inside role="img" would be hidden from screen readers.
+              role={pointHrefPrefix ? "group" : "img"}
               aria-label={`Attendance rate per session, ${series.length} sessions`}
               onMouseLeave={() => setHovered(null)}
             >
@@ -153,16 +160,19 @@ export function SessionTrendChart({
                 const tier = tierFor(point.rate);
                 const isActive = i === active;
                 const height = Math.max(4, pct);
-                return (
-                  <div
-                    key={point.date}
-                    tabIndex={0}
-                    aria-label={`${pointPrefix}${shortDate(point.date)}: ${pct}% present`}
-                    className={`relative flex h-full min-w-0 flex-1 cursor-default items-end justify-center outline-none ${COLUMN_MAX}`}
-                    onMouseEnter={() => setHovered(i)}
-                    onFocus={() => setHovered(i)}
-                    onBlur={() => setHovered(null)}
-                  >
+                const columnProps = {
+                  "aria-label": `${pointPrefix}${shortDate(point.date)}: ${pct}% present${
+                    pointHrefPrefix ? ". Open this date's attendance" : ""
+                  }`,
+                  className: `relative flex h-full min-w-0 flex-1 items-end justify-center outline-none ${
+                    pointHrefPrefix ? "cursor-pointer" : "cursor-default"
+                  } ${COLUMN_MAX}`,
+                  onMouseEnter: () => setHovered(i),
+                  onFocus: () => setHovered(i),
+                  onBlur: () => setHovered(null),
+                };
+                const inner = (
+                  <>
                     <div
                       data-session-bar
                       className={`w-[55%] min-w-1 max-w-6 rounded-t-md rounded-b-[2px] transition-[opacity,box-shadow] duration-200 ${BAR_FILL[tier]} ${
@@ -191,7 +201,7 @@ export function SessionTrendChart({
                           <div
                             className={`whitespace-nowrap rounded-full px-2.5 py-1 text-center text-[11px] font-semibold leading-none tabular-nums shadow-md ${BADGE[tier]}`}
                           >
-                            {pct}%
+                            {pointHrefPrefix ? `${shortDate(point.date)} · ${pct}%` : `${pct}%`}
                           </div>
                           <div
                             className={`mx-auto h-0 w-0 border-x-[5px] border-t-[5px] border-x-transparent ${BADGE_ARROW[tier]}`}
@@ -199,6 +209,20 @@ export function SessionTrendChart({
                         </div>
                       </>
                     )}
+                  </>
+                );
+                return pointHrefPrefix ? (
+                  <Link
+                    key={point.date}
+                    href={`${pointHrefPrefix}${point.date}`}
+                    title={`Open ${shortDate(point.date)} attendance`}
+                    {...columnProps}
+                  >
+                    {inner}
+                  </Link>
+                ) : (
+                  <div key={point.date} tabIndex={0} {...columnProps}>
+                    {inner}
                   </div>
                 );
               })}

@@ -6,10 +6,15 @@ import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 export default async function ManualAttendancePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ classSlug: string }>;
+  // ?date=YYYY-MM-DD opens that date (the class page's chart links here).
+  searchParams: Promise<{ date?: string }>;
 }) {
   const { classSlug } = await params;
+  const { date } = await searchParams;
+  const initialDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
   const supabase = await createClient();
 
   const { data: classRow } = await supabase
@@ -45,6 +50,7 @@ export default async function ManualAttendancePage({
           classId={classId}
           students={(students as Student[] | null) ?? []}
           initialAttendance={(attendance as Attendance[] | null) ?? []}
+          initialDate={initialDate}
         />
       </div>
     </div>

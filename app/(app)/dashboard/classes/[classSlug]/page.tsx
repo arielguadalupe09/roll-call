@@ -73,6 +73,7 @@ export default async function ClassDetailPage({
           insights={insights}
           sessionSeries={sessionSeries}
           lowAttendanceNames={lowAttendanceNames}
+          classSlug={classSlug}
         />
 
         <SubjectEditor

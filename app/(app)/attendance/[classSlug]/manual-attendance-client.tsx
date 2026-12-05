@@ -47,12 +47,15 @@ export default function ManualAttendanceClient({
   classId,
   students,
   initialAttendance,
+  initialDate,
 }: {
   classId: string;
   students: Student[];
   initialAttendance: Attendance[];
+  // From ?date=, e.g. a bar clicked in the class page's attendance chart.
+  initialDate?: string;
 }) {
-  const [date, setDate] = useState(todayLocalDate());
+  const [date, setDate] = useState(() => initialDate ?? todayLocalDate());
   const [attendance, setAttendance] = useState(initialAttendance);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
