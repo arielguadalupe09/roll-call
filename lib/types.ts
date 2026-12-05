@@ -1,3 +1,4 @@
+import type { AttendanceRules } from "./attendance-rules";
 import type { RecordCardLayout } from "./record-card-layout";
 
 export type Teacher = {
@@ -164,6 +165,9 @@ export type GradingConfig = {
   finals_weight: number;
   prelim_end_date: string | null;
   midterm_end_date: string | null;
+  // How attendance is graded (lib/attendance-rules.ts, migration 0047);
+  // null/absent = the DHVSU template's rules.
+  attendance_rules?: AttendanceRules | null;
   show_assignment: boolean;
   show_recitation: boolean;
   show_quiz: boolean;

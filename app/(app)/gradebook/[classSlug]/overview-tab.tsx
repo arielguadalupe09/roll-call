@@ -15,7 +15,13 @@ import type {
   Submission,
 } from "@/lib/types";
 import type { ClassGradingData } from "@/lib/record-card-data";
-import { computeDhvsuGrades, gradeDescriptive, type DhvsuEquivalent } from "@/lib/dhvsu-grade";
+import {
+  computeDhvsuGrades,
+  gradeDescriptive,
+  normalizeProgramType,
+  transmute,
+  type DhvsuEquivalent,
+} from "@/lib/dhvsu-grade";
 import { CLASS_STANDING_SLOTS, criterionLabel } from "@/lib/grading-criteria";
 import CollapsibleSection from "@/app/_components/collapsible-section";
 import { useToast } from "@/app/_components/toast";
@@ -28,6 +34,10 @@ import { StatCard } from "@/app/_components/stat-card";
 import { TileIcon } from "@/app/_components/tile-icon";
 import { tierFor, TIER_TEXT, type Tier } from "@/lib/chart-tiers";
 import EmptyCriteriaNotice from "./empty-criteria-notice";
+import AttendanceGapNotice, { type AttendanceGap } from "./attendance-gap-notice";
+import { isDhvsuAttendance, resolveAttendanceRules } from "@/lib/attendance-rules";
+import { periodForDate } from "@/lib/record-card-data";
+import { useGradebookTab } from "@/app/_components/gradebook-tab-context";
 
 const PERIOD_LABEL: Record<Period, string> = {
   prelim: "Prelim",
@@ -116,8 +126,9 @@ export default function OverviewTab({
   const [releasing, setReleasing] = useState<Period | null>(null);
 
   async function releaseTerm(period: Period) {
+    const gap = attendanceGapsAll.find((g) => g.period === period);
     const ok = await confirm(
-      `Each of the ${students.length} students will see their ${PERIOD_LABEL[period]} grade, equivalent and remarks${
+      `${gap ? `Heads up: ${PERIOD_LABEL[period]} has no attendance dates. ${gap.reason} ${gapEffect}\n\n` : ""}Each of the ${students.length} students will see their ${PERIOD_LABEL[period]} grade, equivalent and remarks${
         period === periods[periods.length - 1] ? ", plus their final grade," : ""
       } in the student portal, with a "New" notice the next time they open it.${
         withEmail > 0
@@ -364,6 +375,50 @@ export default function OverviewTab({
   const attendanceWeight = Number(config.weight_attendance) || 0;
   const attendancePeriods = attendanceWeight > 0 ? shownPeriods : [];
 
+  // Terms with attendance weight but no class dates (a misplaced/missing
+  // term cutoff, or attendance not taken that term) -- what that does to
+  // grades depends on the class's attendance rules.
+  const attendanceRules = resolveAttendanceRules(config.attendance_rules);
+  const { setTab: setGradebookTab } = useGradebookTab();
+  const datesByPeriod = useMemo(() => {
+    const map = new Map<Period, Set<string>>();
+    for (const a of attendance) {
+      const p = periodForDate(a.date, config);
+      if (!map.has(p)) map.set(p, new Set());
+      map.get(p)!.add(a.date);
+    }
+    return map;
+  }, [attendance, config]);
+  const fmtDate = (d: string) =>
+    new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  function gapReason(p: Period): string {
+    if (attendance.length === 0) return "No attendance has been taken in this class yet.";
+    if (p === "finals" && !config.midterm_end_date) {
+      return "“Midterm ends on” isn't set in Setup, so every class date counts toward Midterm.";
+    }
+    if (p === "finals" && config.midterm_end_date) {
+      return `No attendance was taken after ${fmtDate(config.midterm_end_date)}, the Midterm cutoff in Setup.`;
+    }
+    return "None of the class dates fall in this term with the cutoff dates in Setup.";
+  }
+  const attendanceGapsAll: AttendanceGap[] =
+    attendanceWeight > 0 && students.length > 0
+      ? periods
+          .filter((p) => !datesByPeriod.get(p)?.size)
+          .map((p) => ({ period: p, label: PERIOD_LABEL[p], reason: gapReason(p) }))
+      : [];
+  const attendanceGaps = attendanceGapsAll.filter((g) => shownPeriods.includes(g.period));
+  // Points a no-dates term costs each student under the "floor" rule.
+  const floorValue =
+    attendanceRules.method === "transmuted" ? transmute(0, normalizeProgramType(programType)) : 0;
+  const floorCost = Math.round(((attendanceWeight * (100 - floorValue)) / 100) * 100) / 100;
+  const gapEffect =
+    attendanceRules.emptyTerm === "floor"
+      ? `Under ${isDhvsuAttendance(config.attendance_rules) ? "the DHVSU rules" : "this class's rules"}, every student gets the lowest attendance grade (${floorValue}) for it, which lowers their term grade by up to ${floorCost} pts.`
+      : attendanceRules.emptyTerm === "full"
+        ? "This class's rules give every student full attendance credit for it."
+        : `This class's rules leave attendance out of it; the other criteria fill its ${attendanceWeight}% weight.`;
+
   // A criterion (or Major Exam) with weight but no items in a term counts
   // as 0 under the DHVSU rule -- call it out so lower grades aren't a
   // mystery.
@@ -560,9 +615,13 @@ export default function OverviewTab({
               </Button>
             );
           })}
-        {config.use_prelims ? (
+        {config.use_prelims || !isDhvsuAttendance(config.attendance_rules) ? (
           <span
-            title="DHVSU export only supports Midterm/Finals classes. Turn off Prelims in Setup to export."
+            title={
+              config.use_prelims
+                ? "DHVSU export only supports Midterm/Finals classes. Turn off Prelims in Setup to export."
+                : "DHVSU export needs the DHVSU attendance rules. This class uses custom rules (Setup → Attendance rules)."
+            }
             className="flex h-8 cursor-not-allowed items-center gap-1 rounded-sm border border-line px-3 text-xs font-medium text-ink/40"
           >
             Export Class Record (.xlsx)
@@ -580,6 +639,14 @@ export default function OverviewTab({
         )}
         </div>
       </div>
+      {attendanceGaps.length > 0 && (
+        <AttendanceGapNotice
+          gaps={attendanceGaps}
+          effect={gapEffect}
+          attendanceHref={`/attendance/${classSlug}`}
+          onOpenSetup={() => setGradebookTab("setup")}
+        />
+      )}
       {emptyCriteria.length > 0 && (
         <EmptyCriteriaNotice
           terms={shownPeriods
@@ -760,9 +827,13 @@ export default function OverviewTab({
                       <Cell key={`att-${p}`}>
                         {term ? (
                           <>
-                            {term.attendance.toFixed(2)}
+                            {term.attendanceExcluded ? "—" : term.attendance.toFixed(2)}
                             <span className="block text-[11px] text-muted">
-                              {term.attendanceMax > 0 ? `${term.attendancePoints}/${term.attendanceMax} pts` : "no classes yet"}
+                              {term.attendanceMax > 0
+                                ? `${term.attendancePoints}/${term.attendanceMax} pts`
+                                : term.attendanceExcluded
+                                  ? "no class dates · not counted"
+                                  : "no class dates"}
                             </span>
                           </>
                         ) : null}

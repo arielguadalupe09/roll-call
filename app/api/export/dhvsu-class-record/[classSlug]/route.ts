@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isDhvsuAttendance } from "@/lib/attendance-rules";
 import { createClient } from "@/lib/supabase/server";
 import { fetchClassGradingData } from "@/lib/record-card-data";
 import { buildDhvsuClassRecord } from "@/lib/dhvsu-export";
@@ -43,6 +44,13 @@ export async function GET(
   if (classData.config?.use_prelims) {
     return NextResponse.json(
       { error: "DHVSU export only supports Midterm/Finals classes. Turn off Prelims in Setup to export." },
+      { status: 409 },
+    );
+  }
+  // The template's formulas hardcode the DHVSU attendance rules.
+  if (!isDhvsuAttendance(classData.config?.attendance_rules)) {
+    return NextResponse.json(
+      { error: "This class grades attendance with custom rules; the DHVSU class record only supports the DHVSU rules (Setup → Attendance rules)." },
       { status: 409 },
     );
   }

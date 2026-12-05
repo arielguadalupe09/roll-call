@@ -3,6 +3,7 @@ import { periodForDate } from "./record-card-data";
 import { GRADE_EQUIVALENT, SPECIAL_DESCRIPTIVE, TRANSMUTATION } from "./dhvsu-tables";
 import { CLASS_STANDING_SLOTS, type CriterionKey } from "./grading-criteria";
 import type { AttendanceStatus, GradingConfig, Period, Student } from "./types";
+import { isDhvsuAttendance, resolveAttendanceRules, type AttendanceRules } from "./attendance-rules";
 
 // Grades computed exactly the way the official DHVSU class record
 // (lib/templates/dhvsu-1st-3rd-year.xlsx, hidden MidCom/FinCom sheets)
@@ -25,6 +26,11 @@ import type { AttendanceStatus, GradingConfig, Period, Student } from "./types";
 // the "New Grade Equivalent" table (below 75 is 5.0), or "FA" (Failure due
 // to Absences) when lates / 3 + absences across all terms reach 20% of the
 // class dates (FinCom!E6).
+//
+// Attendance follows the class's attendance rules (lib/attendance-rules.ts):
+// by default the template's own (P5/L3/E2/A0, transmuted, an empty term at
+// the floor, FA at 20%); a class can set its own for other schools, and is
+// then graded by those -- the official export is DHVSU-rules only.
 
 // The five Class Standing criteria (lib/grading-criteria.ts) + Major Exam.
 export type DhvsuCategory = CriterionKey | "major_exam";
@@ -217,19 +223,23 @@ export function buildTermPlan(classData: ClassGradingData, period: Period): Term
   return { period, adjustments, slots, sessionDates, attendance };
 }
 
-// The template's attendance points: P = 5, L = 3, E = 2, A/blank = 0.
-const ATTENDANCE_POINTS: Record<AttendanceStatus, number> = { present: 5, late: 3, excused: 2, absent: 0 };
-
-function attendanceScore(plan: TermPlan, studentId: string, programType: ProgramType) {
-  const max = plan.sessionDates.length * 5;
+// Points per class date by status (DHVSU: P = 5, L = 3, E = 2, A/blank = 0);
+// a class date is worth the Present points.
+function attendanceScore(plan: TermPlan, studentId: string, programType: ProgramType, rules: AttendanceRules) {
+  const max = plan.sessionDates.length * rules.points.present;
   const byDate = plan.attendance.get(studentId);
   const points = plan.sessionDates.reduce(
-    (sum, d) => sum + ATTENDANCE_POINTS[byDate?.get(d) ?? "absent"],
+    (sum, d) => sum + rules.points[byDate?.get(d) ?? "absent"],
     0,
   );
-  // No sessions yet: the template looks up a raw 0, i.e. the floor grade.
-  const value = max === 0 ? transmute(0, programType) : transmute((points / max) * 100, programType);
-  return { value, points, max };
+  const grade = (percent: number) => (rules.method === "transmuted" ? transmute(percent, programType) : percent);
+  if (max === 0) {
+    // No class dates this term. DHVSU: the template looks up a raw 0, i.e.
+    // the floor grade.
+    if (rules.emptyTerm === "exclude") return { value: 0, points, max, excluded: true };
+    return { value: grade(rules.emptyTerm === "full" ? 100 : 0), points, max, excluded: false };
+  }
+  return { value: grade((points / max) * 100), points, max, excluded: false };
 }
 
 export type TermBreakdown = {
@@ -237,6 +247,9 @@ export type TermBreakdown = {
   attendance: number;
   attendancePoints: number;
   attendanceMax: number;
+  // No class dates this term and the rules leave attendance out: the other
+  // criteria were scaled up to fill its weight.
+  attendanceExcluded: boolean;
   categories: Record<DhvsuCategory, number>;
   // The "+" Adjustments column (AR), already included in grade.
   adjustment: number;
@@ -258,19 +271,24 @@ export function termBreakdown(
         : slots.reduce((sum, s) => sum + slotValue(s.scores.get(studentId) ?? null, s.max, programType), 0) /
           slots.length;
   }
-  const { value: attendance, points: attendancePoints, max: attendanceMax } = attendanceScore(
-    plan,
-    studentId,
-    programType,
-  );
+  const {
+    value: attendance,
+    points: attendancePoints,
+    max: attendanceMax,
+    excluded: attendanceExcluded,
+  } = attendanceScore(plan, studentId, programType, resolveAttendanceRules(config.attendance_rules));
   const weight = (key: DhvsuCategory | "attendance") => (Number(config[WEIGHT_FIELD[key]]) || 0) / 100;
   // Term grade = SUM(category x weight, ..., AR) -- MidCom/FinCom!AS.
   const adjustment = plan.adjustments.get(studentId) ?? 0;
+  const others = DHVSU_CATEGORIES.reduce((sum, c) => sum + categories[c] * weight(c), 0);
+  const attendanceWeight = weight("attendance");
   const grade =
-    attendance * weight("attendance") +
-    DHVSU_CATEGORIES.reduce((sum, c) => sum + categories[c] * weight(c), 0) +
-    adjustment;
-  return { attendance, attendancePoints, attendanceMax, categories, adjustment, grade };
+    (attendanceExcluded
+      ? attendanceWeight < 1
+        ? others / (1 - attendanceWeight)
+        : 0
+      : attendance * attendanceWeight + others) + adjustment;
+  return { attendance, attendancePoints, attendanceMax, attendanceExcluded, categories, adjustment, grade };
 }
 
 export type DhvsuEquivalent = number | "FA";
@@ -297,7 +315,13 @@ export function gradeDescriptive(equivalent: DhvsuEquivalent): string {
 
 // FinCom!E6: (lates / 3 + absences) >= 20% of all class dates, summed over
 // every term. Excused doesn't count; no record on a class date is absent.
-export function failedDueToAbsences(plans: TermPlan[], studentId: string): boolean {
+export function failedDueToAbsences(
+  plans: TermPlan[],
+  studentId: string,
+  rawRules: AttendanceRules | null = null,
+): boolean {
+  const rules = resolveAttendanceRules(rawRules);
+  if (rules.faThreshold == null) return false;
   let sessions = 0;
   let missed = 0;
   for (const plan of plans) {
@@ -311,7 +335,10 @@ export function failedDueToAbsences(plans: TermPlan[], studentId: string): boole
   }
   // With no class dates at all this is 0 >= 0, so the template marks
   // everyone FA; kept identical so the app and the file never disagree.
-  return missed >= 0.2 * sessions;
+  // A class on its own rules isn't tied to the template: no class dates,
+  // no FA.
+  if (sessions === 0 && !isDhvsuAttendance(rawRules)) return false;
+  return missed >= (rules.faThreshold / 100) * sessions;
 }
 
 export function gradeEquivalent(finalRating: number): number {
@@ -364,7 +391,7 @@ export function computeDhvsuGrades(
         (midterm ?? 0) * termWeight.midterm +
         (finals ?? 0) * termWeight.finals,
     );
-    const fa = failedDueToAbsences([...plans.values()], s.id);
+    const fa = failedDueToAbsences([...plans.values()], s.id, config.attendance_rules ?? null);
     const equivalent = fa ? "FA" : gradeEquivalent(final);
     // Term equivalents (MidCom/FinCom!AT): FA only ever shows on the last
     // term -- the template's absence check lives in the Final Term sheet.

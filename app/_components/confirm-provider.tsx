@@ -54,7 +54,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             {state.title && (
               <p className="font-display text-lg font-semibold text-ink">{state.title}</p>
             )}
-            <p className={`text-sm text-ink/80 ${state.title ? "mt-2" : ""}`}>
+            <p className={`whitespace-pre-line text-sm text-ink/80 ${state.title ? "mt-2" : ""}`}>
               {state.message}
             </p>
             <div className="mt-5 flex justify-end gap-3">

@@ -26,6 +26,16 @@ import {
   type CriterionSlot,
 } from "@/lib/grading-criteria";
 import { FormField } from "@/app/_components/form-field";
+import {
+  ATTENDANCE_STATUSES,
+  DHVSU_ATTENDANCE_RULES,
+  isDhvsuAttendance,
+  resolveAttendanceRules,
+  type AttendanceRules,
+} from "@/lib/attendance-rules";
+
+const STATUS_NAME = { present: "Present", late: "Late", excused: "Excused", absent: "Absent" } as const;
+const FA_OPTIONS = [10, 15, 20, 25, 30, 40, 50];
 
 const SECTION_FIELDS = [
   { key: "show_recitation", section: "recitation" },
@@ -107,6 +117,16 @@ export default function SetupTab({
   const [finalsWeight, setFinalsWeight] = useState(Number(initialConfig.finals_weight) || 0);
   const [prelimEndDate, setPrelimEndDate] = useState(initialConfig.prelim_end_date ?? "");
   const [midtermEndDate, setMidtermEndDate] = useState(initialConfig.midterm_end_date ?? "");
+  // DHVSU = the template's own attendance rules (stored as null); Custom =
+  // this class's own, for other schools.
+  const [attPreset, setAttPreset] = useState<"dhvsu" | "custom">(() =>
+    isDhvsuAttendance(initialConfig.attendance_rules) ? "dhvsu" : "custom",
+  );
+  const [attRules, setAttRules] = useState<AttendanceRules>(() =>
+    resolveAttendanceRules(initialConfig.attendance_rules),
+  );
+  const setAttPoint = (status: keyof AttendanceRules["points"], value: number) =>
+    setAttRules((prev) => ({ ...prev, points: { ...prev.points, [status]: value } }));
   const [sections, setSections] = useState<Record<SectionKey, boolean>>(() => {
     const initial = {} as Record<SectionKey, boolean>;
     for (const f of SECTION_FIELDS) initial[f.key] = initialConfig[f.key] ?? true;
@@ -167,6 +187,13 @@ export default function SetupTab({
       prelim_end_date: usePrelims ? prelimEndDate || null : null,
       midterm_end_date: midtermEndDate || null,
     };
+    // Only written when it says something: a DHVSU class that was never
+    // customized keeps saving even on a database without migration 0047.
+    if (attPreset === "custom") {
+      payload.attendance_rules = resolveAttendanceRules(attRules);
+    } else if (initialConfig.attendance_rules != null) {
+      payload.attendance_rules = null;
+    }
     for (const f of SECTION_FIELDS) payload[f.key] = sections[f.key];
     payload.record_card_layout = {
       order,
@@ -392,6 +419,110 @@ export default function SetupTab({
             ? "Class dates (attendance) on or before the Prelims date count toward Prelims; after it up to the Midterm date toward Midterm; anything later toward Finals."
             : "Class dates (attendance) on or before this date count toward Midterm; later dates count toward Finals."}
         </p>
+      </div>
+
+      <div className="mt-4 rounded-[10px] border border-line bg-card p-4">
+        <p className="text-xs text-muted">Attendance rules</p>
+        <FormField label="Grade attendance by" className="mt-3 max-w-sm">
+          <Select
+            value={attPreset}
+            onChange={(e) => {
+              const next = e.target.value as "dhvsu" | "custom";
+              setAttPreset(next);
+              if (next === "dhvsu") setAttRules(DHVSU_ATTENDANCE_RULES);
+              // Custom starts from the usual non-DHVSU choices.
+              else if (isDhvsuAttendance(attRules)) {
+                setAttRules({ ...DHVSU_ATTENDANCE_RULES, method: "percent", emptyTerm: "exclude" });
+              }
+            }}
+          >
+            <option value="dhvsu">DHVSU class record (official template)</option>
+            <option value="custom">Custom rules (other schools)</option>
+          </Select>
+        </FormField>
+
+        {attPreset === "dhvsu" ? (
+          <p className="mt-2 text-sm text-ink/60">
+            Present 5, Late 3, Excused 2, Absent 0 points per class date, transmuted. A term with no class dates
+            gets the lowest grade. Failure due to Absences at 20% (each late counts as 1/3 absence).
+          </p>
+        ) : (
+          <div className="mt-3 flex flex-col gap-4">
+            <div>
+              <p className="text-sm font-medium text-ink">Points per class date</p>
+              <div className="mt-2 flex flex-wrap gap-3">
+                {ATTENDANCE_STATUSES.map((status) => (
+                  <FormField key={status} label={STATUS_NAME[status]} className="w-24">
+                    <Input
+                      type="number"
+                      min={status === "present" ? 1 : 0}
+                      max={status === "present" ? 100 : attRules.points.present}
+                      step="0.5"
+                      value={attRules.points[status]}
+                      onChange={(e) => setAttPoint(status, Number(e.target.value))}
+                      className="font-mono"
+                    />
+                  </FormField>
+                ))}
+              </div>
+              <p className="mt-1 text-xs text-muted">
+                A class date is worth the Present points; the others can&apos;t be higher.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <FormField label="Attendance grade" className="w-64">
+                <Select
+                  value={attRules.method}
+                  onChange={(e) =>
+                    setAttRules((prev) => ({ ...prev, method: e.target.value as AttendanceRules["method"] }))
+                  }
+                >
+                  <option value="percent">Plain percentage (35/40 = 87.5)</option>
+                  <option value="transmuted">Transmuted (DHVSU table)</option>
+                </Select>
+              </FormField>
+              <FormField label="Failure due to Absences" className="w-56">
+                <Select
+                  value={attRules.faThreshold == null ? "off" : String(attRules.faThreshold)}
+                  onChange={(e) =>
+                    setAttRules((prev) => ({
+                      ...prev,
+                      faThreshold: e.target.value === "off" ? null : Number(e.target.value),
+                    }))
+                  }
+                >
+                  <option value="off">Off</option>
+                  {[...new Set([...FA_OPTIONS, attRules.faThreshold ?? 20])]
+                    .sort((a, b) => a - b)
+                    .map((n) => (
+                      <option key={n} value={n}>
+                        At {n}% of class dates missed
+                      </option>
+                    ))}
+                </Select>
+              </FormField>
+            </div>
+
+            <FormField label="A term with no class dates" className="max-w-md">
+              <Select
+                value={attRules.emptyTerm}
+                onChange={(e) =>
+                  setAttRules((prev) => ({ ...prev, emptyTerm: e.target.value as AttendanceRules["emptyTerm"] }))
+                }
+              >
+                <option value="exclude">Leave attendance out (the other criteria fill its weight)</option>
+                <option value="full">Give full attendance credit</option>
+                <option value="floor">Give the lowest grade (counts as 0%)</option>
+              </Select>
+            </FormField>
+
+            <p className="text-xs text-muted">
+              Each late counts as 1/3 absence toward Failure due to Absences. The DHVSU class record export
+              (.xlsx) needs the DHVSU rules, so it&apos;s off for this class while custom rules are on.
+            </p>
+          </div>
+        )}
       </div>
 
       <div className="mt-4 rounded-[10px] border border-line bg-card p-4">

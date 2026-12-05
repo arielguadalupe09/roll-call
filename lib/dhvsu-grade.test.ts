@@ -312,3 +312,81 @@ describe("adjustments", () => {
     expect(g.termEquivalents.midterm).toBe(2); // 87 -> 2.00 instead of 84 -> 2.25
   });
 });
+
+describe("custom attendance rules", () => {
+  const att = (student_id: string, date: string, status: "present" | "late" | "excused" | "absent") => ({
+    id: `${student_id}-${date}`,
+    class_id: "c1",
+    student_id,
+    date,
+    method: "manual" as const,
+    status,
+    recorded_at: "",
+  });
+  const custom = (rules: Partial<NonNullable<GradingConfig["attendance_rules"]>>) => ({
+    points: { present: 5, late: 3, excused: 2, absent: 0 },
+    method: "percent" as const,
+    emptyTerm: "exclude" as const,
+    faThreshold: 20,
+    ...rules,
+  });
+
+  it("uses the class's points and a plain percentage", () => {
+    const d = data({
+      config: config({
+        weight_attendance: 100,
+        attendance_rules: custom({ points: { present: 4, late: 3, excused: 4, absent: 0 } }),
+      }),
+      attendance: [att("s1", "2026-09-01", "present"), att("s1", "2026-09-02", "late"), att("s1", "2026-09-03", "excused")],
+    });
+    const t = termBreakdown(buildTermPlan(d, "midterm"), "s1", d.config!, NB);
+    expect(t.attendancePoints).toBe(11);
+    expect(t.attendanceMax).toBe(12);
+    expect(t.attendance).toBeCloseTo(91.667, 2);
+  });
+
+  it("DHVSU rules: a term with no class dates gets the transmutation floor", () => {
+    const d = data({
+      config: config({ weight_attendance: 10, weight_quiz: 90 }),
+      attendance: [att("s1", "2026-09-01", "present")], // midterm only
+    });
+    const t = termBreakdown(buildTermPlan(d, "finals"), "s1", d.config!, NB);
+    expect(t.attendanceExcluded).toBe(false);
+    expect(t.attendance).toBe(transmute(0, NB));
+  });
+
+  it("exclude: a term with no class dates leaves attendance out and scales the rest up", () => {
+    const d = data({
+      config: config({ weight_attendance: 10, weight_quiz: 90, attendance_rules: custom({}) }),
+      assessments: [{ ...assessment("q1", "quiz", 10, "2026-11-10"), period: "finals" }],
+      assessmentScores: [score("q1", "s1", 10)],
+      attendance: [att("s1", "2026-09-01", "present")],
+    });
+    const t = termBreakdown(buildTermPlan(d, "finals"), "s1", d.config!, NB);
+    expect(t.attendanceExcluded).toBe(true);
+    // quiz 100 x 0.9, scaled to fill the whole 100%
+    expect(t.grade).toBeCloseTo(100);
+  });
+
+  it("full: a term with no class dates counts as 100%", () => {
+    const d = data({ config: config({ weight_attendance: 100, attendance_rules: custom({ emptyTerm: "full" }) }) });
+    expect(termBreakdown(buildTermPlan(d, "finals"), "s1", d.config!, NB).attendance).toBe(100);
+  });
+
+  it("FA follows the class's threshold, can be turned off, and needs class dates", () => {
+    const dates = ["2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04"];
+    const attendance = dates.map((d, i) => att("s1", d, i === 0 ? "absent" : "present")); // 25% missed
+    const at = (rules: ReturnType<typeof custom>) =>
+      computeDhvsuGrades(data({ config: config({ weight_attendance: 100, attendance_rules: rules }), attendance }), [{ id: "s1" }], NB).get("s1")!
+        .equivalent;
+    expect(at(custom({ faThreshold: 20 }))).toBe("FA");
+    expect(at(custom({ faThreshold: 30 }))).not.toBe("FA");
+    expect(at(custom({ faThreshold: null }))).not.toBe("FA");
+    const noDates = computeDhvsuGrades(
+      data({ config: config({ attendance_rules: custom({}) }) }),
+      [{ id: "s1" }],
+      NB,
+    ).get("s1")!.equivalent;
+    expect(noDates).not.toBe("FA");
+  });
+});
