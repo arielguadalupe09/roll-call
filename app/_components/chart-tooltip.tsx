@@ -6,17 +6,31 @@ export function ChartTooltip({
   className = "",
   style,
   children,
+  onClick,
 }: {
   label: string;
   className?: string;
   style?: React.CSSProperties;
   children: React.ReactNode;
+  // Makes the mark a button (keyboard-activatable too).
+  onClick?: () => void;
 }) {
   return (
     <div
       className={`group/tip relative flex items-end outline-none ${className}`}
       style={style}
       tabIndex={0}
+      {...(onClick && {
+        role: "button",
+        "aria-label": label,
+        onClick,
+        onKeyDown: (e: React.KeyboardEvent) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClick();
+          }
+        },
+      })}
     >
       {children}
       <div

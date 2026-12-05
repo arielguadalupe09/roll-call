@@ -21,18 +21,29 @@ export function StatCard({
   icon,
   figure,
   footnote,
+  onClick,
+  active = false,
   className = "",
 }: {
   label: string;
   href?: string;
+  // Instead of href: the card is a button, e.g. filtering a table on the
+  // same page. `active` outlines the card whose filter is applied.
+  onClick?: () => void;
+  active?: boolean;
   icon?: React.ReactNode;
   figure: Figure;
   footnote?: React.ReactNode;
   className?: string;
 }) {
-  const shellClass = `group block rounded-[10px] bg-card p-4 transition ${
-    href ? "hover:bg-slate-light/50 focus-visible:outline-2 focus-visible:outline-slate" : ""
-  } ${className}`;
+  // A breakdown with clickable segments can't sit inside a link/button
+  // (nested interactive elements), so then the segments are the targets
+  // and the card's own href/onClick is ignored.
+  const segmentsInteractive = figure.kind === "breakdown" && figure.segments.some((s) => s.onSelect);
+  const interactive = !segmentsInteractive && (href != null || onClick != null);
+  const shellClass = `group block w-full rounded-[10px] bg-card p-4 text-left transition ${
+    interactive ? "cursor-pointer hover:bg-slate-light/50 focus-visible:outline-2 focus-visible:outline-slate" : ""
+  } ${active ? "outline-2 outline-slate" : ""} ${className}`;
 
   const content = (
     <>
@@ -73,7 +84,14 @@ export function StatCard({
     </>
   );
 
-  if (!href) return <div className={shellClass}>{content}</div>;
+  if (!interactive) return <div className={shellClass}>{content}</div>;
+  if (!href) {
+    return (
+      <button type="button" onClick={onClick} aria-pressed={active} className={shellClass}>
+        {content}
+      </button>
+    );
+  }
   if (href.startsWith("#")) {
     return (
       <a href={href} className={shellClass}>

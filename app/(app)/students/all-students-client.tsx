@@ -142,20 +142,30 @@ export default function AllStudentsClient({ rows }: { rows: Row[] }) {
           label="Total students"
           icon={<TileIcon path={ICON_STUDENTS} tone="gold" />}
           figure={{ kind: "number", value: rows.length, mono: true }}
+          onClick={() => {
+            setQuery("");
+            setClassFilter("all");
+            document.getElementById("student-filters")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+          active={query === "" && classFilter === "all"}
         />
         <StatCard
           label="Classes"
           icon={<TileIcon path={ICON_CLASSES} tone="success" />}
           figure={{ kind: "number", value: classOptions.length, mono: true }}
+          href="/dashboard#class-list"
         />
         <StatCard
           label="Showing"
           icon={<TileIcon path={ICON_SEARCH} tone="warning" />}
           figure={{ kind: "number", value: filtered.length, mono: true }}
+          onClick={() =>
+            document.getElementById("student-filters")?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }
         />
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <div id="student-filters" className="mt-6 flex scroll-mt-6 flex-wrap items-center gap-3">
         <Input
           type="text"
           placeholder="Search by name, code, or class..."

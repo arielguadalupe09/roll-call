@@ -78,32 +78,38 @@ function StatusMixBar({ mix }: { mix: StatusMix }) {
         <p className="text-sm font-medium text-ink/70">How check-ins turned out</p>
         <p className="text-xs text-muted tabular-nums">{total.toLocaleString()} expected check-ins</p>
       </div>
-      <div className="flex h-3 w-full gap-[3px]" role="img" aria-label="Attendance status mix">
+      <div className="flex h-3 w-full gap-[3px]" role="group" aria-label="Attendance status mix">
         {visible.map((s) => (
-          <div
+          <Link
             key={s.key}
-            className={`h-full rounded-[4px] ${s.bg}`}
+            href={`/attendance?status=${s.key}`}
+            className={`h-full rounded-[4px] transition hover:brightness-110 ${s.bg}`}
             style={{ width: `${(mix[s.key] / total) * 100}%`, minWidth: 6 }}
-            title={`${s.label}: ${mix[s.key]}`}
+            title={`${s.label}: ${mix[s.key]} -- open the ${s.label.toLowerCase()} list`}
+            aria-label={`${s.label}: ${mix[s.key]}`}
           />
         ))}
       </div>
-      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {MIX_SEGMENTS.map((s) => (
-          <div key={s.key} className="rounded-lg bg-paper px-3 py-2">
-            <dt className="flex items-center gap-1.5 text-xs text-muted">
+          <Link
+            key={s.key}
+            href={`/attendance?status=${s.key}`}
+            className="rounded-lg bg-paper px-3 py-2 transition hover:bg-slate-light focus-visible:outline-2 focus-visible:outline-slate"
+          >
+            <span className="flex items-center gap-1.5 text-xs text-muted">
               <span className={`h-2 w-2 rounded-full ${s.bg}`} />
               {s.label}
-            </dt>
-            <dd className="mt-1 flex items-baseline gap-1.5">
+            </span>
+            <span className="mt-1 flex items-baseline gap-1.5">
               <span className="font-display text-xl font-semibold text-ink tabular-nums">
                 {Math.round((mix[s.key] / total) * 100)}%
               </span>
               <span className="text-xs text-muted tabular-nums">{mix[s.key].toLocaleString()}</span>
-            </dd>
-          </div>
+            </span>
+          </Link>
         ))}
-      </dl>
+      </div>
     </div>
   );
 }
@@ -151,7 +157,7 @@ export function AttendanceTrendCard({
       </div>
 
       <div className="mt-2">
-        <SessionTrendChart series={weekly} pointPrefix="Week of " />
+        <SessionTrendChart series={weekly} pointPrefix="Week of " pointHrefPrefix="/attendance?date=" />
       </div>
 
       {weekly.length > 0 && (

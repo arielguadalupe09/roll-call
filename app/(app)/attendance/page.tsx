@@ -7,7 +7,14 @@ import Button from "@/app/_components/button";
 import AllAttendanceClient from "./all-attendance-client";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
-export default async function AllAttendancePage() {
+export default async function AllAttendancePage({
+  searchParams,
+}: {
+  // ?date=YYYY-MM-DD (a week's start opens that week's first session) and
+  // ?status=present|absent|excused|late -- the dashboard charts link here.
+  searchParams: Promise<{ date?: string; status?: string }>;
+}) {
+  const { date, status } = await searchParams;
   const supabase = await createClient();
 
   const { data: classes } = await supabase
@@ -91,7 +98,15 @@ export default async function AllAttendancePage() {
           </div>
         )}
 
-        <AllAttendanceClient rows={rows} />
+        <AllAttendanceClient
+          rows={rows}
+          initialDate={date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined}
+          initialStatus={
+            status === "present" || status === "absent" || status === "excused" || status === "late"
+              ? status
+              : undefined
+          }
+        />
       </div>
     </div>
   );

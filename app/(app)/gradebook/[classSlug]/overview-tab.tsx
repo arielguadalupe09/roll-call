@@ -288,6 +288,9 @@ export default function OverviewTab({
   // every term plus the final rating. Grades are always computed over all
   // terms; this only picks which columns show (the export is unaffected).
   const [view, setView] = useState<Period | "all">("all");
+  const [tableFilter, setTableFilter] = useState<"good" | "warning" | "critical" | "ungraded" | null>(null);
+  const [sortByGrade, setSortByGrade] = useState(false);
+  const [tableOpen, setTableOpen] = useState(false);
   const shownPeriods = view === "all" ? periods : [view];
   const inView = useCallback((a: Assessment) => view === "all" || a.period === view, [view]);
   const byCategory = useCallback(
@@ -391,6 +394,35 @@ export default function OverviewTab({
   const tierCounts = { good: 0, warning: 0, critical: 0 };
   for (const final of gradedFinals) tierCounts[tierFor(final / 100)] += 1;
   const ungradedCount = students.length - gradedFinals.length;
+  const shownGrade = (id: string) => {
+    const g = finalGradeByStudent.get(id);
+    return (view === "all" ? g?.final : g?.[view]) ?? null;
+  };
+  // The KPI cards drive the table: a distribution band or "Ungraded"
+  // filters it, "Class average" sorts it best-first, "Students" resets.
+  const visibleStudents = (() => {
+    let list = students;
+    if (tableFilter === "ungraded") list = list.filter((s) => shownGrade(s.id) == null);
+    else if (tableFilter) {
+      list = list.filter((s) => {
+        const g = shownGrade(s.id);
+        return g != null && tierFor(g / 100) === tableFilter;
+      });
+    }
+    if (sortByGrade) {
+      list = [...list].sort((a, b) => (shownGrade(b.id) ?? -1) - (shownGrade(a.id) ?? -1));
+    }
+    return list;
+  })();
+  function showInTable(filter: typeof tableFilter, sort = false) {
+    setTableFilter(filter);
+    setSortByGrade(sort);
+    setTableOpen(true);
+    requestAnimationFrame(() =>
+      document.getElementById("overview-table")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  }
+  const TIER_LABEL = { good: "≥ 90%", warning: "75–89%", critical: "< 75%" } as const;
   // Per-student "Release" column: only in a single-term view, and only
   // until that term is released to the whole class.
   const showReleaseCol = view !== "all" && !classRelease(view);
@@ -416,28 +448,46 @@ export default function OverviewTab({
           label="Students"
           icon={<TileIcon path={ICON_STUDENTS} tone="gold" />}
           figure={{ kind: "number", value: students.length }}
+          onClick={() => showInTable(null)}
+          active={tableFilter === null && !sortByGrade}
         />
         <StatCard
           label="Class average"
           icon={<TileIcon path={ICON_TREND} tone="success" />}
-          figure={{ kind: "ring", rate: averageFinal == null ? null : averageFinal / 100 }}
+          figure={{
+            kind: "ring",
+            rate: averageFinal == null ? null : averageFinal / 100,
+            caption: "Click to rank students by grade",
+          }}
+          onClick={() => showInTable(null, !sortByGrade || tableFilter !== null)}
+          active={sortByGrade && tableFilter === null}
         />
         <StatCard
           label="Grade distribution"
           icon={<TileIcon path={ICON_BARS} tone="warning" />}
           figure={{
             kind: "breakdown",
-            segments: [
-              { tone: "success", count: tierCounts.good, label: "≥ 90%" },
-              { tone: "warning", count: tierCounts.warning, label: "75–89%" },
-              { tone: "danger", count: tierCounts.critical, label: "< 75%" },
-            ],
+            segments: (
+              [
+                ["success", "good"],
+                ["warning", "warning"],
+                ["danger", "critical"],
+              ] as const
+            ).map(([tone, tier]) => ({
+              tone,
+              count: tierCounts[tier],
+              label: TIER_LABEL[tier],
+              active: tableFilter === tier,
+              onSelect: () => showInTable(tableFilter === tier ? null : tier, true),
+            })),
           }}
         />
         <StatCard
           label="Ungraded"
           icon={<TileIcon path={ICON_ALERT} tone="danger" />}
           figure={{ kind: "number", value: ungradedCount, danger: ungradedCount > 0 }}
+          onClick={() => showInTable(tableFilter === "ungraded" ? null : "ungraded")}
+          active={tableFilter === "ungraded"}
         />
       </div>
 
@@ -541,7 +591,30 @@ export default function OverviewTab({
             }))}
         />
       )}
-      <CollapsibleSection title="Overview" subtitle={`${students.length} students`}>
+      <CollapsibleSection
+        id="overview-table"
+        title="Overview"
+        subtitle={
+          tableFilter || sortByGrade
+            ? `${visibleStudents.length} of ${students.length} students${
+                tableFilter === "ungraded" ? " · ungraded" : tableFilter ? ` · ${TIER_LABEL[tableFilter]}` : ""
+              }${sortByGrade ? " · highest grade first" : ""}`
+            : `${students.length} students`
+        }
+        open={tableOpen}
+        onToggle={() => setTableOpen((o) => !o)}
+        actions={
+          tableFilter || sortByGrade ? (
+            <button
+              type="button"
+              onClick={() => showInTable(null)}
+              className="text-sm text-muted underline underline-offset-2 hover:text-ink"
+            >
+              Show all
+            </button>
+          ) : undefined
+        }
+      >
         <Table>
           <TableHead>
             <TableRow>
@@ -638,7 +711,7 @@ export default function OverviewTab({
             </TableRow>
           </TableHead>
           <TableBody>
-            {students.map((s) => {
+            {visibleStudents.map((s) => {
               const grade = finalGradeByStudent.get(s.id);
               // The selected term's own equivalent, or the final one.
               const shownEquivalent = view === "all" ? grade?.equivalent : grade?.termEquivalents[view];
@@ -789,6 +862,13 @@ export default function OverviewTab({
                 </TableRow>
               );
             })}
+            {students.length > 0 && visibleStudents.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={totalCols} className="py-4 text-muted">
+                  No students in this group.
+                </TableCell>
+              </TableRow>
+            )}
             {students.length === 0 && (
               <TableRow>
                 <TableCell colSpan={totalCols} className="py-4">

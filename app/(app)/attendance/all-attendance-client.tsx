@@ -39,12 +39,26 @@ const METHOD_LABEL: Record<Attendance["method"], string> = {
   manual: "Manual entry",
 };
 
-export default function AllAttendanceClient({ rows }: { rows: Row[] }) {
+export default function AllAttendanceClient({
+  rows,
+  initialDate,
+  initialStatus,
+}: {
+  rows: Row[];
+  initialDate?: string;
+  initialStatus?: AttendanceStatus;
+}) {
   const dates = useMemo(
     () => Array.from(new Set(rows.map((r) => r.attendance.date))).sort((a, b) => b.localeCompare(a)),
     [rows],
   );
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  // A linked date that has no records itself (a week's start) opens the
+  // first date on or after it.
+  const [selectedDate, setSelectedDate] = useState<string | null>(() =>
+    initialDate ? (dates.includes(initialDate) ? initialDate : (dates.findLast((d) => d >= initialDate) ?? null)) : null,
+  );
+  // Set by the status cards above the log; null = every status.
+  const [statusFilter, setStatusFilter] = useState<AttendanceStatus | null>(initialStatus ?? null);
   const activeDate = selectedDate ?? dates[0] ?? null;
 
   const [classFilter, setClassFilter] = useState("all");
@@ -72,6 +86,8 @@ export default function AllAttendanceClient({ rows }: { rows: Row[] }) {
     return counts;
   }, [dayRows]);
 
+  const shownRows = statusFilter ? dayRows.filter((r) => r.attendance.status === statusFilter) : dayRows;
+
   return (
     <div className="mt-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -81,6 +97,11 @@ export default function AllAttendanceClient({ rows }: { rows: Row[] }) {
             label={STATUS_LABEL[status]}
             icon={<TileIcon path={STATUS_ICON[status]} tone={STATUS_TONE[status]} />}
             figure={{ kind: "number", value: countByStatus[status], mono: true }}
+            onClick={() => {
+              setStatusFilter(statusFilter === status ? null : status);
+              document.getElementById("attendance-log")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            active={statusFilter === status}
           />
         ))}
       </div>
@@ -119,8 +140,26 @@ export default function AllAttendanceClient({ rows }: { rows: Row[] }) {
         </label>
       </div>
 
-      <div className="mt-4">
-        <GradebookTable title="Attendance log" description="Every scan and check-in for the selected date.">
+      <div id="attendance-log" className="mt-4 scroll-mt-6">
+        <GradebookTable
+          title="Attendance log"
+          description={
+            statusFilter
+              ? `${STATUS_LABEL[statusFilter]} only, for the selected date.`
+              : "Every scan and check-in for the selected date."
+          }
+          legend={
+            statusFilter ? (
+              <button
+                type="button"
+                onClick={() => setStatusFilter(null)}
+                className="text-sm text-muted underline underline-offset-2 hover:text-ink"
+              >
+                Show all statuses
+              </button>
+            ) : undefined
+          }
+        >
           <TableHead>
             <TableRow>
               <TableHeaderCell>Student</TableHeaderCell>
@@ -131,7 +170,7 @@ export default function AllAttendanceClient({ rows }: { rows: Row[] }) {
             </TableRow>
           </TableHead>
           <TableBody>
-            {dayRows.map((r) => (
+            {shownRows.map((r) => (
               <TableRow key={r.attendance.id} striped>
                 <TableCell>{r.studentName}</TableCell>
                 <TableCell className="text-muted">{r.className}</TableCell>
@@ -148,7 +187,7 @@ export default function AllAttendanceClient({ rows }: { rows: Row[] }) {
                 </TableCell>
               </TableRow>
             ))}
-            {dayRows.length === 0 && (
+            {shownRows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={5} className="py-4 text-muted">
                   {rows.length === 0 ? "No attendance recorded yet." : "No records match your filters."}
