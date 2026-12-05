@@ -126,7 +126,7 @@ export default function MenuSelect<T extends string>({
           id={listId}
           role="listbox"
           aria-label={label}
-          className="absolute left-0 top-full z-20 mt-1 min-w-full overflow-hidden rounded-xl border border-line/60 bg-white py-1 shadow-lg"
+          className="absolute left-0 top-full z-20 mt-1 max-h-80 min-w-full overflow-y-auto rounded-xl border border-line/60 bg-white py-1 shadow-lg"
         >
           {options.map((o, i) => {
             const selected = o.value === value;

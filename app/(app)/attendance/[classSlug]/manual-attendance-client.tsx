@@ -7,6 +7,7 @@ import type { Attendance, AttendanceStatus, Student } from "@/lib/types";
 import { useToast } from "@/app/_components/toast";
 import { useConfirm } from "@/app/_components/confirm-provider";
 import Button from "@/app/_components/button";
+import MenuSelect from "@/app/_components/menu-select";
 import { Input } from "@/app/_components/input";
 import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/app/_components/table";
 
@@ -71,6 +72,27 @@ export default function ManualAttendanceClient({
     () => attendance.filter((a) => a.date === date),
     [attendance, date],
   );
+
+  // Every date this class has attendance on (scanned, self check-in or
+  // marked here), newest first, with how each went -- plus the date being
+  // edited, so the dropdown always shows it even before anything is marked.
+  const takenDates = useMemo(() => {
+    const byDate = new Map<string, Record<AttendanceStatus, number>>();
+    for (const a of attendance) {
+      let counts = byDate.get(a.date);
+      if (!counts) byDate.set(a.date, (counts = { present: 0, absent: 0, excused: 0, late: 0 }));
+      counts[a.status] += 1;
+    }
+    const options = [...byDate.entries()].map(([d, c]) => ({
+      value: d,
+      label: `${formatDate(d)} · ${STATUS_ORDER.filter((st) => c[st] > 0)
+        .map((st) => `${c[st]} ${STATUS_CONFIG[st].full.toLowerCase()}`)
+        .join(", ")}`,
+    }));
+    if (!byDate.has(date)) options.push({ value: date, label: `${formatDate(date)} · not taken yet` });
+    return options.sort((a, b) => b.value.localeCompare(a.value));
+  }, [attendance, date]);
+  const sessionCount = takenDates.filter((o) => o.value !== date || recordsForDate.length > 0).length;
 
   const unmarkedStudents = useMemo(
     () => students.filter((s) => !byStudent.has(s.id)),
@@ -173,6 +195,14 @@ export default function ManualAttendanceClient({
             className="!w-auto"
           />
         </label>
+        {date && (
+          <MenuSelect
+            label={`Taken (${sessionCount})`}
+            value={date}
+            options={takenDates}
+            onChange={setDate}
+          />
+        )}
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
           {STATUS_ORDER.map((s) => (
             <span key={s} className="flex items-center gap-1">
@@ -252,4 +282,16 @@ export default function ManualAttendanceClient({
       </Table>
     </div>
   );
+}
+
+// "2026-12-05" -> "Sat, Dec 5, 2026", read as a local date (not UTC midnight).
+function formatDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
