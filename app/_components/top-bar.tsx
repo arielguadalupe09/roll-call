@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DesktopNotificationToggle } from "./desktop-notifications";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ClassRow } from "@/lib/types";
@@ -344,7 +345,11 @@ export default function TopBar({
               )}
             </div>
 
-            <div className="subtle-scroll mt-2 max-h-96 overflow-y-auto">
+            <div className="mt-2">
+              <DesktopNotificationToggle />
+            </div>
+
+            <div className="subtle-scroll max-h-96 overflow-y-auto">
               {insights == null && <p className="px-1 py-2 text-sm text-muted">Loading...</p>}
               {insights && visibleInsights.length === 0 && (
                 <p className="px-1 py-2 text-sm text-muted">No issues detected.</p>
