@@ -196,9 +196,12 @@ export function AttendanceByClassChart({ stats }: { stats: ClassStats[] }) {
             : `Every class is at or above ${THRESHOLD_PCT}% — lowest first`
       }
       variant="primary"
-      defaultOpen
-      actions={<TierLegend hasNoData={hasNoData} />}
     >
+      {rows.length > 0 && (
+        <div className="mb-2 flex justify-end">
+          <TierLegend hasNoData={hasNoData} />
+        </div>
+      )}
       {rows.length === 0 ? (
         <p className="text-sm text-ink/60">No classes yet.</p>
       ) : (

@@ -59,7 +59,7 @@ export default function CreateClassForm({
     <form onSubmit={handleSubmit} className="flex flex-wrap gap-3">
       <Input
         type="text"
-        placeholder="New class name"
+        placeholder="Class name, e.g. BS Info Tech 1A"
         aria-label="New class name"
         value={name}
         onChange={(e) => setName(e.target.value)}

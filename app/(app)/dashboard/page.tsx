@@ -148,19 +148,40 @@ export default async function DashboardPage() {
   const sessionDates = ((monthSessions as { date: string }[] | null) ?? []).map((s) => s.date);
 
   return (
-    <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
+    <div className="px-4 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-16">
       <div className="mx-auto max-w-6xl">
-        <p className="text-sm font-medium text-warning-text">Dashboard</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold text-ink">
-          Your classes
-        </h1>
-        <p className="mt-1 text-muted">
-          Create a class, then manage students, QR sheets, and attendance.
-        </p>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <div>
+            <p className="text-sm font-medium text-warning-text">Dashboard</p>
+            <h1 className="mt-1 font-display text-3xl font-semibold text-ink">
+              Your classes
+            </h1>
+            <p className="mt-1 text-muted">
+              Create a class, then manage students, QR sheets, and attendance.
+            </p>
+          </div>
+          {/* The naming hint appears only while hovering or typing in the
+              box, floating over the page so nothing shifts. */}
+          <div className="group relative w-full sm:w-[26rem]">
+            <div className="rounded-[10px] bg-card p-2">
+              <CreateClassForm
+                teacherId={user.id}
+                defaultUsePrelims={teacherRow?.default_use_prelims ?? false}
+              />
+            </div>
+            <p
+              role="tooltip"
+              className="pointer-events-none invisible absolute inset-x-0 top-full z-20 mt-2 rounded-lg bg-navy px-3 py-2 text-xs text-card/80 opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+            >
+              Name it Program + Year + Section, e.g. <span className="font-semibold text-card">BS Info Tech 1A</span> or{" "}
+              <span className="font-semibold text-card">CWTS BSHM 1B</span>. You can set the subject on the class page after.
+            </p>
+          </div>
+        </div>
 
-        {/* One row: the four KPI tiles, then the calendar and the clock/next
-            class, all the same height. The charts below span the full width. */}
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.2fr)_minmax(0,1fr)]">
+        {/* Layout: four KPI tiles; then the trend (two thirds) beside the
+            calendar (one third), same height; then full-width sections. */}
+        <div className="mt-10 grid grid-cols-2 gap-6 lg:grid-cols-4">
           <StatCard
             href="#class-list"
             label="Classes"
@@ -220,19 +241,26 @@ export default async function DashboardPage() {
               />
             }
           />
-          <CalendarWidget sessionDates={sessionDates} />
-          <NextSessionWidget scheduleEntries={(scheduleEntries as ScheduleEntry[] | null) ?? []} />
         </div>
 
-        <div className="mt-4">
-          <AttendanceTrendCard weekly={weeklySeries} mix={statusMix} />
+        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+          <div className="min-w-0 lg:col-span-2">
+            <AttendanceTrendCard weekly={weeklySeries} mix={statusMix} />
+          </div>
+          {/* Calendar at its own size, upcoming classes filling the rest of
+              the column so it ends level with the trend card. */}
+          <div className="flex flex-col gap-6">
+            <CalendarWidget sessionDates={sessionDates} />
+            <div className="flex-1">
+              <NextSessionWidget scheduleEntries={(scheduleEntries as ScheduleEntry[] | null) ?? []} />
+            </div>
+          </div>
         </div>
 
-        <div className="mt-4">
+        {/* Detail sections, collapsed until opened. */}
+        <div className="mt-10 flex flex-col gap-4">
           <AttendanceByClassChart stats={stats} />
-        </div>
 
-        <div className="mt-4">
           <CollapsibleSection
             id="insights"
             variant="primary"
@@ -251,16 +279,7 @@ export default async function DashboardPage() {
               others={otherInsights}
             />
           </CollapsibleSection>
-        </div>
 
-        <div className="mt-4 rounded-[10px] bg-card p-4">
-          <CreateClassForm
-            teacherId={user.id}
-            defaultUsePrelims={teacherRow?.default_use_prelims ?? false}
-          />
-        </div>
-
-        <div className="mt-4">
           <CollapsibleSection
             id="class-list"
             variant="primary"

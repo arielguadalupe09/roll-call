@@ -12,7 +12,7 @@ export function CalendarWidget({ sessionDates }: { sessionDates: string[] }) {
   // Client-side so "today" and the month are the teacher's, not the UTC
   // server's (wrong from midnight to 8 AM in UTC+8).
   const now = useNow();
-  if (!now) return <div className="h-full min-h-[180px] rounded-[10px] bg-card p-4" />;
+  if (!now) return <div className="min-h-[300px] rounded-[10px] bg-card p-5" />;
   const year = now.getFullYear();
   const month = now.getMonth();
   const today = now.getDate();
@@ -35,13 +35,11 @@ export function CalendarWidget({ sessionDates }: { sessionDates: string[] }) {
   const monthLabel = now.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
   return (
-    // Compact, to sit in the dashboard's KPI row; fills the row's height
-    // (the week rows spread out) when the tiles beside it are taller.
-    <div className="flex h-full flex-col rounded-[10px] bg-card p-4">
-      <p className="font-display text-sm font-semibold text-ink">{monthLabel}</p>
-      <div className="mt-2 grid flex-1 grid-cols-7 content-between gap-y-0.5 text-center">
+    <div className="rounded-[10px] bg-card p-5">
+      <p className="font-display text-lg font-semibold text-ink">{monthLabel}</p>
+      <div className="mt-4 grid grid-cols-7 gap-y-1 text-center">
         {WEEKDAY_LABELS.map((w, i) => (
-          <span key={i} className="text-[10px] font-medium text-muted">
+          <span key={i} className="text-[11px] font-medium text-muted">
             {w}
           </span>
         ))}
@@ -50,9 +48,9 @@ export function CalendarWidget({ sessionDates }: { sessionDates: string[] }) {
           const isToday = day === today;
           const hasSession = sessionDays.has(day);
           return (
-            <div key={i} className="flex flex-col items-center">
+            <div key={i} className="flex flex-col items-center gap-0.5">
               <span
-                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${
+                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs ${
                   isToday ? "bg-navy font-semibold text-card" : "text-ink"
                 }`}
               >
