@@ -109,8 +109,8 @@ export const TRANSMUTATION: readonly (readonly [number, number, number])[] = [
 
 // [final rating, equivalent grade, descriptive]. Ratings below 75 are 5 (Failed).
 export const GRADE_EQUIVALENT: readonly (readonly [number, number, string])[] = [
-  [100, 1, "High Pass"],
-  [99, 1, "High Pass"],
+  [100, 1, "High Passed"],
+  [99, 1, "High Passed"],
   [98, 1.25, "Passed"],
   [97, 1.25, "Passed"],
   [96, 1.25, "Passed"],
