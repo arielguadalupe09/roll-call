@@ -187,6 +187,16 @@ export function computeSessionSeries(
 
 /** Names of students below the low-attendance threshold, for a single class. */
 export function lowAttendanceStudentNames(students: Student[], attendance: Attendance[]): string[] {
+  const low = new Set(lowAttendanceStudents(students, attendance).map((s) => s.id));
+  return students.filter((s) => low.has(s.id)).map((s) => s.name);
+}
+
+// Same students as lowAttendanceStudentNames, with each one's attendance
+// rate, lowest first -- for the class page's list.
+export function lowAttendanceStudents(
+  students: Student[],
+  attendance: Attendance[],
+): { id: string; name: string; rate: number }[] {
   const sessionDates = Array.from(new Set(attendance.map((a) => a.date)));
   if (sessionDates.length === 0) return [];
 
@@ -196,8 +206,9 @@ export function lowAttendanceStudentNames(students: Student[], attendance: Atten
   }
 
   return students
-    .filter((s) => (countByStudent.get(s.id) ?? 0) / sessionDates.length < LOW_ATTENDANCE_THRESHOLD)
-    .map((s) => s.name);
+    .map((s) => ({ id: s.id, name: s.name, rate: (countByStudent.get(s.id) ?? 0) / sessionDates.length }))
+    .filter((s) => s.rate < LOW_ATTENDANCE_THRESHOLD)
+    .sort((a, b) => a.rate - b.rate || a.name.localeCompare(b.name));
 }
 
 export function computeInsights(stats: ClassStats[]): Insight[] {

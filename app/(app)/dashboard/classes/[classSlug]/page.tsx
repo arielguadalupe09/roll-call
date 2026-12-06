@@ -5,7 +5,7 @@ import {
   computeClassStats,
   computeInsights,
   computeSessionSeries,
-  lowAttendanceStudentNames,
+  lowAttendanceStudents,
 } from "@/lib/dashboard-insights";
 import StudentsManager from "./students-manager";
 import SubjectEditor from "./subject-editor";
@@ -53,7 +53,7 @@ export default async function ClassDetailPage({
   );
   const insights = computeInsights([stats]);
   const sessionSeries = computeSessionSeries(studentRows, attendanceRows);
-  const lowAttendanceNames = lowAttendanceStudentNames(studentRows, attendanceRows);
+  const lowAttendance = lowAttendanceStudents(studentRows, attendanceRows);
 
   return (
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
@@ -72,7 +72,7 @@ export default async function ClassDetailPage({
           stats={stats}
           insights={insights}
           sessionSeries={sessionSeries}
-          lowAttendanceNames={lowAttendanceNames}
+          lowAttendance={lowAttendance}
           classSlug={classSlug}
         />
 

@@ -6,13 +6,14 @@ export default function ClassAnalytics({
   stats,
   insights,
   sessionSeries,
-  lowAttendanceNames,
+  lowAttendance,
   classSlug,
 }: {
   stats: ClassStats;
   insights: Insight[];
   sessionSeries: { date: string; rate: number }[];
-  lowAttendanceNames: string[];
+  // Lowest attendance first.
+  lowAttendance: { id: string; name: string; rate: number }[];
   classSlug: string;
 }) {
   const trend = stats.weekTrend;
@@ -64,16 +65,27 @@ export default function ClassAnalytics({
               ))}
             </ul>
           )}
-          {lowAttendanceNames.length > 0 ? (
+          {lowAttendance.length > 0 ? (
             <div className="min-h-0">
-              <p className="text-xs text-muted">Below {thresholdPct}% attendance</p>
-              <ul className="mt-1 max-h-28 overflow-y-auto text-ink">
-                {lowAttendanceNames.map((name, i) => (
-                  <li key={i} className="truncate py-0.5">
-                    {name}
+              <p className="flex items-baseline justify-between text-xs text-muted">
+                <span>Below {thresholdPct}% attendance</span>
+                <span>{lowAttendance.length}</span>
+              </p>
+              {/* Numbered, name left and rate right; scrolls past ~6 names
+                  so a long list doesn't stretch the card. */}
+              <ol className="mt-1.5 max-h-40 divide-y divide-line/70 overflow-y-auto pr-1 text-ink">
+                {lowAttendance.map((s, i) => (
+                  <li key={s.id} className="flex items-center gap-2 py-1.5">
+                    <span className="w-5 shrink-0 text-right text-xs tabular-nums text-muted">{i + 1}.</span>
+                    <span className="min-w-0 flex-1 truncate" title={s.name}>
+                      {s.name}
+                    </span>
+                    <span className="shrink-0 rounded-full bg-danger/10 px-2 py-0.5 text-xs font-medium tabular-nums text-danger">
+                      {Math.round(s.rate * 100)}%
+                    </span>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
           ) : (
             insights.length === 0 && <p className="text-muted">No students below {thresholdPct}% attendance.</p>
