@@ -158,7 +158,7 @@ export default async function DashboardPage() {
           Create a class, then manage students, QR sheets, and attendance.
         </p>
 
-        <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <StatCard
@@ -227,10 +227,12 @@ export default async function DashboardPage() {
         </div>
         </div>
 
-        {/* Calendar sits beside the KPIs and trend only; everything below
-            spans the full width, so the right side isn't left empty under it. */}
+        {/* Calendar sits beside the KPIs and trend only, stretched to the
+            same height; everything below spans the full width. */}
         <div className="flex flex-col gap-4">
-          <CalendarWidget sessionDates={sessionDates} />
+          <div className="flex-1">
+            <CalendarWidget sessionDates={sessionDates} />
+          </div>
           <NextSessionWidget scheduleEntries={(scheduleEntries as ScheduleEntry[] | null) ?? []} />
         </div>
         </div>
