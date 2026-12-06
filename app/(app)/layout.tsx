@@ -8,8 +8,6 @@ import { DesktopNotifier } from "@/app/_components/desktop-notifications";
 import { ActiveClassesProvider } from "@/app/_components/active-classes-context";
 import { GradebookTabProvider } from "@/app/_components/gradebook-tab-context";
 
-type SearchStudent = { id: string; name: string; class_id: string };
-
 export default async function AppShellLayout({
   children,
 }: {
@@ -17,34 +15,19 @@ export default async function AppShellLayout({
 }) {
   const supabase = await createClient();
 
-  // getUser() and the classes list don't depend on each other -- running
-  // them in parallel instead of sequentially avoids stacking two network
-  // round trips on every single navigation.
-  const [
-    {
-      data: { user },
-    },
-    { data: classes },
-  ] = await Promise.all([
-    getUser(),
+  // getUser() checks the session locally (no network), so the two queries
+  // this layout needs -- classes and the teacher row -- run together in one
+  // round trip.
+  const {
+    data: { user },
+  } = await getUser();
+  const [{ data: classes }, teacher] = await Promise.all([
     supabase.from("classes").select("*").eq("archived", false).order("name", { ascending: true }),
-  ]);
-
-  const classRows = (classes as ClassRow[] | null) ?? [];
-  const classIds = classRows.map((c) => c.id);
-
-  // Neither depends on the other's result, only on user/classIds already
-  // resolved above -- the teacher lookup (for admin + the top bar's display
-  // name) and a minimal student list (for the top bar's search) run
-  // together instead of stacking another round trip.
-  const [teacher, studentsResult] = await Promise.all([
     user ? getTeacherRow(user.id) : Promise.resolve(null),
-    classIds.length
-      ? supabase.from("students").select("id, name, class_id").in("class_id", classIds)
-      : Promise.resolve({ data: [] as SearchStudent[] }),
   ]);
+  const classRows = (classes as ClassRow[] | null) ?? [];
+
   const isAdmin = teacher?.is_admin ?? false;
-  const studentRows = (studentsResult.data as SearchStudent[] | null) ?? [];
 
   return (
     <ActiveClassesProvider>
@@ -58,7 +41,6 @@ export default async function AppShellLayout({
             <div className="sticky top-0 z-30 bg-card">
               <TopBar
                 classes={classRows}
-                students={studentRows}
                 email={user?.email ?? ""}
                 fullName={teacher?.full_name ?? null}
               />

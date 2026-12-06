@@ -28,16 +28,20 @@ export async function createClient() {
   );
 }
 
-// getUser() re-validates the session against the Auth server on every call
-// (unlike getSession(), it never trusts the cookie alone) -- every
-// authenticated route's layout AND page independently called it, so a
-// single navigation paid for that round trip twice. React's cache() dedupes
-// calls with the same arguments (none, here) within one request, so the
-// page's call reuses the layout's already-resolved result instead of firing
-// a second request.
+// The signed-in teacher for this request. Uses getClaims(), which verifies
+// the session JWT locally against the project's published ES256 signing
+// key (fetched once and cached per server instance) instead of asking the
+// Auth server on every call the way getUser() does -- that round trip ran
+// on every page load, twice with the proxy's. Same return shape as
+// getUser() for the two fields pages use (id, email). cache() dedupes it
+// within one request (layout + page).
 export const getUser = cache(async () => {
   const supabase = await createClient();
-  return supabase.auth.getUser();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  const user =
+    !error && claims?.sub ? { id: claims.sub as string, email: (claims.email as string | undefined) ?? "" } : null;
+  return { data: { user }, error };
 });
 
 // The layout (is_admin) and several pages (default_use_prelims, full

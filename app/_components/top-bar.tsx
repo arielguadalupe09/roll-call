@@ -10,6 +10,8 @@ import SidebarIcon from "./sidebar-icons";
 import SignOutButton from "./sign-out-button";
 import { formatTime12h } from "@/lib/time-format";
 import { useNow } from "./use-now";
+import { createClient } from "@/lib/supabase/client";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 type SearchStudent = { id: string; name: string; class_id: string };
 
@@ -142,12 +144,10 @@ function NotificationGroup({
 // profile, sign out) that used to live in the sidebar footer.
 export default function TopBar({
   classes,
-  students,
   email,
   fullName,
 }: {
   classes: ClassRow[];
-  students: SearchStudent[];
   email: string;
   fullName: string | null;
 }) {
@@ -165,6 +165,20 @@ export default function TopBar({
   const avatarRef = useRef<HTMLDivElement>(null);
 
   const classById = useMemo(() => new Map(classes.map((c) => [c.id, c])), [classes]);
+
+  // Students for the search box, loaded the first time it's used (not on
+  // every page load); RLS limits it to this teacher's classes.
+  const [students, setStudents] = useState<SearchStudent[]>([]);
+  const studentsRequested = useRef(false);
+  function loadStudents() {
+    if (studentsRequested.current) return;
+    studentsRequested.current = true;
+    const ids = classes.map((c) => c.id);
+    if (!ids.length) return;
+    fetchAllRows((f, t) =>
+      createClient().from("students").select("id, name, class_id").in("class_id", ids).order("id").range(f, t),
+    ).then(({ data }) => setStudents((data as SearchStudent[] | null) ?? []));
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -258,8 +272,12 @@ export default function TopBar({
           onChange={(e) => {
             setQuery(e.target.value);
             setSearchOpen(true);
+            loadStudents();
           }}
-          onFocus={() => setSearchOpen(true)}
+          onFocus={() => {
+            setSearchOpen(true);
+            loadStudents();
+          }}
           placeholder="Search classes or students..."
           className="w-full rounded-lg border border-transparent bg-paper py-2 pl-9 pr-3 text-sm text-ink outline-none focus:border-gold"
         />
