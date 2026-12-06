@@ -13,7 +13,8 @@ export type IconName =
   | "search"
   | "bell"
   | "user"
-  | "logout";
+  | "logout"
+  | "help";
 
 const ICON_PATHS: Record<IconName, React.ReactNode> = {
   // GAINS: ascending bars for Grading/analytics, a checkmark for Attendance
@@ -112,6 +113,13 @@ const ICON_PATHS: Record<IconName, React.ReactNode> = {
     <>
       <circle cx="8" cy="5.6" r="2.6" />
       <path d="M2.6 14c0-2.9 2.4-4.8 5.4-4.8s5.4 1.9 5.4 4.8" strokeLinecap="round" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M6.2 6.4a1.8 1.8 0 1 1 2.6 1.6c-.5.3-.8.6-.8 1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8 11.3v.1" strokeLinecap="round" />
     </>
   ),
   logout: (

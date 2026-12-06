@@ -44,6 +44,7 @@ export async function proxy(request: NextRequest) {
     "/admin",
     "/students",
     "/attendance",
+    "/help",
   ];
   const isTeacherOnlySessionControl = /^\/checkin\/.+/.test(pathname);
   const isProtected =
@@ -66,5 +67,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|tutorials/|api).*)"],
 };

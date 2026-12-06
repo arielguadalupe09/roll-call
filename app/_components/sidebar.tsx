@@ -104,6 +104,7 @@ export default function Sidebar({
   const isAttendanceActive = pathname === "/attendance";
   const isGradebookActive = pathname === "/gradebook";
   const isMessagesActive = pathname === "/messages";
+  const isHelpActive = pathname === "/help";
   const isAdminActive = pathname === "/admin/teachers";
   const isAnyClassActive =
     extraActiveClassIds.size > 0 ? extraActiveClassIds.size > 0 : Boolean(activeClassSlug);
@@ -265,6 +266,10 @@ export default function Sidebar({
             <SidebarIcon name="messages" />
             Messages
           </Link>
+          <Link href="/help" onClick={closeMenu} className={mobileNavClass(isHelpActive)}>
+            <SidebarIcon name="help" />
+            Help
+          </Link>
 
           {isAdmin && (
             <>
@@ -393,6 +398,8 @@ export default function Sidebar({
         {isAdmin && (
           <RailButton icon="admin" label="Teacher accounts" href="/admin/teachers" active={isAdminActive} />
         )}
+
+        <RailButton icon="help" label="Help" href="/help" active={isHelpActive} />
 
         <p className="mt-auto pt-2 text-[10px] font-medium text-card/40">v{packageJson.version}</p>
       </aside>
