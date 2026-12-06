@@ -7,6 +7,7 @@ import { useToast } from "@/app/_components/toast";
 import Button from "@/app/_components/button";
 import { Input, Select } from "@/app/_components/input";
 import type { ClassRow, GradingConfig } from "@/lib/types";
+import { currentAcademicYear } from "@/lib/academic-year";
 
 // What a new class takes from an earlier one ("Copy setup from"): the
 // subject and class record details that stay the same from one semester
@@ -64,7 +65,14 @@ export default function CreateClassForm({
 
     const { data: newClass, error: insertError } = await supabase
       .from("classes")
-      .insert({ name: name.trim(), teacher_id: teacherId, ...copiedFields })
+      // A new class starts in the current academic year (the teacher's
+      // date, not the server's); changeable on the class page.
+      .insert({
+        name: name.trim(),
+        teacher_id: teacherId,
+        ...copiedFields,
+        academic_year: currentAcademicYear(new Date()),
+      })
       .select()
       .single();
 

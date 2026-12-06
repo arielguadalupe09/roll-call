@@ -11,6 +11,7 @@ import StudentsManager from "./students-manager";
 import SubjectEditor from "./subject-editor";
 import ClassRecordInfoForm from "./class-record-info-form";
 import ClassAnalytics from "./class-analytics";
+import AcademicYearBadge from "./academic-year-badge";
 import { absenceRisks } from "@/lib/absence-risk";
 import ArchiveButton from "../../archive-button";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
@@ -65,9 +66,17 @@ export default async function ClassDetailPage({
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-3xl font-semibold text-ink">
-            {classRow.name}
-          </h1>
+          <div>
+            <h1 className="font-display text-3xl font-semibold text-ink">
+              {classRow.name}
+            </h1>
+            <AcademicYearBadge
+              key={`${(classRow as ClassRow).academic_year}|${(classRow as ClassRow).semester}`}
+              classId={classId}
+              initialAcademicYear={(classRow as ClassRow).academic_year}
+              initialSemester={(classRow as ClassRow).semester}
+            />
+          </div>
           <ArchiveButton
             classId={classId}
             name={classRow.name}
@@ -88,6 +97,7 @@ export default async function ClassDetailPage({
           initialSubject={(classRow as ClassRow).subject}
         />
         <ClassRecordInfoForm
+          key={`${(classRow as ClassRow).academic_year}|${(classRow as ClassRow).semester}`}
           classId={classId}
           initialClass={classRow as ClassRow}
           initialFacultyRank={teacher?.faculty_rank ?? null}

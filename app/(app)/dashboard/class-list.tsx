@@ -2,6 +2,7 @@ import type { ClassStats } from "@/lib/dashboard-insights";
 import { getAttendanceGroup } from "@/lib/chart-tiers";
 import { ClassCard } from "@/app/_components/class-card";
 import ArchiveButton from "./archive-button";
+import { academicYearLabel } from "@/lib/academic-year";
 
 // Prop names ("danger"/"success") are just this file's own local labels for
 // "needs attention" vs "on track" groups -- rendered colors follow the same
@@ -38,6 +39,7 @@ function CardGrid({ stats }: { stats: ClassStats[] }) {
           slug={s.classRow.slug}
           name={s.classRow.name}
           subject={s.classRow.subject}
+          academicYear={academicYearLabel(s.classRow.academic_year, s.classRow.semester)}
           studentCount={s.studentCount}
           attendanceRate={s.attendanceRate}
           archiveSlot={

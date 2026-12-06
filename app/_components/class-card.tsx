@@ -34,6 +34,7 @@ export function ClassCard({
   slug,
   name,
   subject,
+  academicYear,
   studentCount,
   attendanceRate,
   archiveSlot,
@@ -41,6 +42,8 @@ export function ClassCard({
   slug: string;
   name: string;
   subject: string | null;
+  // "A.Y. 2026-2027 · 1st Sem" (lib/academic-year.ts), or null.
+  academicYear?: string | null;
   studentCount: number;
   attendanceRate: number | null;
   // Rendered as the secondary action -- passed in rather than built here
@@ -62,6 +65,7 @@ export function ClassCard({
         <div className="min-w-0">
           <p className="truncate font-display text-lg font-semibold text-ink">{name}</p>
           <p className="truncate text-sm text-muted">{subject || "No subject set"}</p>
+          <p className="mt-0.5 truncate text-xs font-medium text-navy/70">{academicYear ?? "A.Y. not set"}</p>
         </div>
       </div>
 
