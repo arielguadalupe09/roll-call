@@ -381,3 +381,9 @@
 .subtle-scroll::-webkit-scrollbar-thumb:hover {
   background-color: rgba(159, 180, 203, 0.55);
 }
+
+/* GAINS logo: a crisp contact shadow plus a soft, deeper drop shadow, so
+   the mark sits slightly above the navy rail. No glow. */
+.logo-shadow img {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}

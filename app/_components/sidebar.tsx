@@ -11,7 +11,7 @@ import packageJson from "@/package.json";
 
 function LogoBadge({ size = "h-9 w-9" }: { size?: string }) {
   return (
-    <span className={`relative flex ${size} shrink-0`}>
+    <span className={`logo-shadow relative flex ${size} shrink-0`}>
       <Image
         src="/logo-icon.png"
         alt="GAINS"
