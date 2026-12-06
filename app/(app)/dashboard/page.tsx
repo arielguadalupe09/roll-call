@@ -225,6 +225,15 @@ export default async function DashboardPage() {
         <div className="mt-4">
           <AttendanceTrendCard weekly={weeklySeries} mix={statusMix} />
         </div>
+        </div>
+
+        {/* Calendar sits beside the KPIs and trend only; everything below
+            spans the full width, so the right side isn't left empty under it. */}
+        <div className="flex flex-col gap-4">
+          <CalendarWidget sessionDates={sessionDates} />
+          <NextSessionWidget scheduleEntries={(scheduleEntries as ScheduleEntry[] | null) ?? []} />
+        </div>
+        </div>
 
         <div className="mt-4">
           <AttendanceByClassChart stats={stats} />
@@ -275,13 +284,6 @@ export default async function DashboardPage() {
         </div>
 
         <ArchivedClasses classes={archivedClasses} />
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <CalendarWidget sessionDates={sessionDates} />
-          <NextSessionWidget scheduleEntries={(scheduleEntries as ScheduleEntry[] | null) ?? []} />
-        </div>
-        </div>
       </div>
     </div>
   );
