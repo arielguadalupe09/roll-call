@@ -247,13 +247,14 @@ export default async function DashboardPage() {
           <div className="min-w-0 lg:col-span-2">
             <AttendanceTrendCard weekly={weeklySeries} mix={statusMix} />
           </div>
-          {/* Calendar at its own size, upcoming classes filling the rest of
-              the column so it ends level with the trend card. */}
+          {/* Upcoming classes on top, filling the space the calendar (at its
+              own size, below) leaves, so the column ends level with the
+              trend card. */}
           <div className="flex flex-col gap-6">
-            <CalendarWidget sessionDates={sessionDates} />
             <div className="flex-1">
               <NextSessionWidget scheduleEntries={(scheduleEntries as ScheduleEntry[] | null) ?? []} />
             </div>
+            <CalendarWidget sessionDates={sessionDates} />
           </div>
         </div>
 
