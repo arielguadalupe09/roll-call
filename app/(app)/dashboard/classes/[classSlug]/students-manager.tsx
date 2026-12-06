@@ -16,6 +16,7 @@ import { normalizeEmail } from "@/lib/email";
 import { matchEmailRows, rowsFromHtml } from "@/lib/email-import";
 import { matchStudentNumberRows, type NumberImportRow } from "@/lib/student-number-import";
 import NumberImportReview, { type NumberAssignment } from "./number-import-review";
+import { numbersFromOtherClasses, type SiblingRow } from "@/lib/sibling-numbers";
 import { useToast } from "@/app/_components/toast";
 import { useConfirm } from "@/app/_components/confirm-provider";
 import IconButton from "@/app/_components/icon-button";
@@ -31,8 +32,8 @@ function isStudentNumberConflict(error: { code?: string; message?: string } | nu
   return error?.code === "23505" && /student_number/.test(error.message ?? "");
 }
 const NUMBER_TAKEN = "That student number is already used by another student in this class.";
-const numberElsewhere = (n: string) =>
-  `Student number ${n} is already used by a different student in another class. Check the number -- saving it would mix up their records.`;
+const numberElsewhere = (n: string, name: string) =>
+  `Another class has student number ${n} under a different name than "${name}". If it's the same student, type the name the same way there (Lastname, Firstname); otherwise check the number -- saving it would mix up their records.`;
 
 type SortMode = "original" | "az" | "za";
 const NEXT_SORT: Record<SortMode, SortMode> = {
@@ -192,7 +193,7 @@ export default function StudentsManager({
     if (number) {
       try {
         if ((await numbersUsedElsewhere([{ studentNumber: number, name: formattedName }])).has(number)) {
-          setError(numberElsewhere(number));
+          setError(numberElsewhere(number, formattedName));
           setLoading(false);
           return;
         }
@@ -612,6 +613,15 @@ export default function StudentsManager({
         toSave.map((m) => ({ studentNumber: m.studentNumber, name: nameById.get(m.studentId) ?? "" })),
       );
       const clashes = toSave.filter((m) => used.has(m.studentNumber));
+      if (clashes.length && !numberReview) {
+        // From the "numbers from your other classes" banner: no review to mark.
+        setError(
+          `Another class uses ${clashes.length === 1 ? "this number" : "these numbers"} under a different name: ` +
+            clashes.map((m) => `${nameById.get(m.studentId)} (${m.studentNumber})`).join("; "),
+        );
+        setSavingNumbers(false);
+        return;
+      }
       if (clashes.length) {
         setNumberClashes((prev) => new Set([...prev, ...clashes.map((m) => `${m.studentNumber}|${m.studentId}`)]));
         setSavingNumbers(false);
@@ -669,6 +679,38 @@ export default function StudentsManager({
     showToast(`Saved ${saved.size} student number${saved.size === 1 ? "" : "s"}.`);
     router.refresh();
   }
+
+  // Numbers this teacher already entered for the same students in another
+  // class (e.g. CSS 113 has them, CWTS doesn't): offered as a one-click fill,
+  // so those students get one "all subjects" QR code instead of a second one.
+  const [siblingRows, setSiblingRows] = useState<SiblingRow[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const supabase = createClient();
+      const { data: classes } = await supabase.from("classes").select("id, name").neq("id", classId);
+      if (!classes?.length) return;
+      const classNames = new Map(classes.map((c) => [c.id as string, c.name as string]));
+      const { data: rows } = await supabase
+        .from("students")
+        .select("name, student_number, class_id")
+        .in("class_id", [...classNames.keys()])
+        .not("student_number", "is", null);
+      if (cancelled || !rows) return;
+      setSiblingRows(
+        rows.map((r) => ({
+          name: r.name as string,
+          student_number: r.student_number as string,
+          className: classNames.get(r.class_id as string) ?? "another class",
+        })),
+      );
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [classId]);
+  const siblingMatches = useMemo(() => numbersFromOtherClasses(students, siblingRows), [students, siblingRows]);
+  const siblingClassNames = [...new Set(siblingMatches.map((m) => m.className))];
 
   async function handleEmailImport(file: File) {
     setImportingEmails(true);
@@ -758,7 +800,7 @@ export default function StudentsManager({
       try {
         if ((await numbersUsedElsewhere([{ studentNumber: number, name: toLastNameFirst(editName) }])).has(number)) {
           setEditSaving(false);
-          showToast(numberElsewhere(number));
+          showToast(numberElsewhere(number, toLastNameFirst(editName)));
           return;
         }
       } catch (err) {
@@ -955,6 +997,23 @@ export default function StudentsManager({
         Import a class list (Excel), or emails or student numbers (Excel or Word) matched to students by name or
         code. A student with a student number uses one QR code for every subject, with every teacher.
       </p>
+
+      {siblingMatches.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-brass/40 bg-brass/10 px-4 py-3 text-sm">
+          <p className="flex-1">
+            {siblingMatches.length} student{siblingMatches.length === 1 ? " has" : "s have"} a student number in{" "}
+            {siblingClassNames.join(", ")} but not here, so their QR code here is a separate one. Add the numbers so
+            they use the same QR code for every subject.
+          </p>
+          <Button
+            variant="highlight"
+            disabled={savingNumbers}
+            onClick={() => saveNumbers(siblingMatches.map(({ studentId, studentNumber }) => ({ studentId, studentNumber })))}
+          >
+            {savingNumbers ? "Adding..." : "Add student numbers"}
+          </Button>
+        </div>
+      )}
 
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
 
