@@ -6,6 +6,7 @@ import type { Conversation, ConversationParticipant, Message, MessageReaction, T
 import { Input } from "@/app/_components/input";
 import Button from "@/app/_components/button";
 import { useToast } from "@/app/_components/toast";
+import { useConfirm } from "@/app/_components/confirm-provider";
 import { formatTime12h } from "@/lib/time-format";
 
 const EMOJIS = [
@@ -72,7 +73,10 @@ export default function MessagesClient({
   const [groupName, setGroupName] = useState("");
   const [creating, setCreating] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
+  const [threadMenuOpen, setThreadMenuOpen] = useState(false);
   const { showToast } = useToast();
+  const confirm = useConfirm();
+  const threadMenuRef = useRef<HTMLDivElement>(null);
 
   const pickerRef = useRef<HTMLDivElement>(null);
   const emojiRef = useRef<HTMLDivElement>(null);
@@ -97,6 +101,16 @@ export default function MessagesClient({
     }
     return map;
   }, [participants]);
+
+  // "Delete conversation" is per teacher: messages up to my cleared_at are
+  // hidden from me only.
+  const myClearedAtByConversation = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of participants) {
+      if (p.teacher_id === teacherId && p.cleared_at) map.set(p.conversation_id, p.cleared_at);
+    }
+    return map;
+  }, [participants, teacherId]);
 
   const myLastReadByConversation = useMemo(() => {
     const map = new Map<string, string | null>();
@@ -140,16 +154,26 @@ export default function MessagesClient({
   const messagesByConversation = useMemo(() => {
     const map = new Map<string, Message[]>();
     for (const m of messages) {
+      const clearedAt = myClearedAtByConversation.get(m.conversation_id);
+      if (clearedAt && m.created_at <= clearedAt) continue;
       const list = map.get(m.conversation_id) ?? [];
       list.push(m);
       map.set(m.conversation_id, list);
     }
     for (const list of map.values()) list.sort((a, b) => a.created_at.localeCompare(b.created_at));
     return map;
-  }, [messages]);
+  }, [messages, myClearedAtByConversation]);
 
   const conversationRows = useMemo(() => {
     return conversations
+      // A chat I deleted stays out of the list until someone writes again
+      // (or I open it again from New Message).
+      .filter(
+        (c) =>
+          !myClearedAtByConversation.has(c.id) ||
+          (messagesByConversation.get(c.id)?.length ?? 0) > 0 ||
+          c.id === selectedConversationId,
+      )
       .map((c) => {
         const list = messagesByConversation.get(c.id) ?? [];
         const last = list[list.length - 1] ?? null;
@@ -164,7 +188,14 @@ export default function MessagesClient({
         const bt = b.last?.created_at ?? b.conversation.created_at;
         return bt.localeCompare(at);
       });
-  }, [conversations, messagesByConversation, myLastReadByConversation, teacherId]);
+  }, [
+    conversations,
+    messagesByConversation,
+    myLastReadByConversation,
+    myClearedAtByConversation,
+    selectedConversationId,
+    teacherId,
+  ]);
 
   const filteredConversationRows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -182,6 +213,9 @@ export default function MessagesClient({
 
   const threadMessages = selectedConversationId ? messagesByConversation.get(selectedConversationId) ?? [] : [];
   const selectedMeta = selectedConversationId ? conversationMeta.get(selectedConversationId) ?? null : null;
+  const selectedConversation = selectedConversationId
+    ? conversations.find((c) => c.id === selectedConversationId) ?? null
+    : null;
 
   const refreshAll = useCallback(async () => {
     const supabase = createClient();
@@ -271,6 +305,7 @@ export default function MessagesClient({
       const target = e.target as Node;
       if (pickerRef.current && !pickerRef.current.contains(target)) setPickerOpen(false);
       if (emojiRef.current && !emojiRef.current.contains(target)) setEmojiOpen(false);
+      if (threadMenuRef.current && !threadMenuRef.current.contains(target)) setThreadMenuOpen(false);
     }
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
@@ -307,6 +342,84 @@ export default function MessagesClient({
       .update({ last_read_at: now })
       .eq("conversation_id", conversationId)
       .eq("teacher_id", teacherId);
+  }
+
+  // Delete for me: hide everything up to now, in my view only.
+  async function deleteConversationForMe(conversationId: string) {
+    setThreadMenuOpen(false);
+    const name = conversationMeta.get(conversationId)?.name ?? "this conversation";
+    const ok = await confirm(
+      `Delete your conversation with ${name}? Its messages disappear for you; the others still have them. It comes back if someone writes again.`,
+      { title: "Delete conversation?", confirmLabel: "Delete", danger: true },
+    );
+    if (!ok) return;
+    const now = new Date().toISOString();
+    const { error } = await createClient()
+      .from("conversation_participants")
+      .update({ cleared_at: now, last_read_at: now })
+      .eq("conversation_id", conversationId)
+      .eq("teacher_id", teacherId);
+    if (error) {
+      showToast(`Couldn't delete the conversation: ${error.message}`);
+      return;
+    }
+    setParticipants((prev) =>
+      prev.map((p) =>
+        p.conversation_id === conversationId && p.teacher_id === teacherId
+          ? { ...p, cleared_at: now, last_read_at: now }
+          : p,
+      ),
+    );
+    setSelectedConversationId(null);
+    showToast("Conversation deleted");
+  }
+
+  async function leaveGroup(conversationId: string) {
+    setThreadMenuOpen(false);
+    const name = conversationMeta.get(conversationId)?.name ?? "this group";
+    const ok = await confirm(
+      `Leave "${name}"? You'll stop getting its messages and it disappears from your list. A member can add you back.`,
+      { title: "Leave group?", confirmLabel: "Leave", danger: true },
+    );
+    if (!ok) return;
+    const { error } = await createClient()
+      .from("conversation_participants")
+      .delete()
+      .eq("conversation_id", conversationId)
+      .eq("teacher_id", teacherId);
+    if (error) {
+      showToast(`Couldn't leave the group: ${error.message}`);
+      return;
+    }
+    removeConversationLocally(conversationId);
+    showToast(`You left "${name}"`);
+  }
+
+  async function deleteGroupForEveryone(conversationId: string) {
+    setThreadMenuOpen(false);
+    const name = conversationMeta.get(conversationId)?.name ?? "this group";
+    const ok = await confirm(
+      `Delete "${name}" for everyone? All its messages are removed for every member. This can't be undone.`,
+      { title: "Delete group?", confirmLabel: "Delete for everyone", danger: true },
+    );
+    if (!ok) return;
+    const { error, count } = await createClient()
+      .from("conversations")
+      .delete({ count: "exact" })
+      .eq("id", conversationId);
+    if (error || count === 0) {
+      showToast(`Couldn't delete the group${error ? `: ${error.message}` : "."}`);
+      return;
+    }
+    removeConversationLocally(conversationId);
+    showToast(`"${name}" deleted`);
+  }
+
+  function removeConversationLocally(conversationId: string) {
+    setSelectedConversationId(null);
+    setConversations((prev) => prev.filter((c) => c.id !== conversationId));
+    setParticipants((prev) => prev.filter((p) => p.conversation_id !== conversationId));
+    setMessages((prev) => prev.filter((m) => m.conversation_id !== conversationId));
   }
 
   function toggleRecipient(id: string) {
@@ -652,12 +765,65 @@ export default function MessagesClient({
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy/10 text-xs font-semibold text-navy">
                     {initials(selectedMeta.name)}
                   </span>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-ink first-letter:capitalize">{selectedMeta.name}</p>
                     {selectedMeta.subtitle && (
                       <p className="truncate text-xs text-muted first-letter:capitalize">{selectedMeta.subtitle}</p>
                     )}
                   </div>
+                  {selectedConversation && (
+                    <div ref={threadMenuRef} className="relative shrink-0">
+                      <button
+                        type="button"
+                        aria-label="Conversation options"
+                        aria-haspopup="menu"
+                        aria-expanded={threadMenuOpen}
+                        onClick={() => setThreadMenuOpen((v) => !v)}
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition hover:bg-slate-light hover:text-ink"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                          <circle cx="3" cy="8" r="1.4" />
+                          <circle cx="8" cy="8" r="1.4" />
+                          <circle cx="13" cy="8" r="1.4" />
+                        </svg>
+                      </button>
+                      {threadMenuOpen && (
+                        <div
+                          role="menu"
+                          className="absolute right-0 top-full z-20 mt-1 w-56 overflow-hidden rounded-lg border border-line bg-card py-1 text-sm shadow-lg"
+                        >
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => deleteConversationForMe(selectedConversation.id)}
+                            className="block w-full px-3 py-2 text-left text-danger hover:bg-slate-light/60"
+                          >
+                            Delete conversation
+                          </button>
+                          {selectedConversation.is_group && (
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => leaveGroup(selectedConversation.id)}
+                              className="block w-full px-3 py-2 text-left text-danger hover:bg-slate-light/60"
+                            >
+                              Leave group
+                            </button>
+                          )}
+                          {selectedConversation.is_group && selectedConversation.created_by === teacherId && (
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => deleteGroupForEveryone(selectedConversation.id)}
+                              className="block w-full px-3 py-2 text-left text-danger hover:bg-slate-light/60"
+                            >
+                              Delete group for everyone
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 

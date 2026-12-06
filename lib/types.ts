@@ -279,6 +279,9 @@ export type ConversationParticipant = {
   conversation_id: string;
   teacher_id: string;
   last_read_at: string | null;
+  // Set by "Delete conversation": this teacher's view hides every message
+  // up to this moment (migration 0048).
+  cleared_at?: string | null;
   created_at: string;
 };
 
