@@ -65,8 +65,11 @@ export function SessionTrendChart({
   title,
   pointPrefix = "",
   pointHrefPrefix,
+  compact = false,
 }: {
   series: { date: string; rate: number }[];
+  // A shorter plot, e.g. the class page's analytics card (kept to ~3 in).
+  compact?: boolean;
   title?: string;
   // Read before each point's date by screen readers, e.g. "Week of ".
   pointPrefix?: string;
@@ -116,9 +119,9 @@ export function SessionTrendChart({
     <div>
       {header}
       {/* pt leaves room for the badge above a 100% bar */}
-      <div ref={plotRef} className="flex gap-3 pt-10">
+      <div ref={plotRef} className={`flex gap-3 ${compact ? "pt-8" : "pt-10"}`}>
         {/* Y axis */}
-        <div aria-hidden="true" className="relative h-40 w-8 shrink-0 text-[10px] leading-none text-ink/35">
+        <div aria-hidden="true" className={`relative ${compact ? "h-28" : "h-40"} w-8 shrink-0 text-[10px] leading-none text-ink/35`}>
           {GRIDLINES.map((g) => (
             <span key={g} className="absolute right-0 translate-y-1/2 tabular-nums" style={{ bottom: `${g}%` }}>
               {g}%
@@ -127,7 +130,7 @@ export function SessionTrendChart({
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="relative h-40">
+          <div className={`relative ${compact ? "h-28" : "h-40"}`}>
             {GRIDLINES.map((g) => (
               <div
                 key={g}

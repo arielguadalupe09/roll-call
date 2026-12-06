@@ -18,6 +18,7 @@ export default function ClassAnalytics({
   const trend = stats.weekTrend;
 
   return (
+    // Kept short (about 3 inches tall): a compact chart beside the ring.
     <div className="mt-6 rounded-[10px] border border-line bg-card p-5">
       <p className="font-display text-lg font-semibold text-ink">Class analytics</p>
 
@@ -39,6 +40,7 @@ export default function ClassAnalytics({
             series={sessionSeries}
             title="Attendance per session"
             pointHrefPrefix={`/attendance/${classSlug}?date=`}
+            compact
           />
         </div>
       </div>
