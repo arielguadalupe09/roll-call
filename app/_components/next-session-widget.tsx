@@ -68,19 +68,23 @@ export function NextSessionWidget({ scheduleEntries }: { scheduleEntries: Schedu
   }
 
   return (
-    <div className="rounded-[10px] bg-navy p-4 text-card">
+    // Narrow card in the dashboard's KPI row: the clock on top, the next
+    // class at the bottom, text wrapping instead of being cut off.
+    <div className="flex h-full flex-col justify-between gap-3 rounded-[10px] bg-navy p-4 text-card">
       <p className="font-mono text-2xl font-semibold tabular-nums">
         {clock}
       </p>
-      <p className="mt-3 text-xs text-card/70">Next class</p>
-      <p className="mt-0.5 truncate text-sm font-semibold">
-        {nextLabel}
-      </p>
-      {nextTime && (
-        <p className="mt-0.5 truncate text-xs text-card/70">
-          {nextTime}
+      <div>
+        <p className="text-xs text-card/70">Next class</p>
+        <p className="mt-0.5 text-sm font-semibold break-words">
+          {nextLabel}
         </p>
-      )}
+        {nextTime && (
+          <p className="mt-0.5 text-xs text-card/70 break-words">
+            {nextTime}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

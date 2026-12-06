@@ -158,9 +158,9 @@ export default async function DashboardPage() {
           Create a class, then manage students, QR sheets, and attendance.
         </p>
 
-        <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {/* One row: the four KPI tiles, then the calendar and the clock/next
+            class, all the same height. The charts below span the full width. */}
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.2fr)_minmax(0,1fr)]">
           <StatCard
             href="#class-list"
             label="Classes"
@@ -220,21 +220,12 @@ export default async function DashboardPage() {
               />
             }
           />
+          <CalendarWidget sessionDates={sessionDates} />
+          <NextSessionWidget scheduleEntries={(scheduleEntries as ScheduleEntry[] | null) ?? []} />
         </div>
 
         <div className="mt-4">
           <AttendanceTrendCard weekly={weeklySeries} mix={statusMix} />
-        </div>
-        </div>
-
-        {/* Calendar sits beside the KPIs and trend only, stretched to the
-            same height; everything below spans the full width. */}
-        <div className="flex flex-col gap-4">
-          <div className="flex-1">
-            <CalendarWidget sessionDates={sessionDates} />
-          </div>
-          <NextSessionWidget scheduleEntries={(scheduleEntries as ScheduleEntry[] | null) ?? []} />
-        </div>
         </div>
 
         <div className="mt-4">

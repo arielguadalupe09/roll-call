@@ -12,7 +12,7 @@ export function CalendarWidget({ sessionDates }: { sessionDates: string[] }) {
   // Client-side so "today" and the month are the teacher's, not the UTC
   // server's (wrong from midnight to 8 AM in UTC+8).
   const now = useNow();
-  if (!now) return <div className="h-full min-h-[250px] rounded-[10px] bg-card p-4" />;
+  if (!now) return <div className="h-full min-h-[180px] rounded-[10px] bg-card p-4" />;
   const year = now.getFullYear();
   const month = now.getMonth();
   const today = now.getDate();
@@ -35,11 +35,11 @@ export function CalendarWidget({ sessionDates }: { sessionDates: string[] }) {
   const monthLabel = now.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
   return (
-    // Fills whatever height its column gives it (the dashboard stretches it
-    // to line up with the KPI tiles and trend card): the week rows spread out.
+    // Compact, to sit in the dashboard's KPI row; fills the row's height
+    // (the week rows spread out) when the tiles beside it are taller.
     <div className="flex h-full flex-col rounded-[10px] bg-card p-4">
-      <p className="font-display text-lg font-semibold text-ink">{monthLabel}</p>
-      <div className="mt-3 grid flex-1 grid-cols-7 content-between gap-y-1.5 text-center">
+      <p className="font-display text-sm font-semibold text-ink">{monthLabel}</p>
+      <div className="mt-2 grid flex-1 grid-cols-7 content-between gap-y-0.5 text-center">
         {WEEKDAY_LABELS.map((w, i) => (
           <span key={i} className="text-[10px] font-medium text-muted">
             {w}
@@ -50,9 +50,9 @@ export function CalendarWidget({ sessionDates }: { sessionDates: string[] }) {
           const isToday = day === today;
           const hasSession = sessionDays.has(day);
           return (
-            <div key={i} className="flex flex-col items-center gap-0.5">
+            <div key={i} className="flex flex-col items-center">
               <span
-                className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${
+                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${
                   isToday ? "bg-navy font-semibold text-card" : "text-ink"
                 }`}
               >
