@@ -42,8 +42,52 @@ function abbreviateMiddleName(words: string[]): string {
   return [...words.slice(0, -1), abbreviated].join(" ");
 }
 
+// Proper case for a person's name, so a class list typed or exported in
+// ALL CAPS ("DELA CRUZ, JUAN M.") or all lowercase reads the same as
+// everyone else's ("Dela Cruz, Juan M."). Word by word: a word that's
+// already mixed case ("McArthur", "DeLeon") is the person's own spelling
+// and is kept. Handles hyphens ("Santos-Reyes"), O' names ("O'Neil"),
+// suffixes ("Jr.", "Sr.") and roman numerals ("III"); every word is
+// capitalized, Filipino particles included ("Dela Cruz", "De Guzman").
+const ROMAN_SUFFIX = /^(ii|iii|iv|v|vi)\.?$/i;
+
+function capitalizeSegment(seg: string): string {
+  const lower = seg.toLocaleLowerCase();
+  // O'Neil, D'Angelo: capitalize after the apostrophe too.
+  const m = lower.match(/^(\p{L})(['’])(\p{L}.*)$/u);
+  if (m) return `${m[1].toLocaleUpperCase()}${m[2]}${m[3][0].toLocaleUpperCase()}${m[3].slice(1)}`;
+  // First letter, plus a letter right after a period ("Sta.Maria").
+  return lower.replace(/(^|\.)([^\p{L}]*)(\p{L})/gu, (_, dot, gap, c) => `${dot}${gap}${c.toLocaleUpperCase()}`);
+}
+
+// Initials used as a given name ("KC", "LJ", "JB"): two or three letters,
+// no vowels. Only after the comma, so a surname like "NG" still becomes "Ng".
+const GIVEN_INITIALS = /^[B-DF-HJ-NP-TV-XZ]{2,3}\.?$/;
+
+function properCaseWord(word: string): string {
+  const letters = word.replace(/[^\p{L}]/gu, "");
+  if (!letters) return word;
+  const mixed = letters !== letters.toLocaleUpperCase() && letters !== letters.toLocaleLowerCase();
+  if (mixed) return word;
+  if (ROMAN_SUFFIX.test(word)) return word.toUpperCase();
+  return word.split("-").map(capitalizeSegment).join("-");
+}
+
+export function properCaseName(name: string): string {
+  let afterComma = false;
+  return name
+    .split(/(\s+|,)/)
+    .map((part) => {
+      if (part === ",") afterComma = true;
+      if (/^(\s+|,)$/.test(part) || !part) return part;
+      if (afterComma && GIVEN_INITIALS.test(part) && !/^(jr|sr)\.?$/i.test(part)) return part;
+      return properCaseWord(part);
+    })
+    .join("");
+}
+
 export function toLastNameFirst(rawName: string): string {
-  const trimmed = rawName.trim().replace(/\s+/g, " ");
+  const trimmed = properCaseName(rawName.trim().replace(/\s+/g, " "));
   if (!trimmed) return trimmed;
 
   if (trimmed.includes(",")) {
@@ -170,7 +214,7 @@ export function studentsFromImportRows(rows: Record<string, unknown>[]): Importe
           middleRaw && !isPlaceholder
             ? `${first} ${middleRaw[0].toUpperCase()}.`.trim()
             : abbreviateMiddleName(first.split(" ").filter(Boolean));
-        return withNumber(r, [last, given].filter(Boolean).join(", "));
+        return withNumber(r, properCaseName([last, given].filter(Boolean).join(", ")));
       })
       .filter((s) => s.name.length > 0);
   }

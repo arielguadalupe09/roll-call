@@ -4,6 +4,7 @@ import { useState } from "react";
 import { groupByAcademicYear, shortSemester } from "@/lib/academic-year";
 import type { ClassRow } from "@/lib/types";
 import ArchiveButton from "./archive-button";
+import DeleteClassButton from "./delete-class-button";
 import Button from "@/app/_components/button";
 import { Select } from "@/app/_components/input";
 
@@ -77,6 +78,7 @@ export default function ArchivedClasses({ classes }: { classes: ClassRow[] }) {
                         Open →
                       </Button>
                       <ArchiveButton classId={c.id} name={c.name} archived />
+                      <DeleteClassButton classId={c.id} name={c.name} />
                     </div>
                   </li>
                 ))}

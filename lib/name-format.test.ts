@@ -3,8 +3,10 @@ import {
   namesFromImportMatrix,
   namesFromImportRows,
   parseStudentName,
+  properCaseName,
   splitDuplicateNames,
   studentsFromImportMatrix,
+  studentsFromImportRows,
   toLastNameFirst,
 } from "./name-format";
 import { normalizeStudentNumber } from "./student-lookup";
@@ -136,10 +138,11 @@ describe("namesFromImportMatrix", () => {
       ["ANDAYA", "SLYTHY CHAYSE", "DIZON"],
       ["BONDOC", "VINCENT", "N/A"],
     ];
+    // All-caps class lists come out in proper case, like every other name.
     expect(namesFromImportMatrix(matrix)).toEqual([
-      "ALQUIROZ, SHIELLA MAE P.",
-      "ANDAYA, SLYTHY CHAYSE D.",
-      "BONDOC, VINCENT",
+      "Alquiroz, Shiella Mae P.",
+      "Andaya, Slythy Chayse D.",
+      "Bondoc, Vincent",
     ]);
   });
 
@@ -223,5 +226,42 @@ describe("normalizeStudentNumber", () => {
     expect(normalizeStudentNumber("2021 01234")).toBe("202101234");
     expect(normalizeStudentNumber("sr-21.0042a")).toBe("SR210042A");
     expect(normalizeStudentNumber(null)).toBe("");
+  });
+});
+
+describe("properCaseName", () => {
+  it("fixes all-caps and all-lowercase names", () => {
+    expect(properCaseName("DELA CRUZ, JUAN M.")).toBe("Dela Cruz, Juan M.");
+    expect(properCaseName("de guzman, maria clara")).toBe("De Guzman, Maria Clara");
+    expect(properCaseName("SANTOS-REYES, ANA")).toBe("Santos-Reyes, Ana");
+    expect(properCaseName("O'NEIL, PATRICK")).toBe("O'Neil, Patrick");
+    expect(properCaseName("PEÑA, NIÑO")).toBe("Peña, Niño");
+    expect(properCaseName("CRUZ, MA. LUISA")).toBe("Cruz, Ma. Luisa");
+    expect(properCaseName("STA.MARIA, ANGEL N.")).toBe("Sta.Maria, Angel N.");
+    expect(properCaseName("STA. MARIA, ANGEL N.")).toBe("Sta. Maria, Angel N.");
+  });
+
+  it("keeps initials used as a given name, but not a surname like Ng", () => {
+    expect(properCaseName("MORALES, KC Mae D.")).toBe("Morales, KC Mae D.");
+    expect(properCaseName("Torres, LJ")).toBe("Torres, LJ");
+    expect(properCaseName("NG, JOHN")).toBe("Ng, John");
+    expect(properCaseName("CURAYAG, Teody S. JR.")).toBe("Curayag, Teody S. Jr.");
+  });
+
+  it("keeps suffixes right", () => {
+    expect(properCaseName("REYES, JOSE JR.")).toBe("Reyes, Jose Jr.");
+    expect(properCaseName("garcia, pedro iii")).toBe("Garcia, Pedro III");
+  });
+
+  it("keeps a word someone deliberately wrote in mixed case", () => {
+    expect(properCaseName("McArthur, JOHN")).toBe("McArthur, John");
+    expect(properCaseName("Abdon, Sabrina Krista R.")).toBe("Abdon, Sabrina Krista R.");
+  });
+
+  it("is applied when names are formatted for the roster", () => {
+    expect(toLastNameFirst("JUAN SANTOS DELA CRUZ")).toBe("Dela Cruz, Juan S.");
+    expect(studentsFromImportRows([{ "Last Name": "BALUYUT", "First Name": "MARK LESTER", "Middle Name": "MANALO" }])[0].name).toBe(
+      "Baluyut, Mark Lester M.",
+    );
   });
 });

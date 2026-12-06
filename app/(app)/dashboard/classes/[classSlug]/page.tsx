@@ -12,6 +12,7 @@ import SubjectEditor from "./subject-editor";
 import ClassRecordInfoForm from "./class-record-info-form";
 import ClassAnalytics from "./class-analytics";
 import AcademicYearBadge from "./academic-year-badge";
+import DeleteClassButton from "../../delete-class-button";
 import { absenceRisks } from "@/lib/absence-risk";
 import ArchiveButton from "../../archive-button";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
@@ -77,11 +78,19 @@ export default async function ClassDetailPage({
               initialSemester={(classRow as ClassRow).semester}
             />
           </div>
-          <ArchiveButton
-            classId={classId}
-            name={classRow.name}
-            archived={(classRow as ClassRow).archived}
-          />
+          <div className="flex items-center gap-2">
+            <ArchiveButton
+              classId={classId}
+              name={classRow.name}
+              archived={(classRow as ClassRow).archived}
+            />
+            <DeleteClassButton
+              classId={classId}
+              name={classRow.name}
+              studentCount={studentRows.length}
+              redirectTo="/dashboard"
+            />
+          </div>
         </div>
         <ClassAnalytics
           stats={stats}
