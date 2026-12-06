@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { sameStudentName } from "./name-match";
-import { consistentEnrollments, numberConflicts } from "./student-lookup";
+import { likelySameStudentName, sameStudentName } from "./name-match";
+import { consistentEnrollments, numberConflictSuggestions, numberConflicts } from "./student-lookup";
 import { auditData } from "./data-audit";
 
 describe("sameStudentName", () => {
@@ -9,6 +9,7 @@ describe("sameStudentName", () => {
     expect(sameStudentName("Garcia, Miguel Jr. T.", "Garcia, Miguel T.")).toBe(true);
     expect(sameStudentName("Manalo, Patrick", "Manalo, Patrick C.")).toBe(true);
     expect(sameStudentName("Dela Cruz, Paolo L.", "DelaCruz, Paolo L.")).toBe(true);
+    expect(sameStudentName("Test, Student", "Student, Test")).toBe(true);
   });
 
   it("rejects different people", () => {
@@ -79,5 +80,28 @@ describe("auditData student_number_conflict", () => {
       attempts: [],
     });
     expect(findings.filter((f) => f.check === "student_number_conflict")).toHaveLength(1);
+  });
+});
+
+describe("likelySameStudentName / numberConflictSuggestions", () => {
+  it("treats a missing or extra given name as probably the same student", () => {
+    expect(likelySameStudentName("SALVADOR, ANDREI B.", "Salvador, John Andrei B.")).toBe(true);
+    expect(likelySameStudentName("Salvador, Andrei B.", "Salvador, Andrei")).toBe(true);
+    expect(likelySameStudentName("Salvador, Andrei B.", "Salvador, Maria C.")).toBe(false);
+    expect(likelySameStudentName("Salvador, Andrei B.", "Santos, John Andrei B.")).toBe(false);
+    expect(likelySameStudentName("Salvador, Andrei B.", "Salvador, John Andrei C.")).toBe(false);
+  });
+
+  it("suggests the other class's spelling only for a likely match", () => {
+    const others = [{ student_number: "2026303584", name: "Salvador, John Andrei B.", created_at: "2026-01-01" }];
+    expect(
+      numberConflictSuggestions(
+        [
+          { studentNumber: "2026303584", name: "SALVADOR, ANDREI B." },
+        ],
+        others,
+      ),
+    ).toEqual([{ studentNumber: "2026303584", name: "SALVADOR, ANDREI B.", suggestedName: "Salvador, John Andrei B." }]);
+    expect(numberConflictSuggestions([{ studentNumber: "2026303584", name: "Cruz, Ana" }], others)).toEqual([]);
   });
 });

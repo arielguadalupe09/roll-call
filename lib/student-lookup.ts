@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Student } from "./types";
-import { sameStudentName } from "./name-match";
+import { likelySameStudentName, sameStudentName } from "./name-match";
 
 // One student, one QR code across every subject and teacher: a student's
 // school-issued student number (students.student_number, migration 0046) is
@@ -115,4 +115,22 @@ export function numberConflicts(
     if (!owner.some((r) => sameStudentName(r.name, e.name))) conflicts.add(e.studentNumber);
   }
   return [...conflicts];
+}
+
+// For a clashing number whose owner is probably the same student under a
+// different spelling (likelySameStudentName), the owner's name -- so the
+// teacher can confirm and save the student under that name instead.
+export function numberConflictSuggestions(
+  entries: { studentNumber: string; name: string }[],
+  others: { student_number: string | null; name: string; created_at?: string | null }[],
+): { studentNumber: string; name: string; suggestedName: string }[] {
+  const conflicts = new Set(numberConflicts(entries, others));
+  const out: { studentNumber: string; name: string; suggestedName: string }[] = [];
+  for (const e of entries) {
+    if (!conflicts.has(e.studentNumber)) continue;
+    const owner = consistentEnrollments(others.filter((o) => o.student_number === e.studentNumber));
+    const match = owner.find((r) => likelySameStudentName(r.name, e.name));
+    if (match) out.push({ studentNumber: e.studentNumber, name: e.name, suggestedName: match.name });
+  }
+  return out;
 }

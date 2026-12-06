@@ -42,15 +42,36 @@ export function nameParts(name: string): NameParts {
 // given name matches, and the middle initials don't contradict each other
 // (either side may leave it out). An extra second given name or a "Jr." on
 // one side is fine.
+// A surname and first name typed the wrong way round ("Test Student" read
+// as "Student, Test" vs "Test, Student") also count as the same person.
 export function sameStudentName(a: string, b: string): boolean {
   const pa = nameParts(a);
   const pb = nameParts(b);
-  if (!pa.surname.length || pa.surname.join("") !== pb.surname.join("")) return false;
-  if ((pa.given[0] ?? "") !== (pb.given[0] ?? "")) return false;
+  if (!pa.surname.length || !pb.surname.length) return false;
+  const sameOrder = pa.surname.join("") === pb.surname.join("") && (pa.given[0] ?? "") === (pb.given[0] ?? "");
+  const swapped = pa.surname.join("") === pb.given[0] && pb.surname.join("") === pa.given[0];
+  if (!sameOrder && !swapped) return false;
   if (pa.initials.length && pb.initials.length) {
     const lastA = pa.initials[pa.initials.length - 1];
     const lastB = pb.initials[pb.initials.length - 1];
     if (lastA !== lastB) return false;
+  }
+  return true;
+}
+
+// Probably the same person, typed with a different given name: the whole
+// surname matches and the two share at least one given name ("Salvador,
+// Andrei B." vs "Salvador, John Andrei B."), with middle initials not
+// contradicting. Too loose to join records on its own -- only used to ask
+// the teacher "is this the same student?" before a student number clash.
+export function likelySameStudentName(a: string, b: string): boolean {
+  if (sameStudentName(a, b)) return true;
+  const pa = nameParts(a);
+  const pb = nameParts(b);
+  if (!pa.surname.length || pa.surname.join("") !== pb.surname.join("")) return false;
+  if (!pa.given.some((w) => pb.given.includes(w))) return false;
+  if (pa.initials.length && pb.initials.length) {
+    if (pa.initials[pa.initials.length - 1] !== pb.initials[pb.initials.length - 1]) return false;
   }
   return true;
 }

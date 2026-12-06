@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { normalizeStudentNumber, numberConflicts } from "@/lib/student-lookup";
+import { normalizeStudentNumber, numberConflictSuggestions, numberConflicts } from "@/lib/student-lookup";
 
 // Before a teacher saves student numbers (add, edit, class-list or number
 // import), checks them against every other class -- including other
 // teachers', which RLS hides from the teacher -- so a mistyped number can't
-// join a student to a different person's subjects. Answers only which
-// numbers clash, never whose they are.
+// join a student to a different person's subjects. Answers which numbers
+// clash; the other class's spelling of the name is only returned when it is
+// probably the same student (same surname, a shared given name), so the
+// teacher can confirm it -- never for a different person.
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const {
@@ -43,5 +45,8 @@ export async function POST(request: NextRequest) {
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     others.push(...(data ?? []));
   }
-  return NextResponse.json({ conflicts: numberConflicts(entries, others) });
+  return NextResponse.json({
+    conflicts: numberConflicts(entries, others),
+    suggestions: numberConflictSuggestions(entries, others),
+  });
 }

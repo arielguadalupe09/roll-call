@@ -163,18 +163,44 @@ export default function StudentsManager({
   // Student numbers another class (any teacher's) already uses for a
   // different person -- checked on the server, which can see every class.
   // Throws when the check itself fails, so a number is never saved unchecked.
-  async function numbersUsedElsewhere(entries: { studentNumber: string; name: string }[]): Promise<Set<string>> {
-    if (!entries.length) return new Set();
+  // When the other class has the number under what is probably the same
+  // student with a different given name ("Salvador, Andrei B." vs "Salvador,
+  // John Andrei B."), the teacher is asked; a yes moves that number out of
+  // `used` and into `renames` (number -> the other class's spelling), which
+  // the caller saves as the student's name so both records agree.
+  async function numbersUsedElsewhere(
+    entries: { studentNumber: string; name: string }[],
+  ): Promise<{ used: Set<string>; renames: Map<string, string> }> {
+    const renames = new Map<string, string>();
+    if (!entries.length) return { used: new Set(), renames };
     const res = await fetch("/api/student-numbers/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ classId, entries }),
     });
-    const body = (await res.json().catch(() => null)) as { conflicts?: string[]; error?: string } | null;
+    const body = (await res.json().catch(() => null)) as {
+      conflicts?: string[];
+      suggestions?: { studentNumber: string; name: string; suggestedName: string }[];
+      error?: string;
+    } | null;
     if (!res.ok || !Array.isArray(body?.conflicts)) {
       throw new Error(body?.error ?? "Couldn't check the student numbers. Try again.");
     }
-    return new Set(body.conflicts);
+    const used = new Set(body.conflicts);
+    for (const sug of body.suggestions ?? []) {
+      if (!used.has(sug.studentNumber)) continue;
+      const same = await confirm(
+        `Another class has student number ${sug.studentNumber} as "${sug.suggestedName}". ` +
+          `Is that the same student as "${sug.name}"?\n\nIf yes, this student is saved as "${sug.suggestedName}" ` +
+          `so both classes share one QR code and record.`,
+        { title: "Same student?", confirmLabel: "Yes, same student", cancelLabel: "No" },
+      );
+      if (same) {
+        used.delete(sug.studentNumber);
+        renames.set(sug.studentNumber, sug.suggestedName);
+      }
+    }
+    return { used, renames };
   }
 
   async function handleAdd(e: React.FormEvent) {
@@ -183,7 +209,7 @@ export default function StudentsManager({
     setLoading(true);
     setError(null);
 
-    const formattedName = toLastNameFirst(name);
+    let formattedName = toLastNameFirst(name);
     const number = normalizeStudentNumber(studentNumber) || null;
     if (number && students.some((s) => s.student_number === number)) {
       setError(NUMBER_TAKEN);
@@ -192,11 +218,13 @@ export default function StudentsManager({
     }
     if (number) {
       try {
-        if ((await numbersUsedElsewhere([{ studentNumber: number, name: formattedName }])).has(number)) {
+        const { used, renames } = await numbersUsedElsewhere([{ studentNumber: number, name: formattedName }]);
+        if (used.has(number)) {
           setError(numberElsewhere(number, formattedName));
           setLoading(false);
           return;
         }
+        formattedName = renames.get(number) ?? formattedName;
       } catch (err) {
         setError((err as Error).message);
         setLoading(false);
@@ -327,9 +355,12 @@ export default function StudentsManager({
     // A number another class uses for a different person is left out (the
     // student is still added, without it) and listed for the teacher.
     let leftOut: string[] = [];
+    // Existing students confirmed as the same person as another class's
+    // spelling: saved under that name along with the number.
+    const renamesById = new Map<string, string>();
     try {
       const nameById = new Map(students.map((s) => [s.id, s.name]));
-      const used = await numbersUsedElsewhere([
+      const { used, renames } = await numbersUsedElsewhere([
         ...[...numberUpdates].map(([id, studentNumber]) => ({ studentNumber, name: nameById.get(id) ?? "" })),
         ...rowsToAdd.filter((r) => r.studentNumber).map((r) => ({ studentNumber: r.studentNumber!, name: r.name })),
       ]);
@@ -337,12 +368,16 @@ export default function StudentsManager({
         if (used.has(number)) {
           numberUpdates.delete(id);
           leftOut.push(number);
+        } else if (renames.has(number)) {
+          renamesById.set(id, renames.get(number)!);
         }
       }
       for (const row of rowsToAdd) {
         if (row.studentNumber && used.has(row.studentNumber)) {
           leftOut.push(row.studentNumber);
           row.studentNumber = null;
+        } else if (row.studentNumber && renames.has(row.studentNumber)) {
+          row.name = renames.get(row.studentNumber)!;
         }
       }
       leftOut = [...new Set(leftOut)];
@@ -357,10 +392,16 @@ export default function StudentsManager({
 
     let numbersSaved = 0;
     for (const [id, number] of numberUpdates) {
-      const { error: updateError } = await supabase.from("students").update({ student_number: number }).eq("id", id);
+      const newName = renamesById.get(id);
+      const { error: updateError } = await supabase
+        .from("students")
+        .update(newName ? { student_number: number, name: newName } : { student_number: number })
+        .eq("id", id);
       if (!updateError) {
         numbersSaved++;
-        setStudents((prev) => prev.map((s) => (s.id === id ? { ...s, student_number: number } : s)));
+        setStudents((prev) =>
+          prev.map((s) => (s.id === id ? { ...s, student_number: number, ...(newName ? { name: newName } : {}) } : s)),
+        );
       }
     }
 
@@ -607,11 +648,14 @@ export default function StudentsManager({
     setSavingNumbers(true);
     // Checked against every other class first; a clash keeps the review open
     // with those rows marked, so the teacher fixes them or saves the rest.
+    let renames = new Map<string, string>();
     try {
       const nameById = new Map(students.map((s) => [s.id, s.name]));
-      const used = await numbersUsedElsewhere(
+      const checked = await numbersUsedElsewhere(
         toSave.map((m) => ({ studentNumber: m.studentNumber, name: nameById.get(m.studentId) ?? "" })),
       );
+      const used = checked.used;
+      renames = checked.renames;
       const clashes = toSave.filter((m) => used.has(m.studentNumber));
       if (clashes.length && !numberReview) {
         // From the "numbers from your other classes" banner: no review to mark.
@@ -649,9 +693,10 @@ export default function StudentsManager({
     for (let i = 0; i < toSave.length; i += 10) {
       await Promise.all(
         toSave.slice(i, i + 10).map(async (m) => {
+          const newName = renames.get(m.studentNumber);
           const { error: updateError } = await supabase
             .from("students")
-            .update({ student_number: m.studentNumber })
+            .update(newName ? { student_number: m.studentNumber, name: newName } : { student_number: m.studentNumber })
             .eq("id", m.studentId);
           if (updateError) failed.push(students.find((s) => s.id === m.studentId)?.name ?? m.studentNumber);
         }),
@@ -667,7 +712,7 @@ export default function StudentsManager({
     setStudents((prev) =>
       prev.map((s) =>
         saved.has(s.id)
-          ? { ...s, student_number: saved.get(s.id) }
+          ? { ...s, student_number: saved.get(s.id), name: renames.get(saved.get(s.id)!) ?? s.name }
           : s.student_number && movedNumbers.has(s.student_number)
             ? { ...s, student_number: null }
             : s,
@@ -796,13 +841,16 @@ export default function StudentsManager({
       return;
     }
     setEditSaving(true);
+    let newName = toLastNameFirst(editName);
     if (number) {
       try {
-        if ((await numbersUsedElsewhere([{ studentNumber: number, name: toLastNameFirst(editName) }])).has(number)) {
+        const { used, renames } = await numbersUsedElsewhere([{ studentNumber: number, name: newName }]);
+        if (used.has(number)) {
           setEditSaving(false);
-          showToast(numberElsewhere(number, toLastNameFirst(editName)));
+          showToast(numberElsewhere(number, newName));
           return;
         }
+        newName = renames.get(number) ?? newName;
       } catch (err) {
         setEditSaving(false);
         showToast((err as Error).message);
@@ -813,7 +861,7 @@ export default function StudentsManager({
     const supabase = createClient();
     const { data, error: updateError } = await supabase
       .from("students")
-      .update({ name: toLastNameFirst(editName), email, student_number: number })
+      .update({ name: newName, email, student_number: number })
       .eq("id", editingId)
       .select()
       .single();
