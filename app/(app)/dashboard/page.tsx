@@ -167,6 +167,7 @@ export default async function DashboardPage() {
               <CreateClassForm
                 teacherId={user.id}
                 defaultUsePrelims={teacherRow?.default_use_prelims ?? false}
+                copyFrom={allClasses.map((c) => ({ id: c.id, name: c.name, subject: c.subject }))}
               />
             </div>
             <p
@@ -174,7 +175,8 @@ export default async function DashboardPage() {
               className="pointer-events-none invisible absolute inset-x-0 top-full z-20 mt-2 rounded-lg bg-navy px-3 py-2 text-xs text-card/80 opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
             >
               Name it Program + Year + Section, e.g. <span className="font-semibold text-card">BS Info Tech 1A</span> or{" "}
-              <span className="font-semibold text-card">CWTS BSHM 1B</span>. You can set the subject on the class page after.
+              <span className="font-semibold text-card">CWTS BSHM 1B</span>. You can set the subject on the class page after,
+              or copy a past class&apos;s subject and grading setup for a new semester.
             </p>
           </div>
         </div>

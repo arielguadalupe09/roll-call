@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Attendance, Student } from "@/lib/types";
 import ManualAttendanceClient from "./manual-attendance-client";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
+import ExcuseReview, { type ExcuseRow } from "./excuse-review";
 
 export default async function ManualAttendancePage({
   params,
@@ -26,14 +27,35 @@ export default async function ManualAttendancePage({
   if (!classRow) notFound();
   const classId = classRow.id;
 
-  const [{ data: students }, { data: attendance }] = await Promise.all([
+  const [{ data: students }, { data: attendance }, { data: excuseData }] = await Promise.all([
     supabase
       .from("students")
       .select("*")
       .eq("class_id", classId)
       .order("name", { ascending: true }),
     fetchAllRows((f, t) => supabase.from("attendance").select("*").eq("class_id", classId).order("id").range(f, t)),
+    supabase
+      .from("absence_excuses")
+      .select("id, student_id, date, reason, file_path, file_name, status, created_at")
+      .eq("class_id", classId)
+      .order("created_at", { ascending: false })
+      .limit(100),
   ]);
+
+  const studentName = new Map(((students as Student[] | null) ?? []).map((s) => [s.id, s.name]));
+  type RawExcuse = Omit<ExcuseRow, "studentName" | "fileUrl"> & { file_path: string | null };
+  const excuses: ExcuseRow[] = await Promise.all(
+    ((excuseData as RawExcuse[] | null) ?? []).map(async ({ file_path, ...e }) => {
+      let fileUrl: string | null = null;
+      if (file_path && e.status === "pending") {
+        const { data } = await supabase.storage.from("excuse-letters").createSignedUrl(file_path, 3600);
+        fileUrl = data?.signedUrl ?? null;
+      }
+      return { ...e, studentName: studentName.get(e.student_id) ?? "Unknown student", fileUrl };
+    }),
+  );
+  // Remounts the attendance grid after an approval changes a day to Excused.
+  const reviewedCount = excuses.filter((e) => e.status === "approved").length;
 
   return (
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
@@ -46,7 +68,10 @@ export default async function ManualAttendancePage({
           code won&apos;t scan. Tapping a status saves it immediately.
         </p>
 
+        <ExcuseReview classId={classId} excuses={excuses} />
+
         <ManualAttendanceClient
+          key={reviewedCount}
           classId={classId}
           students={(students as Student[] | null) ?? []}
           initialAttendance={(attendance as Attendance[] | null) ?? []}

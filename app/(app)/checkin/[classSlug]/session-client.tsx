@@ -9,6 +9,7 @@ import type { Session, Student } from "@/lib/types";
 import CollapsibleSection from "@/app/_components/collapsible-section";
 import Button from "@/app/_components/button";
 import { Input } from "@/app/_components/input";
+import RoomCodeDisplay from "./room-code-display";
 
 export default function SessionClient({
   classId,
@@ -25,6 +26,10 @@ export default function SessionClient({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sessionLoaded, setSessionLoaded] = useState(false);
+  // Off by default: students check in from anywhere while a session is
+  // open. On, they also need the rotating code on this screen, so only
+  // students in the room can check in.
+  const [requireRoomCode, setRequireRoomCode] = useState(false);
   const pendingVoiceActionRef = useRef<"start" | "end" | null>(null);
   const dateRef = useRef(date);
   // Only known once mounted in the browser — differs from the server-
@@ -163,7 +168,12 @@ export default function SessionClient({
     const supabase = createClient();
     const { data, error: insertError } = await supabase
       .from("sessions")
-      .insert({ class_id: classId, date, token: generateSessionToken() })
+      .insert({
+        class_id: classId,
+        date,
+        token: generateSessionToken(),
+        ...(requireRoomCode ? { require_room_code: true } : {}),
+      })
       .select()
       .single();
     setLoading(false);
@@ -172,6 +182,21 @@ export default function SessionClient({
       return;
     }
     setSession(data as Session);
+  }
+
+  async function setSessionRoomCode(on: boolean) {
+    if (!session) return;
+    setError(null);
+    const supabase = createClient();
+    const { error: updateError } = await supabase
+      .from("sessions")
+      .update({ require_room_code: on })
+      .eq("id", session.id);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    setSession({ ...session, require_room_code: on });
   }
 
   async function endSession() {
@@ -226,11 +251,22 @@ export default function SessionClient({
           <p className="mt-4 max-w-sm text-center text-sm text-card/70">
             Your students can check themselves in from their own phone at{" "}
             <span className="font-mono text-card" suppressHydrationWarning>
-              {origin || "your GAINS link"}/checkin
+              {origin || "your GAINS link"}/student
             </span>{" "}
-            using their personal QR code — no need to scan anything from
-            this screen.
+            using their personal QR code
+            {session.require_room_code ? " and the room code below." : " — no need to scan anything from this screen."}
           </p>
+
+          {session.require_room_code && <RoomCodeDisplay token={session.token} />}
+          <label className="mt-4 flex items-center gap-2 text-sm text-card/80">
+            <input
+              type="checkbox"
+              checked={!!session.require_room_code}
+              onChange={(e) => setSessionRoomCode(e.target.checked)}
+              className="h-4 w-4 accent-gold"
+            />
+            Require room code
+          </label>
 
           <p className="mt-6 font-mono text-5xl font-semibold text-gold">
             {checkedIn.length}
@@ -294,6 +330,21 @@ export default function SessionClient({
             Starting a session lets your students check themselves in using
             their own personal QR code for today.
           </p>
+          <label className="mt-6 flex max-w-xs items-start gap-2 text-sm text-card/80">
+            <input
+              type="checkbox"
+              checked={requireRoomCode}
+              onChange={(e) => setRequireRoomCode(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-gold"
+            />
+            <span>
+              Require room code
+              <span className="block text-xs text-card/60">
+                Students also enter a code from your screen that changes every 30 seconds, so only those in the room
+                can check in.
+              </span>
+            </span>
+          </label>
           <Button onClick={startSession} disabled={loading} className="mt-6 px-6 py-3">
             {loading ? "Starting..." : "Start session"}
           </Button>

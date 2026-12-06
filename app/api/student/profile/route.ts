@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sessionLiveCutoff } from "@/lib/session-window";
+import { isValidRoomCode } from "@/lib/room-code";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { bindDeviceIfUnset, checkDeviceLock, rebindDevice } from "@/lib/student-device-lock";
 import { findEnrollments } from "@/lib/student-lookup";
 import { buildRecordCardData, fetchClassGradingData } from "@/lib/record-card-data";
 import { computeDhvsuGrades, gradeDescriptive } from "@/lib/dhvsu-grade";
 import { releasedGrade } from "@/lib/grade-release";
+import { finalsNeeded } from "@/lib/grade-what-if";
 import { CLASS_STANDING_SLOTS, criterionLabel, type CriterionKey } from "@/lib/grading-criteria";
 import type {
   Assessment,
@@ -30,6 +32,9 @@ export async function POST(request: NextRequest) {
   const code = body?.code;
   const deviceId = typeof body?.deviceId === "string" && body.deviceId ? body.deviceId : null;
   const confirmDeviceSwitch = body?.confirmDeviceSwitch === true;
+  // The 6-digit code on the teacher's screen, for a session that asks for
+  // one (sessions.require_room_code, lib/room-code.ts).
+  const roomCode = typeof body?.roomCode === "string" ? body.roomCode : null;
 
   if (!code || typeof code !== "string") {
     return NextResponse.json({ error: "Missing code." }, { status: 400 });
@@ -73,14 +78,15 @@ export async function POST(request: NextRequest) {
   // existence instead, and use the session's own teacher-set date.
   const { data: openSessionRows } = await supabase
     .from("sessions")
-    .select("id, class_id, date, opened_at")
+    .select("id, class_id, date, opened_at, token, require_room_code")
     .in("class_id", enrolled.map((e) => e.class_id))
     .is("closed_at", null)
     // A session nobody ended is not "right now" (lib/session-window.ts).
     .gte("opened_at", sessionLiveCutoff())
     .order("opened_at", { ascending: false });
-  const openSessionByClass = new Map<string, { class_id: string; date: string }>();
-  for (const row of (openSessionRows as { class_id: string; date: string }[] | null) ?? []) {
+  type OpenSession = { class_id: string; date: string; token: string; require_room_code: boolean };
+  const openSessionByClass = new Map<string, OpenSession>();
+  for (const row of (openSessionRows as OpenSession[] | null) ?? []) {
     if (!openSessionByClass.has(row.class_id)) openSessionByClass.set(row.class_id, row);
   }
 
@@ -113,9 +119,31 @@ export async function POST(request: NextRequest) {
   // error.
   let justCheckedIn = false;
   const checkedInClassNames: string[] = [];
+  // Sessions that want the room code and didn't get a valid one: the
+  // student is told to enter the code from the teacher's screen. Someone
+  // already marked (say, scanned by the teacher) isn't asked.
+  const roomCodeNeeded: { classId: string; className: string }[] = [];
+  let roomCodeRejected = false;
   for (const row of enrolled) {
     const openSession = openSessionByClass.get(row.class_id);
     if (!openSession) continue;
+    if (openSession.require_room_code && !(await isValidRoomCode(openSession.token, roomCode))) {
+      const { data: existing } = await supabase
+        .from("attendance")
+        .select("id")
+        .eq("class_id", openSession.class_id)
+        .eq("student_id", row.id)
+        .eq("date", openSession.date)
+        .maybeSingle();
+      if (existing) {
+        checkedInClassNames.push(classById.get(row.class_id)!.name);
+        if (row.id === student.id) justCheckedIn = true;
+      } else {
+        roomCodeNeeded.push({ classId: row.class_id, className: classById.get(row.class_id)!.name });
+        if (roomCode) roomCodeRejected = true;
+      }
+      continue;
+    }
     const { error: attendanceError } = await supabase.from("attendance").insert({
       class_id: openSession.class_id,
       student_id: row.id,
@@ -176,6 +204,19 @@ export async function POST(request: NextRequest) {
   const released = new Set(releases.map((r) => r.period));
   const termPeriods: Period[] = classData.config?.use_prelims ? ["prelim", "midterm", "finals"] : ["midterm", "finals"];
   const finalGrade = releasedGrade(computed, termPeriods, released);
+  // "What do I need on Finals?" -- from released term grades only.
+  const config = classData.config as GradingConfig | null;
+  const whatIf = config
+    ? finalsNeeded({
+        usePrelims: !!config.use_prelims,
+        weights: {
+          prelim: Number(config.prelim_weight) || 0,
+          midterm: Number(config.midterm_weight) || 0,
+          finals: Number(config.finals_weight) || 0,
+        },
+        released: { prelim: finalGrade.prelim, midterm: finalGrade.midterm, finals: finalGrade.finals },
+      })
+    : null;
 
   // One-time "your grade is out" notice per released term.
   const { data: viewRows } = releases.length
@@ -240,6 +281,11 @@ export async function POST(request: NextRequest) {
   const criteriaLabels = Object.fromEntries(
     CLASS_STANDING_SLOTS.map((s) => [s.key, criterionLabel(classData.config, s.key)]),
   ) as Record<CriterionKey, string>;
+
+  const { data: excuseRows } = await supabase
+    .from("absence_excuses")
+    .select("date, status")
+    .eq("student_id", student.id);
 
   const { data: lectures } = await supabase
     .from("video_lectures")
@@ -385,6 +431,8 @@ export async function POST(request: NextRequest) {
     // Every class the student was just checked in to (with a student
     // number, possibly not the one shown).
     checkedInClassNames,
+    roomCodeNeeded,
+    roomCodeRejected,
     email: (student as Student).email ?? null,
     justCheckedIn,
     announcements: announcementRows ?? [],
@@ -392,6 +440,8 @@ export async function POST(request: NextRequest) {
     attendancePercent,
     attendanceEntries: recordData.attendanceEntries,
     finalGrade,
+    whatIf,
+    excuses: excuseRows ?? [],
     gradeNotices: gradeNotices.map((n) => ({
       period: n.period,
       grade: n.grade,

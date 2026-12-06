@@ -35,6 +35,14 @@ describe("parseVoiceCommand", () => {
     });
   });
 
+  it("opens the question bank", () => {
+    expect(parseVoiceCommand("open question bank", { classes })).toEqual({
+      type: "navigate",
+      path: "/question-bank",
+      label: "Question bank",
+    });
+  });
+
   it("strips a jarvis wake word", () => {
     expect(parseVoiceCommand("hey jarvis, open dashboard", { classes })).toEqual({
       type: "navigate",

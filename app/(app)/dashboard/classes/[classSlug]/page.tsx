@@ -11,6 +11,7 @@ import StudentsManager from "./students-manager";
 import SubjectEditor from "./subject-editor";
 import ClassRecordInfoForm from "./class-record-info-form";
 import ClassAnalytics from "./class-analytics";
+import { absenceRisks } from "@/lib/absence-risk";
 import ArchiveButton from "../../archive-button";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
@@ -54,6 +55,11 @@ export default async function ClassDetailPage({
   const insights = computeInsights([stats]);
   const sessionSeries = computeSessionSeries(studentRows, attendanceRows);
   const lowAttendance = lowAttendanceStudents(studentRows, attendanceRows);
+  const absenceWarnings = absenceRisks(
+    studentRows,
+    attendanceRows,
+    (gradingConfig as GradingConfig | null)?.attendance_rules ?? null,
+  );
 
   return (
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
@@ -73,6 +79,7 @@ export default async function ClassDetailPage({
           insights={insights}
           sessionSeries={sessionSeries}
           lowAttendance={lowAttendance}
+          absenceWarnings={absenceWarnings}
           classSlug={classSlug}
         />
 

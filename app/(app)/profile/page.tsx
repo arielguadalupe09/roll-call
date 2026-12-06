@@ -40,6 +40,7 @@ export default async function ProfilePage() {
           teacherId={user.id}
           initialFullName={teacher?.full_name ?? null}
           initialDefaultUsePrelims={teacher?.default_use_prelims ?? false}
+          initialWeeklyDigest={teacher?.weekly_digest ?? true}
         />
 
         <RecordCardBrandingForm

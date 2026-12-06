@@ -9,6 +9,16 @@ import type { AttendanceStatus, ParticipationType } from "@/lib/types";
 import Button from "@/app/_components/button";
 import { Input } from "@/app/_components/input";
 import { formatTime12h } from "@/lib/time-format";
+import {
+  enqueueScan,
+  findInRoster,
+  isNetworkError,
+  parseQueue,
+  queueKey,
+  rosterKey,
+  type QueuedScan,
+  type RosterEntry,
+} from "@/lib/offline-scan-queue";
 
 const READER_ID = "scan-reader";
 
@@ -81,6 +91,87 @@ export default function ScanClient({
   const attendanceStatusRef = useRef(attendanceStatus);
   const activityLabelRef = useRef(activityLabel);
   const hardwareInputRef = useRef<HTMLInputElement>(null);
+
+  // Offline support for attendance scans (lib/offline-scan-queue.ts): the
+  // class roster is kept on the phone so codes resolve without a
+  // connection, and scans that can't upload wait in a queue that's sent
+  // as soon as the connection is back.
+  const rosterRef = useRef<RosterEntry[]>([]);
+  const [queued, setQueued] = useState<QueuedScan[]>([]);
+  const [online, setOnline] = useState(true);
+  const flushingRef = useRef(false);
+
+  function saveQueue(next: QueuedScan[]) {
+    window.localStorage.setItem(queueKey(classId), JSON.stringify(next));
+    setQueued(next);
+  }
+
+  async function flushQueue() {
+    if (flushingRef.current) return;
+    const pending = parseQueue(window.localStorage.getItem(queueKey(classId)));
+    if (!pending.length) return;
+    flushingRef.current = true;
+    const supabase = createClient();
+    const { error } = await supabase.from("attendance").upsert(
+      pending.map((q) => ({
+        class_id: classId,
+        student_id: q.studentId,
+        date: q.date,
+        method: "scan" as const,
+        status: q.status,
+      })),
+      { onConflict: "class_id,student_id,date" },
+    );
+    flushingRef.current = false;
+    if (error) {
+      if (!isNetworkError(error.message, navigator.onLine)) {
+        setToast({ kind: "error", message: `Couldn't upload saved scans: ${error.message}` });
+      }
+      return;
+    }
+    // Scans made while this upload ran stay queued for the next one.
+    const now = parseQueue(window.localStorage.getItem(queueKey(classId)));
+    saveQueue(now.filter((q) => !pending.some((p) => p.studentId === q.studentId && p.date === q.date && p.scannedAt === q.scannedAt)));
+    setToast({ kind: "info", message: `Uploaded ${pending.length} saved scan${pending.length === 1 ? "" : "s"}.` });
+  }
+
+  useEffect(() => {
+    rosterRef.current = (() => {
+      try {
+        return JSON.parse(window.localStorage.getItem(rosterKey(classId)) ?? "[]") as RosterEntry[];
+      } catch {
+        return [];
+      }
+    })();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restore from browser storage after mount
+    setQueued(parseQueue(window.localStorage.getItem(queueKey(classId))));
+    setOnline(navigator.onLine);
+    (async () => {
+      const { data } = await createClient()
+        .from("students")
+        .select("id, name, code, student_number")
+        .eq("class_id", classId);
+      if (data) {
+        rosterRef.current = data as RosterEntry[];
+        window.localStorage.setItem(rosterKey(classId), JSON.stringify(data));
+      }
+      flushQueue();
+    })();
+    const goOnline = () => {
+      setOnline(true);
+      flushQueue();
+    };
+    const goOffline = () => setOnline(false);
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
+    const retry = setInterval(flushQueue, 20000);
+    return () => {
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
+      clearInterval(retry);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per class
+  }, [classId]);
 
   useEffect(() => {
     dateRef.current = date;
@@ -167,18 +258,26 @@ export default function ScanClient({
     // a student carries for every subject (lib/student-lookup.ts). Both are
     // letters and digits only once normalized, so they're safe in the filter.
     const value = normalizeStudentNumber(code);
-    const { data: student } = value
-      ? await supabase
-          .from("students")
-          .select("*")
-          .eq("class_id", classId)
-          .or(`code.eq.${value},student_number.eq.${value}`)
-          .limit(1)
-          .maybeSingle()
-      : { data: null };
+    // The roster on the phone first (works offline), then the database
+    // (a student added since the page loaded).
+    const local = value ? findInRoster(rosterRef.current, value) : null;
+    const { data: student } = local
+      ? { data: local }
+      : value && navigator.onLine
+        ? await supabase
+            .from("students")
+            .select("id, name, code, student_number")
+            .eq("class_id", classId)
+            .or(`code.eq.${value},student_number.eq.${value}`)
+            .limit(1)
+            .maybeSingle()
+        : { data: null };
 
     if (!student) {
-      setToast({ kind: "error", message: `Unknown code: ${code}` });
+      setToast({
+        kind: "error",
+        message: navigator.onLine ? `Unknown code: ${code}` : `Unknown code: ${code} (offline, using the saved class list)`,
+      });
       setTimeout(() => {
         processingRef.current = false;
       }, 1200);
@@ -187,25 +286,41 @@ export default function ScanClient({
 
     if (currentMode === "attendance") {
       const currentStatus = attendanceStatusRef.current;
-      const { error: upsertError } = await supabase
-        .from("attendance")
-        .upsert(
-          {
-            class_id: classId,
-            student_id: student.id,
-            date: currentDate,
-            method: "scan",
-            status: currentStatus,
-          },
-          { onConflict: "class_id,student_id,date" },
-        );
+      // Offline: straight to the queue, without waiting on a request
+      // that can't succeed.
+      const { error: upsertError } = !navigator.onLine
+        ? { error: { message: "offline" } }
+        : await supabase
+            .from("attendance")
+            .upsert(
+              {
+                class_id: classId,
+                student_id: student.id,
+                date: currentDate,
+                method: "scan",
+                status: currentStatus,
+              },
+              { onConflict: "class_id,student_id,date" },
+            );
 
+      let savedOffline = false;
       if (upsertError) {
-        setToast({ kind: "error", message: upsertError.message });
-        setTimeout(() => {
-          processingRef.current = false;
-        }, 1200);
-        return;
+        if (!isNetworkError(upsertError.message, navigator.onLine)) {
+          setToast({ kind: "error", message: upsertError.message });
+          setTimeout(() => {
+            processingRef.current = false;
+          }, 1200);
+          return;
+        }
+        saveQueue(
+          enqueueScan(parseQueue(window.localStorage.getItem(queueKey(classId))), {
+            studentId: student.id,
+            date: currentDate,
+            status: currentStatus,
+            scannedAt: new Date().toISOString(),
+          }),
+        );
+        savedOffline = true;
       }
 
       playBeep();
@@ -214,9 +329,12 @@ export default function ScanClient({
         name: student.name,
         time: formatTime12h(new Date()),
         note:
-          currentStatus === "present"
-            ? undefined
-            : `Marked ${STATUS_CONFIG[currentStatus].full}`,
+          [
+            currentStatus === "present" ? null : `Marked ${STATUS_CONFIG[currentStatus].full}`,
+            savedOffline ? "Saved on this phone, uploads when you're back online" : null,
+          ]
+            .filter(Boolean)
+            .join(" · ") || undefined,
       });
 
       setTimeout(() => {
@@ -414,6 +532,23 @@ export default function ScanClient({
           )}
         </div>
 
+        {(!online || queued.length > 0) && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 rounded-sm border border-gold/40 bg-gold/10 px-3 py-2 text-sm text-card">
+            <span className={`h-2 w-2 rounded-full ${online ? "bg-success" : "bg-danger"}`} />
+            {online ? "Online" : "Offline: scans are saved on this phone"}
+            {queued.length > 0 && (
+              <>
+                <span className="text-card/60">·</span>
+                {queued.length} waiting to upload
+                {online && (
+                  <button type="button" onClick={flushQueue} className="font-medium text-gold underline underline-offset-2">
+                    Upload now
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        )}
         {toast && (
           <p
             className={`mt-4 rounded-sm px-3 py-2 text-sm ${

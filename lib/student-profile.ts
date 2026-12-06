@@ -1,3 +1,4 @@
+import type { WhatIfTarget } from "./grade-what-if";
 import type { AttendanceStatus, ExamKind, Period, SubmissionStatus } from "./types";
 
 // Shared with the login page's Student tab, so both places that resolve a
@@ -99,6 +100,11 @@ export type StudentProfile = {
   subjects?: StudentSubject[];
   // Every class this load just checked the student in to.
   checkedInClassNames?: string[];
+  // Open sessions that ask for the room code on the teacher's screen and
+  // haven't had a valid one yet (sessions.require_room_code).
+  roomCodeNeeded?: { classId: string; className: string }[];
+  // A room code was sent but wasn't the current one.
+  roomCodeRejected?: boolean;
   // Where "your grade is posted" emails go (null = none set).
   email: string | null;
   // True when this profile load also just marked the student present --
@@ -109,6 +115,11 @@ export type StudentProfile = {
   attendancePercent: number | null;
   attendanceEntries: AttendanceEntry[];
   finalGrade: FinalGrade;
+  // Finals grade needed per equivalent, once the earlier terms are released
+  // and until Finals is (lib/grade-what-if.ts).
+  whatIf?: WhatIfTarget[] | null;
+  // Excuses the student sent for absences in this class (migration 0049).
+  excuses?: { date: string; status: "pending" | "approved" | "rejected" }[];
   gradeNotices?: GradeNotice[];
   videoLectures: VideoLecture[];
   assignments: AssignmentEntry[];

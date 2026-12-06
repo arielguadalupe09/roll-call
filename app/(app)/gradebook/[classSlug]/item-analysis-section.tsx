@@ -7,6 +7,8 @@ import AnswerKeyBubbles from "@/app/_components/answer-key-bubbles";
 import AnswerKeyGrid from "@/app/_components/answer-key-grid";
 import AnswerKeyUpload from "./answer-key-upload";
 import ShareAnswerKey from "./share-answer-key";
+import SaveToBankDialog from "./save-to-bank-dialog";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { papersOutOfSync, syncItemScoresToGradebook, type CheckedPaper } from "@/lib/item-score-sync";
 import type { MajorExam, MajorExamItemResponse, Student } from "@/lib/types";
@@ -24,6 +26,7 @@ import {
   wrongItemsFromAnswers,
   type ItemAnalysis,
   type ItemDecision,
+  type ItemStat,
   type OptionStat,
 } from "@/lib/item-analysis";
 import { useToast } from "@/app/_components/toast";
@@ -98,6 +101,24 @@ export default function ItemAnalysisSection({
   const [itemCount, setItemCount] = useState<number | null>(exam.item_count ?? null);
   const [itemCountDraft, setItemCountDraft] = useState(String(exam.item_count ?? ""));
   const [answerKey, setAnswerKey] = useState<string | null>(exam.answer_key ?? null);
+  // Question bank: items of this exam already saved, and the one being saved.
+  const [bankItems, setBankItems] = useState<Set<number>>(new Set());
+  const [bankDraft, setBankDraft] = useState<ItemStat | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    createClient()
+      .from("question_bank")
+      .select("source_item")
+      .eq("source_exam_id", exam.id)
+      .then(({ data }) => {
+        if (!cancelled && data) {
+          setBankItems(new Set((data as { source_item: number | null }[]).map((r) => r.source_item!).filter(Boolean)));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [exam.id]);
   const [keyDraft, setKeyDraft] = useState(exam.answer_key ? formatAnswerString(exam.answer_key) : "");
   // On-screen answer-key bubbles (open by default until a key is saved).
   // Answer-key editor open (always, until a key or item count is saved).
@@ -783,7 +804,28 @@ export default function ItemAnalysisSection({
                     picked.
                   </p>
                 )}
-                <ItemTable analysis={analysis} />
+                <p className="mt-1 text-xs text-muted">
+                  Keep good items for later exams with <span className="font-medium">Save</span>; they go to your{" "}
+                  <Link href="/question-bank" className="font-medium text-navy underline underline-offset-2">
+                    question bank
+                  </Link>
+                  .
+                </p>
+                <ItemTable analysis={analysis} savedItems={bankItems} onSave={setBankDraft} />
+                {bankDraft && (
+                  <SaveToBankDialog
+                    item={bankDraft}
+                    examId={exam.id}
+                    classId={exam.class_id}
+                    optionCount={sheetOptionCount(answerKey)}
+                    onClose={() => setBankDraft(null)}
+                    onSaved={(n) => {
+                      setBankItems((prev) => new Set(prev).add(n));
+                      setBankDraft(null);
+                      showToast(`Item ${n} saved to your question bank`);
+                    }}
+                  />
+                )}
               </div>
             </div>
           )}
@@ -914,7 +956,15 @@ function OptionCell({ o }: { o: OptionStat | undefined }) {
   );
 }
 
-function ItemTable({ analysis }: { analysis: ItemAnalysis }) {
+function ItemTable({
+  analysis,
+  savedItems,
+  onSave,
+}: {
+  analysis: ItemAnalysis;
+  savedItems?: Set<number>;
+  onSave?: (item: ItemStat) => void;
+}) {
   const n = analysis.studentCount;
   const hasKey = analysis.items[0]?.key != null;
   // Option columns, dropping "Blank" when nobody left an item blank.
@@ -937,6 +987,7 @@ function ItemTable({ analysis }: { analysis: ItemAnalysis }) {
             </TableHeaderCell>
           ))}
           <TableHeaderCell>Decision</TableHeaderCell>
+          {onSave && <TableHeaderCell>Bank</TableHeaderCell>}
         </TableRow>
       </TableHead>
       <TableBody>
@@ -972,6 +1023,23 @@ function ItemTable({ analysis }: { analysis: ItemAnalysis }) {
               <TableCell>
                 <StatusPill tone={DECISION_TONE[item.decision]}>{item.decision}</StatusPill>
               </TableCell>
+              {onSave && (
+                <TableCell>
+                  {savedItems?.has(item.item) ? (
+                    <span className="text-xs font-medium text-success-text">Saved</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onSave(item)}
+                      className={`text-xs font-medium underline underline-offset-2 ${
+                        item.decision === "Retain" ? "text-navy" : "text-muted"
+                      }`}
+                    >
+                      Save
+                    </button>
+                  )}
+                </TableCell>
+              )}
             </TableRow>
           );
         })}

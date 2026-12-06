@@ -11,14 +11,17 @@ export default function ProfileForm({
   teacherId,
   initialFullName,
   initialDefaultUsePrelims,
+  initialWeeklyDigest,
 }: {
   teacherId: string;
   initialFullName: string | null;
   initialDefaultUsePrelims: boolean;
+  initialWeeklyDigest: boolean;
 }) {
   const { showToast } = useToast();
   const [fullName, setFullName] = useState(initialFullName ?? "");
   const [defaultUsePrelims, setDefaultUsePrelims] = useState(initialDefaultUsePrelims);
+  const [weeklyDigest, setWeeklyDigest] = useState(initialWeeklyDigest);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,6 +36,7 @@ export default function ProfileForm({
       .update({
         full_name: fullName.trim() || null,
         default_use_prelims: defaultUsePrelims,
+        weekly_digest: weeklyDigest,
       })
       .eq("id", teacherId);
 
@@ -73,6 +77,15 @@ export default function ProfileForm({
         <p className="mt-1 text-sm text-ink/60">
           Applies to classes you create from now on. Each class still has its
           own switch in Gradebook &rarr; Setup.
+        </p>
+
+        <label className="mt-4 flex items-center gap-2">
+          <input type="checkbox" checked={weeklyDigest} onChange={(e) => setWeeklyDigest(e.target.checked)} />
+          <span className="text-sm font-medium text-ink">Weekly summary email</span>
+        </label>
+        <p className="mt-1 text-sm text-ink/60">
+          Every Monday morning: last week&apos;s attendance per class, students at or near FA, and excuse letters
+          waiting for you.
         </p>
 
         <div className="mt-4 flex items-center gap-3">

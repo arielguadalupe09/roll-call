@@ -192,6 +192,9 @@ function stripLeadingVerb(t: string): string | null {
 }
 
 const STATIC_ROUTES: { path: string; label: string; pattern: RegExp }[] = [
+  // Before Students/Attendance: "question bank" has neither word, but keep
+  // multi-word routes first so they win over single words.
+  { path: "/question-bank", label: "Question bank", pattern: /\b(question|item) ?bank\b/ },
   { path: "/dashboard", label: "Dashboard", pattern: /\b(dashboard|home)\b/ },
   { path: "/schedule", label: "Schedule", pattern: /\bschedule\b/ },
   { path: "/students", label: "Students", pattern: /\bstudents?\b/ },

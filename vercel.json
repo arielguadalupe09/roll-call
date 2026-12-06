@@ -1,4 +1,7 @@
 {
   "regions": ["sin1"],
-  "crons": [{ "path": "/api/cron/data-audit", "schedule": "0 0 * * 1" }]
+  "crons": [
+    { "path": "/api/cron/data-audit", "schedule": "0 0 * * 1" },
+    { "path": "/api/cron/weekly-digest", "schedule": "0 0 * * 1" }
+  ]
 }

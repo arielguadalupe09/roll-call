@@ -1,14 +1,18 @@
 import { LOW_ATTENDANCE_THRESHOLD, type ClassStats, type Insight } from "@/lib/dashboard-insights";
 import { SessionTrendChart } from "../../session-trend-chart";
 import { StatusRing } from "@/app/_components/status-ring";
+import { formatMissed, type AbsenceRisk } from "@/lib/absence-risk";
 
 export default function ClassAnalytics({
   stats,
   insights,
   sessionSeries,
   lowAttendance,
+  absenceWarnings = [],
   classSlug,
 }: {
+  // At or one absence from "Failure due to Absences" (lib/absence-risk.ts).
+  absenceWarnings?: AbsenceRisk[];
   stats: ClassStats;
   insights: Insight[];
   sessionSeries: { date: string; rate: number }[];
@@ -64,6 +68,32 @@ export default function ClassAnalytics({
                 </li>
               ))}
             </ul>
+          )}
+          {absenceWarnings.length > 0 && (
+            <div className="min-h-0">
+              <p className="flex items-baseline justify-between text-xs text-muted">
+                <span>Failure due to absences</span>
+                <span>{absenceWarnings.length}</span>
+              </p>
+              <ul className="mt-1.5 max-h-28 divide-y divide-line/70 overflow-y-auto pr-1 text-ink">
+                {absenceWarnings.map((s) => (
+                  <li
+                    key={s.id}
+                    className="flex items-center gap-2 py-1.5"
+                    title={`${formatMissed(s.missed)} absence${s.missed === 1 ? "" : "s"} of ${s.classDates} class dates (lates count as 1/3)`}
+                  >
+                    <span className="min-w-0 flex-1 truncate">{s.name}</span>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+                        s.level === "fa" ? "bg-danger/10 text-danger" : "bg-gold-soft text-ink"
+                      }`}
+                    >
+                      {s.level === "fa" ? "FA" : "1 more = FA"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           {lowAttendance.length > 0 ? (
             <div className="min-h-0">

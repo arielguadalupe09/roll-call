@@ -18,7 +18,11 @@ export default function StudentCodeEntry({
   prompt = "Scan the QR code on your personal card, or type your student number below.",
   submitLabel = "Continue",
   onSuccess,
+  roomCode,
 }: {
+  // A room code that came with the link (the projector QR), sent along so
+  // the first load can already check the student in.
+  roomCode?: string | null;
   prompt?: string;
   submitLabel?: string;
   onSuccess: (profile: StudentProfile, code: string) => void;
@@ -45,7 +49,7 @@ export default function StudentCodeEntry({
       const res = await fetch("/api/student/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: rawCode.trim(), deviceId: getDeviceId(), confirmDeviceSwitch }),
+        body: JSON.stringify({ code: rawCode.trim(), deviceId: getDeviceId(), confirmDeviceSwitch, roomCode }),
       });
       const data = await res.json();
       setLoading(false);
@@ -60,7 +64,7 @@ export default function StudentCodeEntry({
       setPendingConfirmCode(null);
       onSuccess(data as StudentProfile, rawCode.trim().toUpperCase());
     },
-    [onSuccess],
+    [onSuccess, roomCode],
   );
 
   function confirmDeviceAndRetry() {

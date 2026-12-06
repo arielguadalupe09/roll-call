@@ -60,6 +60,18 @@ Every grade in the app is computed the way the official DHVSU class record templ
 
 Real Microsoft Excel is the ground truth (HyperFormula floors `(29/50)*100` to 57 where Excel gives 58; `lib/dhvsu-grade.ts` follows Excel). When changing either side, re-verify by evaluating an exported file's formulas (e.g. HyperFormula) against `computeDhvsuGrades` -- the two must match per student.
 
+## Check-in integrity, excuses and other extras (migration 0049)
+
+- **Room code** (`sessions.require_room_code`, off by default, toggled on the teacher's session page): self check-in in `/student` also needs a 6-digit code shown on the teacher's screen (`room-code-display.tsx`, "Show on projector" = full screen + a QR of `/student?room=...`). `lib/room-code.ts` derives it TOTP-style from the session's private `token` and the 30 s window, so nothing extra is stored; the current and previous code are accepted. The profile route only skips check-in for that session (`roomCodeNeeded`), and a student already marked (e.g. teacher-scanned) isn't asked. The teacher scanner is unaffected.
+- **FA early warning**: `lib/absence-risk.ts` (same counting as `failedDueToAbsences`, over class dates held so far) -- "FA" / "one more absence = FA" in the class analytics card and Jarvis's low-attendance answer.
+- **"What you need on Finals"** in the student portal: `lib/grade-what-if.ts`, from *released* term grades + term weights only, so it never hints at an unreleased grade.
+- **Excuse letters** (`absence_excuses`, private `excuse-letters` bucket): students send a reason + optional photo/PDF for an absent date from Attendance history (`/api/student/excuse`, device-locked); the teacher approves in the class's Attendance page, which sets that day to `excused`.
+- **Copy setup from** (Add class box): copies subject, class-record details and the grading config except term cutoff dates -- never students.
+- **Recitation picker** (Gradebook → Recitation): random among the fewest recitation scores (`lib/recitation-picker.ts`); saves nothing.
+- **Weekly digest** (`/api/cron/weekly-digest`, Monday 00:00 UTC, `lib/weekly-digest.ts`): counts only, never student names; `teachers.weekly_digest` toggled in Profile; sent via `lib/notify.ts` (logged only without SMTP).
+- **Offline attendance scans** (`lib/offline-scan-queue.ts`): the scanner caches the roster in localStorage and queues upserts that fail on network errors, flushing on `online`/every 20 s. Attendance mode only.
+- **Question bank** (`question_bank`, per teacher): "Save" per item in Item analysis → `/question-bank` (edit text/choices, copy as a numbered test with answer key). Not in the sidebar yet; reachable from Item analysis and Jarvis ("open question bank").
+
 ## Commands
 
 ```bash

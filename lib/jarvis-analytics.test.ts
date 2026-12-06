@@ -79,8 +79,11 @@ describe("formatAnalyticsAnswer — single class", () => {
       attendance,
       gradingConfig: null,
     });
-    expect(answer).toContain("Roe, Jack");
-    expect(answer).not.toContain("Doe, Jane");
+    const [belowLine, ...rest] = answer.split("\n");
+    expect(belowLine).toContain("Roe, Jack");
+    expect(belowLine).not.toContain("Doe, Jane");
+    // One class date, missed: that's FA; Jane's next absence would be too.
+    expect(rest).toEqual(["Failure due to absences (FA): Roe, Jack.", "One more absence means FA: Doe, Jane."]);
   });
 
   it("reports no one below threshold when everyone attends", () => {

@@ -12,6 +12,8 @@ export type Teacher = {
   card_logo_path_secondary: string | null;
   faculty_rank: string | null;
   default_use_prelims: boolean;
+  // Monday summary email (migration 0049).
+  weekly_digest?: boolean;
   created_at: string;
 };
 
@@ -56,6 +58,8 @@ export type Session = {
   class_id: string;
   date: string;
   token: string;
+  // Self check-in also needs the rotating room code (migration 0049).
+  require_room_code?: boolean;
   opened_at: string;
   closed_at: string | null;
 };

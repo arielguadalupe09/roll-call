@@ -21,6 +21,7 @@ import type {
 } from "@/lib/types";
 import AssignmentsClient from "../../assignments/[classSlug]/assignments-client";
 import AssessmentRoster from "./assessment-roster";
+import RecitationPicker from "./recitation-picker";
 import SetupTab from "./setup-tab";
 import MajorExamTab from "./major-exam-tab";
 import OverviewTab from "./overview-tab";
@@ -331,6 +332,11 @@ export default function GradingHubClient({
 
       {visited.has("recitation") && (
         <div hidden={tab !== "recitation"}>
+          <RecitationPicker
+            students={students}
+            assessments={recitationAssessments}
+            scores={scoresFor(recitationAssessments)}
+          />
           <AssessmentRoster
             classId={classId}
             category="recitation"

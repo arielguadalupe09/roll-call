@@ -18,6 +18,7 @@ import {
 } from "@/lib/student-profile";
 import { EXAM_KIND_LABEL, type AttendanceStatus, type Period, type SubmissionStatus } from "@/lib/types";
 import { StatusRing } from "@/app/_components/status-ring";
+import ExcuseForm, { ExcuseBadge } from "./excuse-form";
 
 type Step = "code" | "profile";
 
@@ -215,6 +216,10 @@ export default function StudentProfilePage() {
   const installed = useSyncExternalStore(subscribeNoop, getIsStandalone, getIsStandaloneServer);
 
   const activeCodeRef = useRef("");
+  // From the projector QR (/student?room=123456): sent with every profile
+  // load until it checks the student in.
+  const [urlRoomCode, setUrlRoomCode] = useState<string | null>(null);
+  const urlRoomCodeRef = useRef<string | null>(null);
 
   // Chrome/Android only offers "Add to Home Screen" as a full install (not
   // just a bookmark shortcut) once a service worker is registered for this
@@ -252,15 +257,28 @@ export default function StudentProfilePage() {
 
   // classId picks one of the student's subjects when their student number
   // covers several; it defaults to the subject already on screen.
-  async function refreshProfile(rawCode: string, classId = profile?.classId) {
+  async function refreshProfile(rawCode: string, classId = profile?.classId, roomCode = urlRoomCodeRef.current) {
     const res = await fetch("/api/student/profile", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: rawCode, deviceId: getDeviceId(), classId }),
+      body: JSON.stringify({ code: rawCode, deviceId: getDeviceId(), classId, roomCode }),
     });
     const data = await res.json();
     if (res.ok) setProfile(data as Profile);
     return res.ok;
+  }
+
+  // The absence (date) whose excuse form is open in Attendance history.
+  const [excuseDate, setExcuseDate] = useState<string | null>(null);
+  const [roomCodeInput, setRoomCodeInput] = useState("");
+  const [submittingRoomCode, setSubmittingRoomCode] = useState(false);
+  async function submitRoomCode(e: React.FormEvent) {
+    e.preventDefault();
+    if (!activeCodeRef.current) return;
+    setSubmittingRoomCode(true);
+    await refreshProfile(activeCodeRef.current, profile?.classId, roomCodeInput);
+    setSubmittingRoomCode(false);
+    setRoomCodeInput("");
   }
 
   const [switchingSubject, setSwitchingSubject] = useState(false);
@@ -287,6 +305,15 @@ export default function StudentProfilePage() {
   // to trust a code across a full close-and-reopen the way localStorage's
   // persistence would.
   useEffect(() => {
+    const url = new URL(window.location.href);
+    const room = url.searchParams.get("room");
+    if (room) {
+      urlRoomCodeRef.current = room;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the URL on mount
+      setUrlRoomCode(room);
+      url.searchParams.delete("room");
+      window.history.replaceState({}, "", url.toString());
+    }
     const remembered = window.localStorage.getItem(STUDENT_CODE_KEY);
     if (!remembered) return;
     const confirmedThisSession = window.sessionStorage.getItem(STUDENT_CODE_CONFIRMED_KEY) === remembered;
@@ -296,7 +323,7 @@ export default function StudentProfilePage() {
       const res = await fetch("/api/student/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: remembered, deviceId: getDeviceId() }),
+        body: JSON.stringify({ code: remembered, deviceId: getDeviceId(), roomCode: room }),
       });
       const data = await res.json();
       if (cancelled) return;
@@ -436,6 +463,33 @@ export default function StudentProfilePage() {
             : `${profile.finalGrade.final}${profile.finalGrade.equivalent != null ? ` · ${formatEquivalent(profile.finalGrade.equivalent)} ${gradeDescriptive(profile.finalGrade.equivalent)}` : ""}`}
         </dd>
       </div>
+      {profile.whatIf && profile.whatIf.length > 0 && (
+        <div className="mt-4 border-t border-line pt-3">
+          <p className="text-sm font-medium text-ink">What you need on Finals</p>
+          <p className="mt-0.5 text-xs text-ink/60">
+            The Finals term grade that gets you each final grade, based on your released{" "}
+            {profile.usePrelims ? "Prelim and Midterm" : "Midterm"}.
+          </p>
+          <ul className="mt-2 grid grid-cols-3 gap-1.5 text-xs">
+            {profile.whatIf.map((t) => (
+              <li
+                key={t.equivalent}
+                className={`flex flex-col rounded-md border px-2 py-1.5 ${
+                  t.needed == null ? "border-line text-ink/40" : t.equivalent === 3 ? "border-gold/60 bg-gold-soft" : "border-line"
+                }`}
+              >
+                <span className="font-mono font-semibold">{formatEquivalent(t.equivalent)}</span>
+                <span className="font-mono">
+                  {t.needed == null ? "Out of reach" : t.needed === 0 ? "Secured" : `${t.needed % 1 === 0 ? t.needed : t.needed.toFixed(2)}+`}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[11px] text-ink/50">
+            A guide only: your teacher&apos;s computed grade is final, and too many absences still mean FA.
+          </p>
+        </div>
+      )}
     </Card>
   );
 
@@ -449,12 +503,44 @@ export default function StudentProfilePage() {
         <p className="text-sm text-ink/60">No sessions recorded yet.</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
-          {[...profile.attendanceEntries].reverse().map((entry) => (
-            <li key={entry.date} className="flex items-center justify-between text-sm text-ink">
-              <span>{entry.date}</span>
-              <span className="text-ink/70">{STATUS_LABEL[entry.status]}</span>
-            </li>
-          ))}
+          {[...profile.attendanceEntries].reverse().map((entry) => {
+            const excuse = profile.excuses?.find((x) => x.date === entry.date);
+            // Absences can be excused; an approved one already reads Excused.
+            const canExcuse =
+              entry.status === "absent" && excuse?.status !== "pending" && !!profile.classId;
+            return (
+              <li key={entry.date} className="text-sm text-ink">
+                <div className="flex items-center justify-between gap-2">
+                  <span>{entry.date}</span>
+                  <span className="flex items-center gap-2">
+                    {excuse && <ExcuseBadge status={excuse.status} />}
+                    {canExcuse && excuseDate !== entry.date && (
+                      <button
+                        type="button"
+                        onClick={() => setExcuseDate(entry.date)}
+                        className="text-xs font-medium text-navy underline underline-offset-2"
+                      >
+                        {excuse?.status === "rejected" ? "Send again" : "Send excuse"}
+                      </button>
+                    )}
+                    <span className="text-ink/70">{STATUS_LABEL[entry.status]}</span>
+                  </span>
+                </div>
+                {excuseDate === entry.date && (
+                  <ExcuseForm
+                    getCode={() => activeCodeRef.current}
+                    classId={profile.classId!}
+                    date={entry.date}
+                    onCancel={() => setExcuseDate(null)}
+                    onSent={async () => {
+                      setExcuseDate(null);
+                      await refreshProfile(activeCodeRef.current);
+                    }}
+                  />
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </CollapsibleSection>
@@ -482,6 +568,7 @@ export default function StudentProfilePage() {
               </div>
             )}
             <StudentCodeEntry
+              roomCode={urlRoomCode}
               prompt="Scan the QR code on your personal card, or type your student number below. If your teacher has a session open, this also checks you in."
               submitLabel="Continue"
               onSuccess={(resolvedProfile, resolvedCode) => {
@@ -541,6 +628,37 @@ export default function StudentProfilePage() {
                   ))}
                 </Select>
               </label>
+            )}
+            {(profile.roomCodeNeeded?.length ?? 0) > 0 && (
+              <form
+                onSubmit={submitRoomCode}
+                className="flex flex-col gap-2 rounded-[10px] border border-gold/50 bg-gold-soft px-4 py-3"
+              >
+                <p className="text-sm font-semibold text-ink">
+                  Enter the room code to check in to {profile.roomCodeNeeded!.map((r) => r.className).join(", ")}
+                </p>
+                <p className="text-xs text-ink/70">
+                  It&apos;s the 6-digit number on your teacher&apos;s screen. It changes every 30 seconds, or scan the
+                  QR on the screen with your camera.
+                </p>
+                <div className="flex gap-2">
+                  <Input
+                    value={roomCodeInput}
+                    onChange={(e) => setRoomCodeInput(e.target.value.replace(/[^\d ]/g, "").slice(0, 7))}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder="123 456"
+                    aria-label="Room code"
+                    className="font-mono tracking-widest"
+                  />
+                  <Button type="submit" disabled={submittingRoomCode || roomCodeInput.replace(/\D/g, "").length !== 6}>
+                    {submittingRoomCode ? "Checking..." : "Check in"}
+                  </Button>
+                </div>
+                {profile.roomCodeRejected && (
+                  <p className="text-xs font-medium text-danger">That code didn&apos;t match. Try the one on screen now.</p>
+                )}
+              </form>
             )}
             {(profile.checkedInClassNames?.length ?? 0) > 0 ? (
               <div className="rounded-sm border border-success/40 bg-success/10 px-4 py-2.5 text-sm font-medium text-success-text">

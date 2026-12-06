@@ -7,6 +7,7 @@ import {
   type ClassStats,
 } from "@/lib/dashboard-insights";
 import type { AnalyticsQuestion } from "@/lib/voice-commands";
+import { absenceRisks } from "@/lib/absence-risk";
 
 export type AnalyticsScope =
   | {
@@ -50,12 +51,19 @@ function formatForClass(
     }
     case "low-attendance": {
       const names = lowAttendanceStudentNames(students, attendance);
-      if (names.length === 0) {
-        return `Nobody in ${classRow.name} is below ${THRESHOLD_PCT}% attendance.`;
-      }
-      return `${names.length} student${names.length === 1 ? "" : "s"} below ${THRESHOLD_PCT}% attendance in ${
-        classRow.name
-      }: ${names.join(", ")}.`;
+      const lines = [
+        names.length === 0
+          ? `Nobody in ${classRow.name} is below ${THRESHOLD_PCT}% attendance.`
+          : `${names.length} student${names.length === 1 ? "" : "s"} below ${THRESHOLD_PCT}% attendance in ${
+              classRow.name
+            }: ${names.join(", ")}.`,
+      ];
+      const risks = absenceRisks(students, attendance, gradingConfig?.attendance_rules ?? null);
+      const fa = risks.filter((r) => r.level === "fa").map((r) => r.name);
+      const next = risks.filter((r) => r.level === "next").map((r) => r.name);
+      if (fa.length) lines.push(`Failure due to absences (FA): ${fa.join(", ")}.`);
+      if (next.length) lines.push(`One more absence means FA: ${next.join(", ")}.`);
+      return lines.join("\n");
     }
     case "warnings": {
       const warnings = computeInsights([stats]).filter((i) => i.severity === "warning");
