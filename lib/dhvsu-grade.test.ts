@@ -254,7 +254,7 @@ describe("5th Class Standing criterion", () => {
 describe("term equivalents and remarks", () => {
   it("grades each term on its own scale with the template's descriptive", () => {
     expect(gradeDescriptive(1)).toBe("High Pass");
-    expect(gradeDescriptive(2.75)).toBe("Pass");
+    expect(gradeDescriptive(2.75)).toBe("Passed");
     expect(gradeDescriptive(3)).toBe("Low Pass");
     expect(gradeDescriptive(5)).toBe("Failed");
     expect(gradeDescriptive("FA")).toBe("Failure due to Absences");
