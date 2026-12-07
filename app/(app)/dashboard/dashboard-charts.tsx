@@ -20,7 +20,7 @@ const HBAR_FILL: Record<Tier, string> = {
   critical: "bg-chart-critical",
 };
 
-/** Reason counts for the "Need attention" KPI tile, styled like the breakdown legends. */
+/** Reason counts for the "Needs attention" KPI tile, styled like the breakdown legends. */
 export function AttentionBreakdown({
   items,
 }: {

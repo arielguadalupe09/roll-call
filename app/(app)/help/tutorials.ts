@@ -28,7 +28,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         video: { file: "dashboard-and-analytics", length: "1:53" },
         steps: [
           "Sign in. You land on **Dashboard**.",
-          "Check the cards at the top for classes, students, average attendance and **Need attention**.",
+          "Check the cards at the top for classes, students, average attendance and **Needs attention**.",
           "Point at a bar in **Attendance trend** to see that week.",
           "Open **Insights** to see which classes have students below 75% attendance.",
           "Open a class from **Classes** in the side menu to see its own attendance and who is falling behind.",

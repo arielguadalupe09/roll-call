@@ -286,7 +286,7 @@ export default async function DashboardPage() {
           />
           <StatCard
             href="#insights"
-            label="Need attention"
+            label="Needs attention"
             icon={<TileIcon path={ICON_ALERT} tone="danger" />}
             figure={{ kind: "number", value: classesNeedingAttention, danger: classesNeedingAttention > 0 }}
             footnote={

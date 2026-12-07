@@ -42,7 +42,7 @@ export default function CollapsibleSection({
   const toggle = onToggle ?? (() => setInternalOpen((v) => !v));
 
   // Sections default closed, but a few pages link straight into one (e.g.
-  // the Dashboard's "Need attention" KPI tile links to #insights) -- honor
+  // the Dashboard's "Needs attention" KPI tile links to #insights) -- honor
   // that by opening on arrival instead of scrolling to a section that then
   // shows nothing until the teacher also finds and clicks the chevron.
   useEffect(() => {
