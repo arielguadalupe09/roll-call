@@ -140,7 +140,7 @@ function ChangePasswordForm() {
   return (
     <form onSubmit={handleChangePassword} className="mt-10 max-w-md">
       <h2 className="text-xl font-semibold text-ink">
-        Change password
+        Change Password
       </h2>
       <div className="mt-3 flex flex-col gap-3">
         <FormField label="New password">

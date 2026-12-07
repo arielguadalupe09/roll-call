@@ -43,7 +43,7 @@ export default function ExamInstructionsForm({
   return (
     <div className="mt-6 flex flex-col gap-2 rounded-[14px] border border-line bg-card p-4">
       <label className="flex flex-col gap-1">
-        <span className="text-xs font-semibold text-ink">Instructions for this exam (optional)</span>
+        <span className="text-xs font-semibold text-ink">Instructions for This Exam (Optional)</span>
         <span className="text-sm text-muted">
           Shown to students on the exam and printed on the quiz paper -- e.g. materials allowed,
           scoring notes, or anything specific to this exam.

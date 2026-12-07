@@ -134,7 +134,7 @@ export function AttendanceTrendCard({
     <section className="rounded-[14px] bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-ink">Attendance trend</h2>
+          <h2 className="text-lg font-semibold text-ink">Attendance Trend</h2>
           <p className="mt-0.5 text-sm text-muted">Weekly attendance across all your active classes.</p>
         </div>
         {latest && (

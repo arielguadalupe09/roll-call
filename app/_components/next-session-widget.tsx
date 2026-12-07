@@ -71,7 +71,7 @@ export function NextSessionWidget({
     // Solid navy with a bell, so it stands out from the white cards around it.
     <div className="flex h-full flex-col rounded-[14px] bg-navy p-5 text-card">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-display text-lg font-semibold">Upcoming classes</p>
+        <p className="font-display text-lg font-semibold">Upcoming Classes</p>
         <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card/10 text-gold">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path

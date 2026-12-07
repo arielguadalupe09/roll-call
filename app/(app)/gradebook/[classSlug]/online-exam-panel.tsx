@@ -232,7 +232,7 @@ export default function OnlineExamPanel({
         </div>
 
         <div className="flex flex-col gap-2 border-t border-line pt-3">
-          <span className="text-xs font-semibold text-ink">Upload questions (optional)</span>
+          <span className="text-xs font-semibold text-ink">Upload Questions (Optional)</span>
           <p className="text-xs text-muted">
             Upload a .txt, .docx, or PDF with your questions now and we&apos;ll parse them as soon as the
             exam is created -- add a separate answer key file too if they live in different documents.

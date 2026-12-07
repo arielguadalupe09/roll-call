@@ -56,7 +56,7 @@ export default async function AllStudentsPage() {
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
       <div className="mx-auto max-w-4xl">
         <h1 className="font-display text-3xl font-semibold text-ink">
-          All students
+          All Students
         </h1>
         <p className="mt-1 text-muted">
           Every student across all of your classes. To edit or remove a

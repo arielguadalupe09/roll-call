@@ -71,7 +71,7 @@ export default async function AllAttendancePage({
         {activeClasses.length > 0 && (
           <div className="mt-6">
             <p className="text-xs font-semibold text-muted">
-              Today&apos;s sessions
+              Today&apos;s Sessions
             </p>
             <div className="mt-2 flex flex-col gap-1">
               {activeClasses.map((c) => {

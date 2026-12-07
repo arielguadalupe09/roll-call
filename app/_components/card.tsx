@@ -1,3 +1,4 @@
+import { titleCaseNode } from "@/lib/title-case";
 const VARIANT_CLASSES = {
   default: "border border-line bg-card",
   flat: "",
@@ -46,7 +47,7 @@ export function CardHeader({
 }) {
   const titleBlock = (
     <div>
-      <h2 className="text-lg font-semibold text-ink first-letter:capitalize">{title}</h2>
+      <h2 className="text-lg font-semibold text-ink ">{titleCaseNode(title)}</h2>
       {subtitle && <p className="mt-0.5 text-sm text-muted first-letter:capitalize">{subtitle}</p>}
     </div>
   );

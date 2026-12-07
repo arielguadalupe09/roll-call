@@ -25,7 +25,7 @@ export default async function AdminTeachersPage() {
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
       <div className="mx-auto max-w-5xl">
         <h1 className="font-display text-3xl font-semibold text-ink">
-          Teacher accounts
+          Teacher Accounts
         </h1>
         <p className="mt-1 text-muted">
           Create login accounts for other teachers. They can sign in immediately

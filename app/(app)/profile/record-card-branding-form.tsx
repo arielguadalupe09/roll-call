@@ -108,7 +108,7 @@ export default function RecordCardBrandingForm({
   return (
     <form onSubmit={handleSave} className="mt-10 max-w-md">
       <h2 className="text-xl font-semibold text-ink">
-        Record Card branding
+        Record Card Branding
       </h2>
       <p className="mt-1 text-sm text-muted">
         Shown on the letterhead of every printed Student Individual Record Card and exam paper.

@@ -465,7 +465,7 @@ export default function ScheduleClient({
         <>
           <div className="no-print mt-4 rounded-[14px] border border-line bg-card p-4">
             <p className="text-sm font-semibold text-ink">
-              Share my schedule (view-only)
+              Share My Schedule (View-Only)
             </p>
             <p className="mt-1 text-sm text-muted">
               Pick specific teachers who can view your schedule. They can

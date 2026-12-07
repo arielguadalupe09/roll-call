@@ -1,3 +1,4 @@
+import { titleCase } from "@/lib/title-case";
 import Link from "next/link";
 import { StatusRing } from "./status-ring";
 import { StackedBreakdownBar, type BreakdownSegment } from "./stacked-breakdown-bar";
@@ -50,7 +51,7 @@ export function StatCard({
       {/* Fixed height so the figures line up across a row of cards, with or
           without an icon. */}
       <div className="flex h-8 items-center justify-between gap-2">
-        <p className="text-sm text-muted first-letter:capitalize">{label}</p>
+        <p className="text-sm text-muted ">{titleCase(label)}</p>
         {icon}
       </div>
       <div className="mt-3">

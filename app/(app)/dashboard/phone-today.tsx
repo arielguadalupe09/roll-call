@@ -180,7 +180,7 @@ export default function PhoneToday({
         )}
 
         <div className="rounded-2xl border border-line bg-card px-4 py-3.5">
-          <p className="text-sm font-semibold text-ink">Needs you</p>
+          <p className="text-sm font-semibold text-ink">Needs You</p>
           <p className="mt-1.5 text-sm text-ink">{needs.length ? needs.join(" · ") : "Nothing right now"}</p>
         </div>
       </div>

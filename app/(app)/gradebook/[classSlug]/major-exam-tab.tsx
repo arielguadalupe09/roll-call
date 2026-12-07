@@ -442,7 +442,7 @@ export default function MajorExamTab({
   return (
     <div className="mt-6 flex flex-col gap-5">
       <div>
-        <h2 className="text-lg font-semibold text-ink">Major exams</h2>
+        <h2 className="text-lg font-semibold text-ink">Major Exams</h2>
         <p className="text-xs text-muted">Choose an exam, then enter its scores or scan the bubble sheets.</p>
       </div>
 

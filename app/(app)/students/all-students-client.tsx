@@ -228,7 +228,7 @@ export default function AllStudentsClient({ rows }: { rows: Row[] }) {
       )}
 
       <div className="mt-6">
-        <p className="text-sm font-semibold text-ink">All students</p>
+        <p className="text-sm font-semibold text-ink">All Students</p>
         <p className="text-xs text-muted">Every enrolled student across your classes.</p>
         <div className="mt-2 flex flex-col gap-1">
           {filtered.map((r) => {

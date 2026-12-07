@@ -69,7 +69,7 @@ export default function RecitationPicker({
     <div className="mb-6 rounded-[14px] border border-line bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-lg font-semibold text-ink">Who&apos;s next?</p>
+          <p className="text-lg font-semibold text-ink">Who&apos;s Next?</p>
           <p className="mt-0.5 max-w-md text-xs text-muted">
             Picks at random among the students called on least, so everyone gets a turn before anyone gets a second.
           </p>

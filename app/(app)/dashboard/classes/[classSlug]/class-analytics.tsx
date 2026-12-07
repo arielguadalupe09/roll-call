@@ -31,7 +31,7 @@ export default function ClassAnalytics({
     <div className="mt-6 rounded-[14px] border border-line bg-card p-5">
       <div className="grid gap-6 lg:grid-cols-[12rem_minmax(0,1fr)_16rem]">
         <div>
-          <p className="text-lg font-semibold text-ink">Class analytics</p>
+          <p className="text-lg font-semibold text-ink">Class Analytics</p>
           <div className="mt-4 flex items-center gap-3">
             <StatusRing rate={stats.attendanceRate} />
             <div>

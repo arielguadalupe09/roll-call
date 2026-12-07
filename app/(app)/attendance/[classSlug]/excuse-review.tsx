@@ -106,7 +106,7 @@ export default function ExcuseReview({ classId, excuses }: { classId: string; ex
         </ul>
         {reviewed.length > 0 && (
           <details className="mt-3 text-sm">
-            <summary className="cursor-pointer text-xs font-medium text-muted">Recently reviewed</summary>
+            <summary className="cursor-pointer text-xs font-medium text-muted">Recently Reviewed</summary>
             <ul className="mt-2 flex flex-col gap-1">
               {reviewed.map((e) => (
                 <li key={e.id} className="flex justify-between gap-2 text-ink/80">

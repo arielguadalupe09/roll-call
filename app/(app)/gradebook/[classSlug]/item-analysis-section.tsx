@@ -414,7 +414,7 @@ export default function ItemAnalysisSection({
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
               <label className="flex w-36 flex-col gap-1">
-                <span className="text-xs font-semibold text-ink">Number of items</span>
+                <span className="text-xs font-semibold text-ink">Number of Items</span>
                 <Input
                   type="number"
                   min={1}
@@ -696,7 +696,7 @@ export default function ItemAnalysisSection({
           )}
 
           <section>
-            <h4 className="text-base font-semibold text-ink">Students below passing</h4>
+            <h4 className="text-base font-semibold text-ink">Students Below Passing</h4>
             <p className="text-xs text-muted">
               Exam grade below {PASSING_GRADE}. &ldquo;Missed easy items&rdquo; are items most of the class got right.
               Worth a one-on-one.
@@ -732,7 +732,7 @@ export default function ItemAnalysisSection({
           </section>
 
           <section>
-            <h4 className="text-base font-semibold text-ink">Items to reteach</h4>
+            <h4 className="text-base font-semibold text-ink">Items to Reteach</h4>
             {analysis.leastLearned.length > 0 ? (
               <>
                 <p className="text-xs text-muted">Fewer than half the class got these right.</p>
@@ -758,7 +758,7 @@ export default function ItemAnalysisSection({
             aria-expanded={showDetails}
           >
             <span>
-              <span className="block text-base font-semibold text-ink">Detailed item analysis</span>
+              <span className="block text-base font-semibold text-ink">Detailed Item Analysis</span>
               <span className="block text-xs text-muted">
                 Difficulty, discrimination and reliability for each item. For reviewing the test itself.
               </span>
@@ -785,7 +785,7 @@ export default function ItemAnalysisSection({
               <ScoreDistribution analysis={analysis} />
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="text-base font-semibold text-ink">Per-item analysis</h4>
+                  <h4 className="text-base font-semibold text-ink">Per-Item Analysis</h4>
                   <Button variant="secondary" size="sm" onClick={downloadCsv}>
                     Download CSV
                   </Button>
@@ -913,7 +913,7 @@ function ScoreDistribution({ analysis }: { analysis: ItemAnalysis }) {
   const max = Math.max(1, ...bins.map((b) => b.count));
   return (
     <div>
-      <h4 className="text-base font-semibold text-ink">Score distribution</h4>
+      <h4 className="text-base font-semibold text-ink">Score Distribution</h4>
       <p className="text-xs text-muted">Students per total score (out of {analysis.itemCount}).</p>
       <div className="mt-2 flex h-32 items-end gap-0.5 border-b border-line" role="img" aria-label="Score distribution">
         {bins.map((b) => (

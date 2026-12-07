@@ -4,6 +4,7 @@ import Button from "@/app/_components/button";
 import { Card, CardHeader } from "@/app/_components/card";
 import { PageHeader } from "@/app/_components/page-header";
 import { TUTORIAL_GROUPS } from "./tutorials";
+import { titleCase } from "@/lib/title-case";
 
 export const metadata: Metadata = { title: "Help | GAINS" };
 
@@ -32,7 +33,7 @@ export default function HelpPage() {
         <nav aria-label="Tutorials" className="mt-6 grid gap-6 rounded-[14px] bg-card p-5 sm:grid-cols-2 lg:grid-cols-4">
           {TUTORIAL_GROUPS.map((group) => (
             <div key={group.title}>
-              <p className="text-xs font-semibold text-muted">{group.title}</p>
+              <p className="text-xs font-semibold text-muted">{titleCase(group.title)}</p>
               <ul className="mt-1">
                 {group.tutorials.map((t) => (
                   <li key={t.id}>
@@ -40,7 +41,7 @@ export default function HelpPage() {
                       href={`#${t.id}`}
                       className="block py-1.5 text-sm font-medium text-slate underline-offset-2 hover:text-navy hover:underline"
                     >
-                      {t.title}
+                      {titleCase(t.title)}
                     </a>
                   </li>
                 ))}
@@ -51,7 +52,7 @@ export default function HelpPage() {
 
         {TUTORIAL_GROUPS.map((group) => (
           <section key={group.title} className="mt-10">
-            <p className="text-xl font-semibold text-ink">{group.title}</p>
+            <p className="text-xl font-semibold text-ink">{titleCase(group.title)}</p>
             <div className="mt-3 flex flex-col gap-4">
               {group.tutorials.map((t) => (
                 // scroll-mt clears the sticky top bar + class menu.

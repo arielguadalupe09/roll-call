@@ -111,7 +111,7 @@ export default function ScoreEntryTable({
     <div>
       <div className="mb-3 flex flex-wrap items-end gap-2 rounded-[14px] border border-line/60 bg-paper/60 p-3">
         <label className="flex flex-col gap-1">
-          <span className="text-xs font-semibold text-ink">Same score for everyone</span>
+          <span className="text-xs font-semibold text-ink">Same Score for Everyone</span>
           <Input
             type="text"
             inputMode="decimal"

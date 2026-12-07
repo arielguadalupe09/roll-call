@@ -79,7 +79,7 @@ export default function ResetPasswordPage() {
         <div className="flex flex-col items-center text-center">
           <LogoBadge />
           <h1 className="mt-4 font-display text-xl font-semibold text-ink">
-            Reset your password
+            Reset Your Password
           </h1>
         </div>
 

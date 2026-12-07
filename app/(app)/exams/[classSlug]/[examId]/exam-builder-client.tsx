@@ -444,7 +444,7 @@ export default function ExamBuilderClient({
 
         {type === "multiple_choice" && (
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-semibold text-ink">Options (mark the correct one)</span>
+            <span className="text-xs font-semibold text-ink">Options (Mark the Correct One)</span>
             {draftOptions.map((option, i) => (
               <div key={i} className="flex items-center gap-2">
                 <input

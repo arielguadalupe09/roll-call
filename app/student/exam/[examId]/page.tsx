@@ -455,7 +455,7 @@ export default function StudentExamPage() {
     return (
       <main className="flex flex-1 flex-col items-center bg-navy px-6 py-16 text-card">
         <p className="text-sm text-gold">GAINS</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold">Sign in to take this exam</h1>
+        <h1 className="mt-2 font-display text-3xl font-semibold">Sign In to Take This Exam</h1>
         <div className="mt-8 w-full max-w-xs">
           <StudentCodeEntry
             submitLabel="Continue"

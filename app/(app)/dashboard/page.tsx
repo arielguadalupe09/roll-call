@@ -210,7 +210,7 @@ export default async function DashboardPage() {
           <div>
             <p className="text-sm font-medium text-warning-text">Dashboard</p>
             <h1 className="mt-1 font-display text-3xl font-semibold text-ink">
-              Your classes
+              Your Classes
             </h1>
             <p className="mt-1 text-muted">
               Create a class, then manage students, QR sheets, and attendance.

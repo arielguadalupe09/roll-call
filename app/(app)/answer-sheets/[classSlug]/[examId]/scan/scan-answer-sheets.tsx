@@ -699,7 +699,7 @@ export default function ScanAnswerSheets({
   if (!itemCount || itemCount > MAX_SHEET_ITEMS) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-        <h1 className="font-display text-2xl font-semibold text-ink">Scan answer sheets</h1>
+        <h1 className="font-display text-2xl font-semibold text-ink">Scan Answer Sheets</h1>
         <p className="mt-2 text-sm text-muted">
           {!itemCount
             ? "Set the number of items first, in Gradebook → Major Exam → Item analysis."
@@ -760,7 +760,7 @@ export default function ScanAnswerSheets({
       {keyEditorOpen && !capture && (
         <div className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h2 className="text-lg font-semibold text-ink">Answer key</h2>
+            <h2 className="text-lg font-semibold text-ink">Answer Key</h2>
             <span className="text-xs text-muted">
               {keyLetters.filter(Boolean).length} / {itemCount} items answered
             </span>
