@@ -53,7 +53,7 @@ export function InsightsPanel({
   }, []);
 
   if (lowAttendance.length === 0 && others.length === 0) {
-    return <p className="text-sm text-ink/60">No issues detected.</p>;
+    return <p className="text-sm text-muted">No issues detected.</p>;
   }
 
   const rows = [...lowAttendance].sort((a, b) => b.low / b.total - a.low / a.total || b.low - a.low);
@@ -83,9 +83,9 @@ export function InsightsPanel({
                         style={{ width: `${Math.max(2, share * 100)}%` }}
                       />
                     </span>
-                    <span className="col-start-2 row-start-1 text-right font-mono text-xs tabular-nums text-ink/70 sm:col-start-auto sm:row-start-auto">
+                    <span className="col-start-2 row-start-1 text-right font-mono text-xs tabular-nums text-muted sm:col-start-auto sm:row-start-auto">
                       <span className="font-semibold text-ink">{r.low}</span>/{r.total}
-                      <span className="ml-2 inline-block w-9 text-ink/50">{Math.round(share * 100)}%</span>
+                      <span className="ml-2 inline-block w-9 text-muted">{Math.round(share * 100)}%</span>
                     </span>
                   </Link>
                 </li>

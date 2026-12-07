@@ -73,7 +73,7 @@ export default function NumberImportReview({
       <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col rounded-[14px] border border-line bg-card shadow-lg">
         <div className="border-b border-line p-5">
           <p className="text-lg font-semibold text-ink">Check the student numbers</p>
-          <p className="mt-1 text-sm text-ink/70">
+          <p className="mt-1 text-sm text-muted">
             {rows.length} numbers in the file: {counts.exact} matched, {counts.likely} to check, {counts.none} not matched.
             Look over the rows marked <span className="font-medium">Check</span> and pick the student for any row that
             needs one. Nothing is saved until you press Save.

@@ -63,7 +63,7 @@ export default async function GradebookLandingPage() {
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
       <div className="mx-auto max-w-4xl">
         <h1 className="font-display text-3xl font-semibold text-ink">Gradebook</h1>
-        <p className="mt-1 text-ink/70">
+        <p className="mt-1 text-muted">
           Open a class to enter scores. For weighted final grades and record cards, use that
           class&apos;s Overview tab.
         </p>
@@ -97,7 +97,7 @@ export default async function GradebookLandingPage() {
               />
             );
           })}
-          {classList.length === 0 && <p className="text-ink/60">No classes yet.</p>}
+          {classList.length === 0 && <p className="text-muted">No classes yet.</p>}
         </div>
       </div>
     </div>

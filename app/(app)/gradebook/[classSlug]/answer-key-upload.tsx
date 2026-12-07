@@ -48,7 +48,7 @@ export default function AnswerKeyUpload({
       if (found === 0) throw new Error("No answers found in that file.");
       onRead(result.letters);
       setSummary({ fileName: file.name, found, notes: result.notes, problems: result.problems });
-      showToast(`Read ${found} answer${found === 1 ? "" : "s"} from ${file.name} — check the ovals, then save.`);
+      showToast(`Read ${found} answer${found === 1 ? "" : "s"} from ${file.name}. Check the ovals, then save.`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Could not read that file.");
     } finally {
@@ -81,9 +81,9 @@ export default function AnswerKeyUpload({
       const read = readAnswerKeyPhoto(data, width, height, itemCount, examId);
       const problems: string[] = [];
       if (read.multiple.length)
-        problems.push(`More than one oval shaded on item${read.multiple.length === 1 ? "" : "s"} ${formatItemList(read.multiple)} — left blank.`);
+        problems.push(`More than one oval shaded on item${read.multiple.length === 1 ? "" : "s"} ${formatItemList(read.multiple)}. Left blank.`);
       if (read.blank.length)
-        problems.push(`Nothing shaded on item${read.blank.length === 1 ? "" : "s"} ${formatItemList(read.blank)} — left blank.`);
+        problems.push(`Nothing shaded on item${read.blank.length === 1 ? "" : "s"} ${formatItemList(read.blank)}. Left blank.`);
       if (read.warning) problems.unshift(read.warning);
       return { letters: read.letters, notes: ["Read from the bubble sheet."], problems };
     } catch (err) {
@@ -127,7 +127,7 @@ export default function AnswerKeyUpload({
     const missing = key.letters.flatMap((l, i) => (l ? [] : [i + 1]));
     if (missing.length) problems.push(`No answer for item${missing.length === 1 ? "" : "s"} ${formatItemList(missing)}.`);
     if (key.conflicts.length)
-      problems.push(`Item${key.conflicts.length === 1 ? "" : "s"} ${formatItemList(key.conflicts)} appeared twice — used the last answer.`);
+      problems.push(`Item${key.conflicts.length === 1 ? "" : "s"} ${formatItemList(key.conflicts)} appeared twice. Used the last answer.`);
     if (itemCount > 0 && key.letters.length !== itemCount)
       problems.push(`The file has ${key.letters.length} items but the exam is set to ${itemCount}.`);
     return { letters: key.letters, notes: [key.format === "numbered" ? "Read the numbered answers." : "Read the answers in order."], problems };
@@ -160,7 +160,7 @@ export default function AnswerKeyUpload({
             <p>
               Filled <span className="font-semibold">{summary.found}</span> answer{summary.found === 1 ? "" : "s"} from{" "}
               <span className="font-semibold">{summary.fileName}</span>. {summary.notes.join(" ")} They&apos;re{" "}
-              <span className="font-semibold">not saved yet</span> — check the ovals, then click Save answer key.
+              <span className="font-semibold">not saved yet</span>. Check the ovals, then click Save answer key.
             </p>
             <button
               type="button"

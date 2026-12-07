@@ -61,10 +61,10 @@ export default async function ManualAttendancePage({
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
       <div className="mx-auto max-w-4xl">
         <h1 className="font-display text-3xl font-semibold text-ink">
-          {classRow.name} — attendance
+          {classRow.name} · attendance
         </h1>
-        <p className="mt-1 text-ink/70">
-          Mark attendance manually for a date — useful when a student&apos;s QR
+        <p className="mt-1 text-muted">
+          Mark attendance manually for a date. Useful when a student&apos;s QR
           code won&apos;t scan. Tapping a status saves it immediately.
         </p>
 

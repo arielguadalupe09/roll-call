@@ -225,7 +225,7 @@ export default function SetupTab({
 
   return (
     <div className="mt-6 max-w-2xl">
-      <p className="text-ink/70">
+      <p className="text-muted">
         Set up grading the same way as the DHVSU class record&apos;s Info sheet. Grades follow the official
         computation: each score is transmuted, a missing score counts as 0, and a criterion with no items yet
         counts as 0. Assignments don&apos;t count toward the grade. The exported class record uses these same
@@ -384,7 +384,7 @@ export default function SetupTab({
             Use Prelims (3 grading periods)
           </span>
         </label>
-        <p className="mt-1 text-sm text-ink/60">
+        <p className="mt-1 text-sm text-muted">
           For schools that grade Prelims, Midterms, and Finals separately
           instead of just Midterm/Finals.
         </p>
@@ -414,7 +414,7 @@ export default function SetupTab({
             />
           </FormField>
         </div>
-        <p className="mt-2 text-sm text-ink/60">
+        <p className="mt-2 text-sm text-muted">
           {usePrelims
             ? "Class dates (attendance) on or before the Prelims date count toward Prelims; after it up to the Midterm date toward Midterm; anything later toward Finals."
             : "Class dates (attendance) on or before this date count toward Midterm; later dates count toward Finals."}
@@ -442,7 +442,7 @@ export default function SetupTab({
         </FormField>
 
         {attPreset === "dhvsu" ? (
-          <p className="mt-2 text-sm text-ink/60">
+          <p className="mt-2 text-sm text-muted">
             Present 5, Late 3, Excused 2, Absent 0 points per class date, transmuted. A term with no class dates
             gets the lowest grade. Failure due to Absences at 20% (each late counts as 1/3 absence).
           </p>
@@ -529,7 +529,7 @@ export default function SetupTab({
         <p className="text-xs text-muted">
           Record card layout
         </p>
-        <p className="mt-1 text-sm text-ink/60">
+        <p className="mt-1 text-sm text-muted">
           Choose which sections print, their order, and a custom title for
           each on this class&apos;s Student Individual Record Card.
         </p>
@@ -545,7 +545,7 @@ export default function SetupTab({
                   onClick={() => setOrder((prev) => moveSection(prev, key, "up"))}
                   disabled={index === 0}
                   aria-label={`Move ${sectionPlaceholder(key)} up`}
-                  className="text-ink/50 hover:text-ink disabled:opacity-25"
+                  className="text-muted hover:text-ink disabled:opacity-25"
                 >
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path
@@ -562,7 +562,7 @@ export default function SetupTab({
                   onClick={() => setOrder((prev) => moveSection(prev, key, "down"))}
                   disabled={index === order.length - 1}
                   aria-label={`Move ${sectionPlaceholder(key)} down`}
-                  className="text-ink/50 hover:text-ink disabled:opacity-25"
+                  className="text-muted hover:text-ink disabled:opacity-25"
                 >
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path

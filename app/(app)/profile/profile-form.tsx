@@ -74,7 +74,7 @@ export default function ProfileForm({
             Default new classes to 3 grading periods (Prelims)
           </span>
         </label>
-        <p className="mt-1 text-sm text-ink/60">
+        <p className="mt-1 text-sm text-muted">
           Applies to classes you create from now on. Each class still has its
           own switch in Gradebook &rarr; Setup.
         </p>
@@ -83,7 +83,7 @@ export default function ProfileForm({
           <input type="checkbox" checked={weeklyDigest} onChange={(e) => setWeeklyDigest(e.target.checked)} />
           <span className="text-sm font-medium text-ink">Weekly summary email</span>
         </label>
-        <p className="mt-1 text-sm text-ink/60">
+        <p className="mt-1 text-sm text-muted">
           Every Monday morning: last week&apos;s attendance per class, students at or near FA, and excuse letters
           waiting for you.
         </p>

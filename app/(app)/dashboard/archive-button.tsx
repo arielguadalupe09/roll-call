@@ -49,7 +49,7 @@ export default function ArchiveButton({
   async function handleClick() {
     if (!archived) {
       const confirmed = await confirm(
-        `Archive "${name}"? It'll be hidden from your dashboard and sidebar — you can unarchive it anytime.`,
+        `Archive "${name}"? It'll be hidden from your dashboard and sidebar. You can unarchive it anytime.`,
         { confirmLabel: "Archive" },
       );
       if (!confirmed) return;

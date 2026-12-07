@@ -253,7 +253,7 @@ export default function LecturesClient({
 
   const modeButtonClass = (m: Mode) =>
     `rounded-lg border px-3 py-1.5 text-sm transition ${
-      mode === m ? "border-gold bg-gold text-navy" : "border-line text-ink/70 hover:border-gold"
+      mode === m ? "border-gold bg-gold text-navy" : "border-line text-muted hover:border-gold"
     }`;
 
   return (
@@ -328,7 +328,7 @@ export default function LecturesClient({
             {file ? (
               <div>
                 <p className="text-sm font-medium text-ink">{file.name}</p>
-                <p className="text-xs text-ink/50">{formatFileSize(file.size)}</p>
+                <p className="text-xs text-muted">{formatFileSize(file.size)}</p>
                 <Button
                   variant="danger"
                   size="sm"
@@ -343,7 +343,7 @@ export default function LecturesClient({
                 </Button>
               </div>
             ) : (
-              <p className="text-sm text-ink/60">
+              <p className="text-sm text-muted">
                 Drag a video here, or <span className="text-slate underline underline-offset-2">browse</span>
               </p>
             )}
@@ -400,14 +400,14 @@ export default function LecturesClient({
                 Discard and re-record
               </Button>
             )}
-            <p className="text-xs text-ink/50">
+            <p className="text-xs text-muted">
               Requires a modern browser (HTTPS or localhost). Recording auto-stops at{" "}
               {formatRecordingSeconds(RECORDING_CAP_SECONDS)}.
             </p>
           </div>
         )}
 
-        <p className="text-xs text-ink/50">
+        <p className="text-xs text-muted">
           Uploads and recordings work best for short clips. For longer lectures, use a link to YouTube
           or another host instead.
         </p>
@@ -429,7 +429,7 @@ export default function LecturesClient({
                 {lecture.description && (
                   <p className="mt-1 whitespace-pre-wrap text-ink/80">{lecture.description}</p>
                 )}
-                <p className="mt-2 font-mono text-xs text-ink/50">
+                <p className="mt-2 font-mono text-xs text-muted">
                   {new Date(lecture.created_at).toLocaleString()}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -458,7 +458,7 @@ export default function LecturesClient({
             </div>
           </li>
         ))}
-        {lectures.length === 0 && <p className="text-ink/60">No lectures posted yet.</p>}
+        {lectures.length === 0 && <p className="text-muted">No lectures posted yet.</p>}
       </ul>
     </div>
   );

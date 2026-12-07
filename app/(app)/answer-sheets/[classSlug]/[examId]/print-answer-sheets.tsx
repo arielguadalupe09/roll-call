@@ -42,7 +42,7 @@ export default function PrintAnswerSheets({
     return (
       <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
         <h1 className="font-display text-2xl font-semibold text-ink">Answer sheets</h1>
-        <p className="mt-2 text-sm text-ink/70">
+        <p className="mt-2 text-sm text-muted">
           {itemCount
             ? `Bubble sheets fit up to ${MAX_SHEET_ITEMS} items; this exam has ${itemCount}.`
             : "Set the number of items (and the answer key) first, in Gradebook → Major Exam → Item analysis."}
@@ -76,8 +76,8 @@ export default function PrintAnswerSheets({
           <Link href={backHref} className="text-sm text-muted hover:text-ink">
             ← Major Exam
           </Link>
-          <h1 className="mt-1 font-display text-2xl font-semibold text-ink">Answer sheets — {examLabel}</h1>
-          <p className="text-sm text-ink/60">
+          <h1 className="mt-1 font-display text-2xl font-semibold text-ink">Answer sheets · {examLabel}</h1>
+          <p className="text-sm text-muted">
             {classTitle} · {itemCount} items · one sheet per page. Print at 100% scale (no &ldquo;fit to page&rdquo;),
             then scan the shaded sheets with your phone.
           </p>
@@ -93,7 +93,7 @@ export default function PrintAnswerSheets({
           </label>
           {who === "key" && (
             <p className="text-xs text-muted">
-              Shade the correct answer for every item on this sheet, then scan it first — the scanner saves it as the
+              Shade the correct answer for every item on this sheet, then scan it first. The scanner saves it as the
               answer key and checks every student&apos;s sheet against it.
             </p>
           )}
@@ -143,11 +143,11 @@ export default function PrintAnswerSheets({
           </Button>
         </div>
         {optionCount === 4 && exam.answer_key?.includes("E") && (
-          <p className="text-sm text-danger">The answer key uses E — print A–E sheets.</p>
+          <p className="text-sm text-danger">The answer key uses E. Print A–E sheets.</p>
         )}
         {who === "key" && (
           <p className="text-xs text-muted">
-            Shade the correct answer for every item on this sheet, then scan it first — the scanner saves it as the
+            Shade the correct answer for every item on this sheet, then scan it first. The scanner saves it as the
             answer key and checks every student&apos;s sheet against it.
           </p>
         )}

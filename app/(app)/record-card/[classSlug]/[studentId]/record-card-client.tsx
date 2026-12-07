@@ -86,9 +86,9 @@ export default function RecordCardClient({
       <div className="no-print mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 pb-6">
         <div>
           <h1 className="font-display text-2xl font-semibold text-ink">
-            {data.student.name} — Record card
+            {data.student.name} · Record card
           </h1>
-          <p className="text-ink/60">Grades and attendance, one page.</p>
+          <p className="text-muted">Grades and attendance, one page.</p>
         </div>
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-sm text-muted">

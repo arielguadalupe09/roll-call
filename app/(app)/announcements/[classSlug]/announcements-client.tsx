@@ -95,7 +95,7 @@ export default function AnnouncementsClient({
                   {a.title}
                 </p>
                 <p className="mt-1 whitespace-pre-wrap text-ink/80">{a.body}</p>
-                <p className="mt-2 font-mono text-xs text-ink/50">
+                <p className="mt-2 font-mono text-xs text-muted">
                   {new Date(a.created_at).toLocaleString()}
                 </p>
               </div>
@@ -106,7 +106,7 @@ export default function AnnouncementsClient({
           </li>
         ))}
         {announcements.length === 0 && (
-          <p className="text-ink/60">No announcements yet.</p>
+          <p className="text-muted">No announcements yet.</p>
         )}
       </ul>
     </div>

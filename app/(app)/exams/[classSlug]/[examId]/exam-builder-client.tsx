@@ -316,7 +316,7 @@ export default function ExamBuilderClient({
       <div className="mb-6 flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4">
         <div>
           <p className="font-medium text-ink">Upload questions</p>
-          <p className="text-sm text-ink/60">
+          <p className="text-sm text-muted">
             Upload a .txt, .docx, or PDF with your questions -- add a separate answer key file too if your
             questions and answers live in different documents. We&apos;ll parse both and let you review
             before anything is added.
@@ -386,7 +386,7 @@ export default function ExamBuilderClient({
                         {q.options.map((o, oi) => (
                           <li
                             key={oi}
-                            className={`text-sm ${o.isCorrect ? "font-medium text-success-text" : "text-ink/70"}`}
+                            className={`text-sm ${o.isCorrect ? "font-medium text-success-text" : "text-muted"}`}
                           >
                             {o.isCorrect ? "✓ " : "· "}
                             {optionLetter(oi)}. {o.label}
@@ -394,7 +394,7 @@ export default function ExamBuilderClient({
                         ))}
                       </ul>
                     ) : q.type === "essay" || q.type === "file_upload" ? (
-                      <p className="mt-2 text-sm text-ink/60">Manually graded -- no fixed answer.</p>
+                      <p className="mt-2 text-sm text-muted">Manually graded -- no fixed answer.</p>
                     ) : (
                       <p className="mt-2 text-sm text-success-text">
                         Correct: {q.correctAnswer?.split("|").join(" / ")}
@@ -501,14 +501,14 @@ export default function ExamBuilderClient({
         )}
 
         {type === "essay" && (
-          <p className="text-sm text-ink/60">
+          <p className="text-sm text-muted">
             No correct answer needed -- you&apos;ll grade each student&apos;s response manually after they
             submit.
           </p>
         )}
 
         {type === "file_upload" && (
-          <p className="text-sm text-ink/60">
+          <p className="text-sm text-muted">
             No correct answer needed -- the student attaches a file (report, photo, code) and you&apos;ll
             grade it manually after they submit.
           </p>
@@ -536,7 +536,7 @@ export default function ExamBuilderClient({
                     {(optionsByQuestion[q.id] ?? []).map((o, oi) => (
                       <li
                         key={o.id}
-                        className={`text-sm ${o.is_correct ? "font-medium text-success-text" : "text-ink/70"}`}
+                        className={`text-sm ${o.is_correct ? "font-medium text-success-text" : "text-muted"}`}
                       >
                         {o.is_correct ? "✓ " : "· "}
                         {optionLetter(oi)}. {o.label}
@@ -544,7 +544,7 @@ export default function ExamBuilderClient({
                     ))}
                   </ul>
                 ) : q.type === "essay" || q.type === "file_upload" ? (
-                  <p className="mt-2 text-sm text-ink/60">Manually graded -- no fixed answer.</p>
+                  <p className="mt-2 text-sm text-muted">Manually graded -- no fixed answer.</p>
                 ) : (
                   <p className="mt-2 text-sm text-success-text">
                     Correct: {q.correct_answer?.split("|").join(" / ")}
@@ -557,7 +557,7 @@ export default function ExamBuilderClient({
             </div>
           </li>
         ))}
-        {questions.length === 0 && <p className="text-ink/60">No questions yet.</p>}
+        {questions.length === 0 && <p className="text-muted">No questions yet.</p>}
       </ul>
     </div>
   );

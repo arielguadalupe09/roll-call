@@ -106,7 +106,7 @@ export function DesktopNotificationToggle() {
           <button
             type="button"
             onClick={turnOn}
-            className="shrink-0 rounded-md bg-slate px-2.5 py-1 text-xs font-medium text-card hover:brightness-110"
+            className="shrink-0 rounded-lg bg-navy px-2.5 py-1 text-xs font-medium text-card hover:brightness-110"
           >
             Turn on
           </button>

@@ -218,7 +218,7 @@ export default function Sidebar({
                 GAINS
               </p>
               <p className="mt-0.5 text-xs text-card/70">
-                Teacher portal
+                Teacher Portal
               </p>
             </div>
           </div>
@@ -282,7 +282,7 @@ export default function Sidebar({
                 className={mobileNavClass(isAdminActive)}
               >
                 <SidebarIcon name="admin" />
-                Teacher accounts
+                Teacher Accounts
               </Link>
             </>
           )}
@@ -396,7 +396,7 @@ export default function Sidebar({
         </div>
 
         {isAdmin && (
-          <RailButton icon="admin" label="Teacher accounts" href="/admin/teachers" active={isAdminActive} />
+          <RailButton icon="admin" label="Teacher Accounts" href="/admin/teachers" active={isAdminActive} />
         )}
 
         <RailButton icon="help" label="Help" href="/help" active={isHelpActive} />

@@ -110,7 +110,7 @@ export default function RecordCardBrandingForm({
       <h2 className="text-xl font-semibold text-ink">
         Record Card branding
       </h2>
-      <p className="mt-1 text-sm text-ink/60">
+      <p className="mt-1 text-sm text-muted">
         Shown on the letterhead of every printed Student Individual Record Card and exam paper.
       </p>
 
@@ -134,9 +134,9 @@ export default function RecordCardBrandingForm({
             accept="image/*"
             onChange={(e) => handleLogoChange("primary", e.target.files?.[0] ?? null)}
             disabled={uploading === "primary"}
-            className="text-sm text-ink/70 file:mr-3 file:rounded-sm file:border-0 file:bg-slate file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-card file:transition hover:file:brightness-110 file:cursor-pointer"
+            className="text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-card file:transition hover:file:brightness-110 file:cursor-pointer"
           />
-          {uploading === "primary" && <span className="text-xs text-ink/60">Uploading...</span>}
+          {uploading === "primary" && <span className="text-xs text-muted">Uploading...</span>}
         </label>
       </div>
 
@@ -161,9 +161,9 @@ export default function RecordCardBrandingForm({
             accept="image/*"
             onChange={(e) => handleLogoChange("secondary", e.target.files?.[0] ?? null)}
             disabled={uploading === "secondary"}
-            className="text-sm text-ink/70 file:mr-3 file:rounded-sm file:border-0 file:bg-slate file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-card file:transition hover:file:brightness-110 file:cursor-pointer"
+            className="text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-card file:transition hover:file:brightness-110 file:cursor-pointer"
           />
-          {uploading === "secondary" && <span className="text-xs text-ink/60">Uploading...</span>}
+          {uploading === "secondary" && <span className="text-xs text-muted">Uploading...</span>}
         </label>
       </div>
 

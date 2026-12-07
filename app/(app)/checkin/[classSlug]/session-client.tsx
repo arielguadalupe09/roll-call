@@ -254,7 +254,7 @@ export default function SessionClient({
               {origin || "your GAINS link"}/student
             </span>{" "}
             using their personal QR code
-            {session.require_room_code ? " and the room code below." : " — no need to scan anything from this screen."}
+            {session.require_room_code ? " and the room code below." : ". No need to scan anything from this screen."}
           </p>
 
           {session.require_room_code && <RoomCodeDisplay token={session.token} />}
@@ -282,7 +282,7 @@ export default function SessionClient({
                 subtitle={`${checkedIn.length} student${checkedIn.length === 1 ? "" : "s"}`}
               >
                 {checkedIn.length === 0 ? (
-                  <p className="text-sm text-ink/60">No one yet.</p>
+                  <p className="text-sm text-muted">No one yet.</p>
                 ) : (
                   <ul className="flex flex-col gap-1.5">
                     {checkedIn.map((s) => (
@@ -299,7 +299,7 @@ export default function SessionClient({
                   subtitle={`${missing.length} remaining`}
                 >
                   {missing.length === 0 ? (
-                    <p className="text-sm text-ink/60">Everyone&apos;s in.</p>
+                    <p className="text-sm text-muted">Everyone&apos;s in.</p>
                   ) : (
                     <ul className="flex flex-col gap-1.5">
                       {missing.map((s) => (

@@ -349,7 +349,7 @@ export default function ItemAnalysisSection({
     );
     if (synced) {
       showToast(
-        `Saved ${dirtyIds.length} paper${dirtyIds.length === 1 ? "" : "s"} — ${
+        `Saved ${dirtyIds.length} paper${dirtyIds.length === 1 ? "" : "s"}. ${
           toUpsert.length === 1 ? "score" : "scores"
         } updated in Scores`,
       );
@@ -391,7 +391,7 @@ export default function ItemAnalysisSection({
         n={1}
         title="Set the answer key"
         done={keyReady}
-        doneText={keyReady ? `Answer key saved — ${itemCount} items` : undefined}
+        doneText={keyReady ? `Answer key saved. ${itemCount} items` : undefined}
       >
         {!editingKey ? (
           <div className="flex flex-col gap-3">
@@ -400,7 +400,7 @@ export default function ItemAnalysisSection({
             )}
             {!keyReady && itemCount != null && (
               <p className="text-sm text-ink">
-                {itemCount} items, no answer key — papers are checked by typing the items each student got wrong.
+                {itemCount} items, no answer key. Papers are checked by typing the items each student got wrong.
               </p>
             )}
             <div className="flex flex-wrap items-start gap-3">
@@ -488,7 +488,7 @@ export default function ItemAnalysisSection({
             ) : keyEntry === "type" ? (
               <>
                 <p className="text-xs text-muted">
-                  Click item 1 and type the letters — it moves to the next item by itself. You can also paste the whole
+                  Click item 1 and type the letters. It moves to the next item by itself. You can also paste the whole
                   key into item 1.
                 </p>
                 <AnswerKeyGrid
@@ -527,7 +527,7 @@ export default function ItemAnalysisSection({
               {bubbleCount > 0 && (
                 <span className={`text-sm ${keyAnswered < bubbleCount ? "text-danger" : "text-success-text"}`}>
                   {keyAnswered < bubbleCount
-                    ? `${keyAnswered} of ${bubbleCount} filled — ${bubbleCount - keyAnswered} left (numbers in red)`
+                    ? `${keyAnswered} of ${bubbleCount} filled. ${bubbleCount - keyAnswered} left (numbers in red)`
                     : `✓ All ${bubbleCount} filled`}
                 </span>
               )}
@@ -548,7 +548,7 @@ export default function ItemAnalysisSection({
         )}
         {itemCount != null && answerKey != null && answerKey.length !== itemCount && (
           <p className="text-sm text-danger">
-            The answer key has {answerKey.length} answers but the exam has {itemCount} items — edit it and save.
+            The answer key has {answerKey.length} answers but the exam has {itemCount} items. Edit it and save.
           </p>
         )}
       </Step>
@@ -698,8 +698,8 @@ export default function ItemAnalysisSection({
           <section>
             <h4 className="text-base font-semibold text-ink">Students below passing</h4>
             <p className="text-xs text-muted">
-              Exam grade below {PASSING_GRADE}. &ldquo;Missed easy items&rdquo; are items most of the class got right —
-              worth a one-on-one.
+              Exam grade below {PASSING_GRADE}. &ldquo;Missed easy items&rdquo; are items most of the class got right.
+              Worth a one-on-one.
             </p>
             {struggling.length === 0 ? (
               <p className="mt-2 text-sm text-success-text">✓ No one is below passing on this exam.</p>
@@ -760,7 +760,7 @@ export default function ItemAnalysisSection({
             <span>
               <span className="block text-base font-semibold text-ink">Detailed item analysis</span>
               <span className="block text-xs text-muted">
-                Difficulty, discrimination and reliability for each item — for reviewing the test itself.
+                Difficulty, discrimination and reliability for each item. For reviewing the test itself.
               </span>
             </span>
             <span className="text-xs font-medium text-navy">{showDetails ? "Hide" : "Show"}</span>

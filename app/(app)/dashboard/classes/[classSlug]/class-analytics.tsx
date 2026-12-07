@@ -35,9 +35,9 @@ export default function ClassAnalytics({
           <div className="mt-4 flex items-center gap-3">
             <StatusRing rate={stats.attendanceRate} />
             <div>
-              <p className="text-sm text-ink/70">Average attendance</p>
+              <p className="text-sm text-muted">Average attendance</p>
               {trend && (
-                <p className="mt-0.5 font-mono text-xs text-ink/50">
+                <p className="mt-0.5 font-mono text-xs text-muted">
                   {Math.round(trend.previous * 100)}% → {Math.round(trend.current * 100)}% this week
                 </p>
               )}

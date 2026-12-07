@@ -90,7 +90,7 @@ export default async function ExamPreviewPage({
             Preview -- exactly what students will see, plus the answer key
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-ink">{examRow.title}</h1>
-          <p className="mt-1 text-ink/60">
+          <p className="mt-1 text-muted">
             {EXAM_KIND_LABEL[examRow.kind]} ·{" "}
             {examRow.published ? "Published" : "Draft"} · {examRow.period} ·{" "}
             {examRow.duration_minutes != null ? `${examRow.duration_minutes} min · ` : ""}
@@ -112,7 +112,7 @@ export default async function ExamPreviewPage({
                     {(optionsByQuestion.get(q.id) ?? []).map((o, oi) => (
                       <li
                         key={o.id}
-                        className={`text-sm ${o.is_correct ? "font-medium text-success-text" : "text-ink/70"}`}
+                        className={`text-sm ${o.is_correct ? "font-medium text-success-text" : "text-muted"}`}
                       >
                         {o.is_correct ? "✓ " : "· "}
                         {optionLetter(oi)}. {o.label}
@@ -120,7 +120,7 @@ export default async function ExamPreviewPage({
                     ))}
                   </ul>
                 ) : q.type === "essay" || q.type === "file_upload" ? (
-                  <p className="mt-3 text-sm text-ink/60">Manually graded -- no fixed answer.</p>
+                  <p className="mt-3 text-sm text-muted">Manually graded -- no fixed answer.</p>
                 ) : (
                   <p className="mt-3 text-sm text-success-text">
                     Correct: {q.correct_answer?.split("|").join(" / ")}
@@ -129,7 +129,7 @@ export default async function ExamPreviewPage({
               </li>
             ))}
             {questionList.length === 0 && (
-              <p className="text-ink/60">No questions yet -- nothing to preview.</p>
+              <p className="text-muted">No questions yet -- nothing to preview.</p>
             )}
           </ol>
         </div>

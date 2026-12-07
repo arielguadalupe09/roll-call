@@ -328,13 +328,13 @@ export default function ScanAnswerSheets({
     o.fillStyle = "#22c55e";
     o.fillRect(0, 0, w * progress, 8);
     if (stableRef.current < STABLE_FRAMES) {
-      setStatus(stableRef.current ? "Sheet found — hold still…" : "Sheet found — hold steady…");
+      setStatus(stableRef.current ? "Sheet found. Hold still…" : "Sheet found. Hold steady…");
       return scheduleDetect();
     }
 
     pausedRef.current = true;
     stableRef.current = 0;
-    setStatus("Reading — keep still…");
+    setStatus("Reading. Keep still…");
     // Reuse this frame's confirmed corners if the full-size pass misses them.
     const hint = corners.map((c) => ({ x: c.x / s, y: c.y / s }));
     void captureSteady(v, hint).then((ok) => {
@@ -417,7 +417,7 @@ export default function ScanAnswerSheets({
     const detected = findSheetCorners(small);
     const found = detected ?? hint?.map((c) => ({ x: c.x * scale, y: c.y * scale })) ?? null;
     if (!found) {
-      setStatus("Couldn't find the 4 corner squares — try again with the whole sheet in view.");
+      setStatus("Couldn't find the 4 corner squares. Try again with the whole sheet in view.");
       return false;
     }
     const single = readSheet(
@@ -427,7 +427,7 @@ export default function ScanAnswerSheets({
     );
     const read = single && mergeReads([single, ...extraReads]);
     if (!read) {
-      setStatus("Couldn't tell which way up the sheet is — keep the top bar and all corners in view.");
+      setStatus("Couldn't tell which way up the sheet is. Keep the top bar and all corners in view.");
       return false;
     }
 
@@ -451,9 +451,9 @@ export default function ScanAnswerSheets({
 
     let studentId = "";
     let isKey = false;
-    let qrNote: string | null = "No QR code read — choose the student.";
+    let qrNote: string | null = "No QR code read. Choose the student.";
     const parsed = qr ? parseSheetQr(qr.data) : null;
-    if (qr && !parsed) qrNote = "That QR code isn't from a GAINS answer sheet — choose the student.";
+    if (qr && !parsed) qrNote = "That QR code isn't from a GAINS answer sheet. Choose the student.";
     if (parsed?.kind === "key") {
       isKey = true;
       qrNote =
@@ -469,13 +469,13 @@ export default function ScanAnswerSheets({
       // itself: the student stays unpicked until the teacher chooses.
       if (parsed.majorExamId !== exam.id)
         qrNote = "This sheet was printed for a different exam (maybe another subject)! Choose the student only if it really belongs here.";
-      else if (!student) qrNote = `Code ${parsed.studentCode} isn't in this class — choose the student.`;
+      else if (!student) qrNote = `Code ${parsed.studentCode} isn't in this class. Choose the student.`;
       else qrNote = null;
       if (student && parsed.majorExamId === exam.id) studentId = student.id;
     }
     if (!isKey && !key) {
       qrNote =
-        "There's no answer key yet — scan your shaded answer-key sheet first. If this IS the key, choose “Answer key” below.";
+        "There's no answer key yet. Scan your shaded answer-key sheet first. If this IS the key, choose “Answer key” below.";
     }
 
     // Draw the reading onto the photo so the teacher can check it at a glance.
@@ -541,7 +541,7 @@ export default function ScanAnswerSheets({
       qrNote,
       image: out.toDataURL("image/jpeg", 0.75),
     });
-    setStatus(isKey ? "Answer key read — check it, then save." : "Check the reading, then save.");
+    setStatus(isKey ? "Answer key read. Check it, then save." : "Check the reading, then save.");
     return true;
   }
 
@@ -557,7 +557,7 @@ export default function ScanAnswerSheets({
       pausedRef.current = true;
       if (!processCanvas(canvas)) {
         pausedRef.current = false;
-        showToast("Couldn't read that photo — get all 4 corner squares in, flat and well lit.");
+        showToast("Couldn't read that photo. Get all 4 corner squares in, flat and well lit.");
         if (streamRef.current) scheduleDetect();
       }
     } catch {
@@ -624,7 +624,7 @@ export default function ScanAnswerSheets({
       }),
     );
     const name = studentById.get(capture.studentId)?.name ?? "Student";
-    if (!syncError) showToast(`Saved ${name} — ${itemCount - wrong.length} / ${itemCount}, recorded in Scores`);
+    if (!syncError) showToast(`Saved ${name}. ${itemCount - wrong.length} / ${itemCount}, recorded in Scores`);
     resume();
   }
 
@@ -670,8 +670,8 @@ export default function ScanAnswerSheets({
     }
     showToast(
       rescoreFailed
-        ? "Answer key saved, but re-scoring the scanned papers failed — save the key again."
-        : `Answer key saved${rescored.length ? ` — ${rescored.length} scanned paper${rescored.length === 1 ? "" : "s"} re-scored` : ""}. Now scan the students' sheets.`,
+        ? "Answer key saved, but re-scoring the scanned papers failed. Save the key again."
+        : `Answer key saved${rescored.length ? `. ${rescored.length} scanned paper${rescored.length === 1 ? "" : "s"} re-scored` : ""}. Now scan the students' sheets.`,
     );
     resume();
   }
@@ -700,7 +700,7 @@ export default function ScanAnswerSheets({
     return (
       <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
         <h1 className="font-display text-2xl font-semibold text-ink">Scan answer sheets</h1>
-        <p className="mt-2 text-sm text-ink/70">
+        <p className="mt-2 text-sm text-muted">
           {!itemCount
             ? "Set the number of items first, in Gradebook → Major Exam → Item analysis."
             : `Bubble sheets fit up to ${MAX_SHEET_ITEMS} items; this exam has ${itemCount}.`}
@@ -723,15 +723,15 @@ export default function ScanAnswerSheets({
         <Link href={backHref} className="text-sm text-muted hover:text-ink">
           ← Major Exam
         </Link>
-        <h1 className="mt-1 font-display text-2xl font-semibold text-ink">Scan — {examLabel}</h1>
-        <p className="text-sm text-ink/60">
+        <h1 className="mt-1 font-display text-2xl font-semibold text-ink">Scan · {examLabel}</h1>
+        <p className="text-sm text-muted">
           {className} · {itemCount} items · {rows.length} / {students.length} papers scanned
         </p>
       </div>
 
       {!key && !capture && (
         <div className="rounded-[14px] border border-warning/50 bg-warning/10 px-4 py-3 text-sm text-ink">
-          <p className="font-semibold">Step 1 — set your answer key</p>
+          <p className="font-semibold">Step 1: Set your answer key</p>
           <p className="mt-1 text-ink/80">
             Either tap the correct ovals on screen, or shade the printed <strong>Answer key (teacher)</strong> sheet
             (Print sheets → Sheets for → Answer key) and scan it first. Every student&apos;s sheet is then checked
@@ -821,7 +821,7 @@ export default function ScanAnswerSheets({
         </div>
         {!cameraOn && (
           <div className="rounded-[14px] border border-dashed border-line bg-card px-4 py-8 text-center">
-            <p className="text-sm text-ink/70">
+            <p className="text-sm text-muted">
               Lay the sheet flat in good light and hold your phone straight above it. The sheet is captured
               automatically once all 4 corner squares are in view.
             </p>
@@ -880,20 +880,20 @@ export default function ScanAnswerSheets({
               <option value={KEY_CHOICE}>★ Answer key (teacher&apos;s sheet)</option>
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} ({s.code}){saved.has(s.id) ? " — scanned" : ""}
+                  {s.name} ({s.code}){saved.has(s.id) ? " · scanned" : ""}
                 </option>
               ))}
             </Select>
           </label>
           {capture.qrNote && <p className="text-sm text-danger">{capture.qrNote}</p>}
           {capture.isKey && key && (
-            <p className="text-sm text-ink/70">
+            <p className="text-sm text-muted">
               Saving replaces the current answer key and re-scores the {rows.length} scanned paper
               {rows.length === 1 ? "" : "s"}.
             </p>
           )}
           {alreadySaved && !capture.isKey && (
-            <p className="text-sm text-ink/70">This student already has a scanned paper — saving replaces it.</p>
+            <p className="text-sm text-muted">This student already has a scanned paper. Saving replaces it.</p>
           )}
 
           {tally && (
@@ -906,13 +906,13 @@ export default function ScanAnswerSheets({
           )}
           {capture.isKey && keyBlanks.length > 0 && (
             <p className="text-sm text-danger">
-              Items {formatItemList(keyBlanks)} have no single shaded answer — tap each one to set it before saving the
+              Items {formatItemList(keyBlanks)} have no single shaded answer. Tap each one to set it before saving the
               key.
             </p>
           )}
           {!capture.isKey && flagged.length > 0 && (
             <p className="text-sm text-warning">
-              Check items {formatItemList(flagged)} — blank or more than one circle shaded (counted wrong).
+              Check items {formatItemList(flagged)}. Blank or more than one circle shaded (counted wrong).
             </p>
           )}
 

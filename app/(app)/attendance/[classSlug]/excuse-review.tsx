@@ -67,12 +67,12 @@ export default function ExcuseReview({ classId, excuses }: { classId: string; ex
       >
         {error && <p className="mb-2 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
         {excuses.length === 0 ? (
-          <p className="text-sm text-ink/60">
+          <p className="text-sm text-muted">
             Students can send an excuse for an absent day from the student portal (Attendance history → Send excuse),
             with a letter or medical certificate. They show up here for you to approve, which marks the day Excused.
           </p>
         ) : (
-          pending.length === 0 && <p className="text-sm text-ink/60">No excuses waiting for review.</p>
+          pending.length === 0 && <p className="text-sm text-muted">No excuses waiting for review.</p>
         )}
         <ul className="flex flex-col divide-y divide-line">
           {pending.map((e) => (

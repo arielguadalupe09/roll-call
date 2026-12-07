@@ -126,7 +126,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         summary: "Students mark themselves present from their phones.",
         video: { file: "attendance-and-qr", length: "1:47", start: 17 },
         steps: [
-          "Open the class, then choose **Attendance → Self Check-in** in the top menu.",
+          "Open the class, then choose **Attendance → Self Check-In** in the top menu.",
           "Check the **Date** and click **Start session**.",
           "Students open the student portal on their phones and scan their card or enter their student number or code.",
           "Watch the count go up. Open **Not yet checked in** to see who is missing.",

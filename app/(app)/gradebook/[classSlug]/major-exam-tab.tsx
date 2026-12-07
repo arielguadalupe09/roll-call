@@ -118,7 +118,7 @@ function ExamSection({
       return;
     }
     const saved = await saveMaxScore(value);
-    if (saved) showToast(exam ? `${label}: now out of ${value} points` : `${label} is ready — enter scores or scan papers.`);
+    if (saved) showToast(exam ? `${label}: now out of ${value} points` : `${label} is ready. Enter scores or scan papers.`);
   }
 
   async function saveMaxScore(value: number): Promise<MajorExam | null> {
@@ -159,10 +159,10 @@ function ExamSection({
       filled += 1;
     }
     if (filled === 0) {
-      showToast(`Nothing to copy — every student already has the same score as the ${source.label.toLowerCase()}.`);
+      showToast(`Nothing to copy. Every student already has the same score as the ${source.label.toLowerCase()}.`);
       return;
     }
-    let message = `Copied ${filled} score${filled === 1 ? "" : "s"} from the ${source.label.toLowerCase()} — review, then Save all.`;
+    let message = `Copied ${filled} score${filled === 1 ? "" : "s"} from the ${source.label.toLowerCase()}. Review, then Save all.`;
     if (replaced > 0) message += ` ${replaced} existing score${replaced === 1 ? " was" : "s were"} replaced (not saved yet).`;
     if (source.maxScore !== targetMax)
       message += ` Note: that exam is out of ${source.maxScore}, this one out of ${targetMax}.`;
@@ -466,7 +466,7 @@ export default function MajorExamTab({
                 active ? "border-navy bg-card shadow-sm" : "border-line bg-card hover:border-slate"
               }`}
             >
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+              <span className="text-xs font-semibold text-muted">
                 {PERIOD_TITLE[s.period]}
               </span>
               <span className="text-base font-semibold text-ink">{KIND_TITLE[s.kind]}</span>

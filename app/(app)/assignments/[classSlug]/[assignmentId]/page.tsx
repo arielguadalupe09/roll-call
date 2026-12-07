@@ -68,10 +68,10 @@ export default async function AssignmentRosterPage({
           ← Back to assignments
         </Button>
         <h1 className="mt-2 font-display text-3xl font-semibold text-ink">
-          {classRow.name} — {(assignment as Assignment).title}
+          {classRow.name} · {(assignment as Assignment).title}
         </h1>
         {assignment.description && (
-          <p className="mt-1 text-ink/70">{assignment.description}</p>
+          <p className="mt-1 text-muted">{assignment.description}</p>
         )}
 
         <SubmissionRoster

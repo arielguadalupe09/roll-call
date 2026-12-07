@@ -144,7 +144,7 @@ export default function ShareAnswerKey({ exam, answerKey }: { exam: MajorExam; a
     if (done > 0) {
       showToast(
         `Answer key set in ${done} class${done === 1 ? "" : "es"}` +
-          (rescored ? ` — ${rescored} paper${rescored === 1 ? "" : "s"} re-scored.` : "."),
+          (rescored ? `. ${rescored} paper${rescored === 1 ? "" : "s"} re-scored.` : "."),
       );
       setTargets(
         targets.map((t) => (updated.has(t.id) ? { ...t, existingKey: answerKey, hasExam: true } : t)),
@@ -188,7 +188,7 @@ export default function ShareAnswerKey({ exam, answerKey }: { exam: MajorExam; a
         <>
           {!targets.some((t) => t.reason) && (
             <p className="mt-3 text-xs text-muted">
-              No class looks like the same subject (by Subject, course code or the first word of the name) — tick the
+              No class looks like the same subject (by Subject, course code or the first word of the name). Tick the
               ones that take this exam.
             </p>
           )}
@@ -198,10 +198,10 @@ export default function ShareAnswerKey({ exam, answerKey }: { exam: MajorExam; a
               const status = same
                 ? "✓ Already has this key"
                 : t.existingKey
-                  ? `Has a different key${t.papers ? ` — ${t.papers} scanned paper${t.papers === 1 ? "" : "s"} will be re-scored` : ""}`
+                  ? `Has a different key${t.papers ? `. ${t.papers} scanned paper${t.papers === 1 ? "" : "s"} will be re-scored` : ""}`
                   : t.hasExam
                     ? "No key yet"
-                    : `Exam not set up yet — will be set up out of ${exam.max_score} points`;
+                    : `Exam not set up yet. Will be set up out of ${exam.max_score} points`;
               return (
                 <li key={t.id}>
                   <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5 hover:bg-slate-light/60">

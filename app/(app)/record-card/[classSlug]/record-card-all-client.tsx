@@ -136,9 +136,9 @@ export default function RecordCardAllClient({
       <div className="no-print mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 pb-6">
         <div>
           <h1 className="font-display text-2xl font-semibold text-ink">
-            {classRow.name} — Record cards
+            {classRow.name} · Record cards
           </h1>
-          <p className="text-ink/60">
+          <p className="text-muted">
             {allData.length} student{allData.length === 1 ? "" : "s"}, 1 page each.
           </p>
         </div>
@@ -176,7 +176,7 @@ export default function RecordCardAllClient({
             <p className="text-xs text-muted">
               Jump to a student
             </p>
-            <label className="flex items-center gap-2 text-sm text-ink/70">
+            <label className="flex items-center gap-2 text-sm text-muted">
               <input
                 type="checkbox"
                 checked={selected.size === allData.length}
@@ -185,9 +185,9 @@ export default function RecordCardAllClient({
               Select all
             </label>
           </div>
-          <p className="mt-1 text-sm text-ink/60">
+          <p className="mt-1 text-sm text-muted">
             Check students to limit &quot;Save PDF&quot; and &quot;Print&quot;
-            to just them — leave none checked to include everyone.
+            to just them. Leave none checked to include everyone.
           </p>
           <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
             {allData.map((d) => (
@@ -212,7 +212,7 @@ export default function RecordCardAllClient({
 
       <div id="record-card-print" className="mx-auto max-w-4xl bg-white p-6 text-black">
         {allData.length === 0 ? (
-          <p className="text-center text-ink/60">No students in this class yet.</p>
+          <p className="text-center text-muted">No students in this class yet.</p>
         ) : (
           allData.map((data, i) => (
             <div

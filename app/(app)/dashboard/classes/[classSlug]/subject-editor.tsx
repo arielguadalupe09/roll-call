@@ -72,7 +72,7 @@ export default function SubjectEditor({
   return (
     <div className="mt-2">
       {subject ? (
-        <p className="text-sm text-ink/70">
+        <p className="text-sm text-muted">
           Subject: <span className="font-medium text-ink">{subject}</span>{" "}
           <button
             onClick={() => setEditing(true)}

@@ -42,10 +42,10 @@ export default async function WatchPage({
     <div className="min-h-screen bg-paper px-4 py-10">
       <div className="mx-auto max-w-2xl">
         <h1 className="font-display text-3xl font-semibold text-ink">{classRow.name}</h1>
-        <p className="mt-1 text-ink/60">Video lectures</p>
+        <p className="mt-1 text-muted">Video lectures</p>
 
         {withUrls.length === 0 && (
-          <p className="mt-8 text-ink/60">No lectures have been posted for this class yet.</p>
+          <p className="mt-8 text-muted">No lectures have been posted for this class yet.</p>
         )}
 
         <ul className="mt-6 flex flex-col gap-6">
@@ -66,7 +66,7 @@ export default async function WatchPage({
                   size="sm"
                   className="mt-3"
                 >
-                  Watch on external site →
+                  Watch on external site
                 </Button>
               ) : null}
             </li>

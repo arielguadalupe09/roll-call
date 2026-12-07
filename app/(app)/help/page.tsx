@@ -25,7 +25,7 @@ export default function HelpPage() {
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
       <div className="mx-auto max-w-4xl">
         <PageHeader title="Help" />
-        <p className="mt-1 text-ink/70">
+        <p className="mt-1 text-muted">
           Step-by-step guides with short videos. New here? Follow “Getting started” from top to bottom.
         </p>
 
@@ -70,7 +70,7 @@ export default function HelpPage() {
                     />
                     {t.video && (
                       <details className="group mb-4">
-                        <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg bg-slate px-3 py-1.5 text-xs font-medium text-card hover:brightness-110 [&::-webkit-details-marker]:hidden">
+                        <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg bg-navy px-3 py-1.5 text-xs font-medium text-card hover:brightness-110 [&::-webkit-details-marker]:hidden">
                           <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">
                             <path d="M1.5 0.5v9l8-4.5z" />
                           </svg>

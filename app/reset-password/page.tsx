@@ -85,12 +85,12 @@ export default function ResetPasswordPage() {
 
         {done && (
           <p className="mt-6 rounded-lg bg-success/10 px-3 py-2 text-center text-sm text-success-text">
-            Password updated — redirecting to your dashboard…
+            Password updated. Redirecting to your dashboard…
           </p>
         )}
 
         {!done && !ready && (
-          <p className="mt-6 text-center text-sm text-ink/60">
+          <p className="mt-6 text-center text-sm text-muted">
             Open this page from the reset link in your email to continue.
           </p>
         )}
@@ -112,7 +112,7 @@ export default function ResetPasswordPage() {
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-ink/50 hover:text-ink"
+                  className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted hover:text-ink"
                 >
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path

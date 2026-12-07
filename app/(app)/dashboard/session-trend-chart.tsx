@@ -19,13 +19,14 @@ const GRIDLINES = [0, 25, 50, 100];
 // under their bars.
 const COLUMN_MAX = "max-w-12";
 
-// Same navy/gold duotone as TIER_BG (lib/chart-tiers.ts), as bars (rounded tops, near-square base) with
-// a vertical gradient: full tone at the baseline, fading lighter toward the
-// cap. Literal class names so Tailwind's scanner generates them.
+// Same navy/gold duotone as TIER_BG (lib/chart-tiers.ts), as bars (rounded
+// tops, near-square base) in solid fills: a gradient fading toward the cap
+// made tall bars look shorter. Literal class names so Tailwind's scanner
+// generates them.
 const BAR_FILL: Record<Tier, string> = {
-  good: "bg-linear-to-t from-chart-good to-slate",
-  warning: "bg-linear-to-t from-chart-warning to-slate",
-  critical: "bg-linear-to-t from-chart-critical to-gold/55",
+  good: "bg-chart-good",
+  warning: "bg-chart-warning",
+  critical: "bg-chart-critical",
 };
 
 const BADGE: Record<Tier, string> = {
@@ -51,7 +52,7 @@ function tickIndices(count: number, maxTicks = 6): Set<number> {
 }
 
 /**
- * Per-session attendance as slim gradient bars (navy = meeting the 75%
+ * Per-session attendance as slim solid bars (navy = meeting the 75%
  * bar, gold = below it) on faint dashed gridlines, with the threshold as a
  * dashed gold line. One bar is always "active" -- the latest session by
  * default, or whichever the pointer/keyboard focus is on -- and carries a
@@ -97,7 +98,7 @@ export function SessionTrendChart({
 
   const header = (
     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-      {title ? <p className="text-sm font-medium text-ink/70">{title}</p> : <span />}
+      {title ? <p className="text-sm font-medium text-muted">{title}</p> : <span />}
       {series.length > 0 && <TierLegend />}
     </div>
   );
@@ -106,7 +107,7 @@ export function SessionTrendChart({
     return (
       <div>
         {header}
-        <p className="text-sm text-ink/60">No sessions recorded yet.</p>
+        <p className="text-sm text-muted">No sessions recorded yet.</p>
       </div>
     );
   }

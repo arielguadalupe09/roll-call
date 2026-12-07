@@ -583,7 +583,7 @@ export default function OverviewTab({
             return release ? (
               <span
                 key={p}
-                className="flex h-8 items-center gap-2 rounded-lg bg-slate px-3 text-sm font-medium text-card"
+                className="flex h-8 items-center gap-2 rounded-lg bg-navy px-3 text-sm font-medium text-card"
                 title={`Released ${new Date(release.released_at).toLocaleString()}`}
               >
                 <span className="flex h-4 w-4 items-center justify-center rounded-full bg-card text-slate" aria-hidden="true">
@@ -930,7 +930,7 @@ export default function OverviewTab({
                               className="inline-flex items-center gap-1.5 text-xs font-medium text-ink"
                               title={`Released ${new Date(own.released_at).toLocaleString()}${own.seenCount ? " · seen" : ""}${own.emailedCount ? " · emailed" : ""}`}
                             >
-                              <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-slate text-card" aria-hidden="true">
+                              <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-navy text-card" aria-hidden="true">
                                 <svg width="8" height="8" viewBox="0 0 16 16" fill="none">
                                   <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                                 </svg>
@@ -978,7 +978,7 @@ export default function OverviewTab({
           </TableBody>
         </Table>
         {!hasAnyColumns && (
-          <p className="mt-3 text-ink/60">
+          <p className="mt-3 text-muted">
             No quizzes, activities, recitations, or major exams recorded yet.
           </p>
         )}

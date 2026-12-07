@@ -17,7 +17,7 @@ function isUntimedKind(kind: ExamKind): boolean {
 }
 
 function publishedBadge(published: boolean) {
-  const color = published ? "bg-success/20 text-success-text" : "bg-ink/10 text-ink/60";
+  const color = published ? "bg-success/20 text-success-text" : "bg-ink/10 text-muted";
   return (
     <span className={`rounded-lg px-2 py-0.5 font-mono text-xs font-semibold ${color}`}>
       {published ? "Published" : "Draft"}
@@ -270,7 +270,7 @@ export default function OnlineExamPanel({
         </div>
       </form>
 
-      <p className="mt-3 text-sm text-ink/60">
+      <p className="mt-3 text-sm text-muted">
         A new exam starts as a draft with no questions. Add questions, then publish it so students can
         see and take it.
       </p>
@@ -293,7 +293,7 @@ export default function OnlineExamPanel({
                   {publishedBadge(exam.published)}
                 </div>
                 {exam.description && <p className="mt-1 text-ink/80">{exam.description}</p>}
-                <p className="mt-2 font-mono text-xs text-ink/50">
+                <p className="mt-2 font-mono text-xs text-muted">
                   {exam.duration_minutes != null ? `${exam.duration_minutes} min · ` : ""}
                   {exam.period}
                   {exam.available_from && ` · Opens ${new Date(exam.available_from).toLocaleString()}`}
@@ -301,13 +301,13 @@ export default function OnlineExamPanel({
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Button href={`/exams/${classSlug}/${exam.id}`} variant="secondary" size="sm">
-                    Edit questions →
+                    Edit questions
                   </Button>
                   <Button href={`/exams/${classSlug}/${exam.id}/preview`} variant="secondary" size="sm">
-                    Preview →
+                    Preview
                   </Button>
                   <Button href={`/exams/${classSlug}/${exam.id}/results`} variant="secondary" size="sm">
-                    View results →
+                    View results
                   </Button>
                 </div>
               </div>
@@ -322,7 +322,7 @@ export default function OnlineExamPanel({
             </div>
           </li>
         ))}
-        {exams.length === 0 && <p className="text-ink/60">No online {EXAM_KIND_LABEL[kind].toLowerCase()} yet.</p>}
+        {exams.length === 0 && <p className="text-muted">No online {EXAM_KIND_LABEL[kind].toLowerCase()} yet.</p>}
       </ul>
     </div>
   );

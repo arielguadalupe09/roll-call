@@ -628,7 +628,7 @@ export default function MessagesClient({
       <div className="mx-auto flex max-w-6xl items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-semibold text-ink">Messages</h1>
-          <p className="mt-1 text-ink/70">Communicate with fellow teachers.</p>
+          <p className="mt-1 text-muted">Communicate with fellow teachers.</p>
         </div>
         <div ref={pickerRef} className="relative shrink-0">
           <Button variant="highlight" onClick={() => setPickerOpen((v) => !v)}>
@@ -829,7 +829,7 @@ export default function MessagesClient({
 
               <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
                 {threadMessages.length === 0 && (
-                  <p className="py-6 text-center text-sm text-muted">No messages yet — say hello.</p>
+                  <p className="py-6 text-center text-sm text-muted">No messages yet. Say hello.</p>
                 )}
                 {groupByDate(threadMessages).map(([dateLabel, dayMessages]) => (
                   <div key={dateLabel}>

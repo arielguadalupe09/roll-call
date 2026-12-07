@@ -27,7 +27,7 @@ export default function ArchivedClasses({ classes }: { classes: ClassRow[] }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           onClick={() => setOpen((v) => !v)}
-          className="text-sm text-ink/60 underline underline-offset-2 hover:text-ink"
+          className="text-sm text-muted underline underline-offset-2 hover:text-ink"
         >
           {open ? "Hide" : "Show"} archived classes ({classes.length})
         </button>
@@ -53,7 +53,7 @@ export default function ArchivedClasses({ classes }: { classes: ClassRow[] }) {
           {shown.map((g) => (
             <section key={g.year ?? NONE}>
               <div className="mb-2 flex items-center gap-2">
-                <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-muted">
+                <span className="shrink-0 text-xs font-semibold text-muted">
                   {g.year ? `A.Y. ${g.year}` : "No academic year"}
                 </span>
                 <span className="h-px flex-1 bg-line" aria-hidden="true" />
@@ -68,14 +68,14 @@ export default function ArchivedClasses({ classes }: { classes: ClassRow[] }) {
                     className="flex flex-col gap-2 rounded-[14px] bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
-                      <span className="text-lg font-semibold text-ink/70">{c.name}</span>
-                      <p className="mt-0.5 text-sm text-ink/50">
+                      <span className="text-lg font-semibold text-muted">{c.name}</span>
+                      <p className="mt-0.5 text-sm text-muted">
                         {[c.subject || "No subject set", shortSemester(c.semester)].filter(Boolean).join(" · ")}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
                       <Button href={`/dashboard/classes/${c.slug}`} variant="secondary" size="sm">
-                        Open →
+                        Open
                       </Button>
                       <ArchiveButton classId={c.id} name={c.name} archived />
                       <DeleteClassButton classId={c.id} name={c.name} />

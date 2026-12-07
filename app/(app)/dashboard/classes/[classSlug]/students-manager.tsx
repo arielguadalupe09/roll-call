@@ -1279,7 +1279,7 @@ export default function StudentsManager({
               })}
               {visibleRows.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-4 text-ink/60">
+                  <td colSpan={7} className="px-3 py-4 text-muted">
                     {displayedStudents.length === 0 ? "No students yet." : `No students match "${query.trim()}".`}
                   </td>
                 </tr>
@@ -1311,14 +1311,14 @@ export default function StudentsManager({
             <p className="text-lg font-semibold text-ink">
               Transfer {transferIds.length} student{transferIds.length === 1 ? "" : "s"}
             </p>
-            <p className="mt-1 text-sm text-ink/70">
+            <p className="mt-1 text-sm text-muted">
               Choose the class or section to move {transferIds.length === 1 ? "this student" : "these students"} to.
             </p>
 
             {transferClassesLoading ? (
-              <p className="mt-4 text-sm text-ink/60">Loading classes...</p>
+              <p className="mt-4 text-sm text-muted">Loading classes...</p>
             ) : transferClasses.length === 0 ? (
-              <p className="mt-4 text-sm text-ink/60">
+              <p className="mt-4 text-sm text-muted">
                 No other classes to transfer into. Create another class first.
               </p>
             ) : (

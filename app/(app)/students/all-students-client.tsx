@@ -196,7 +196,7 @@ export default function AllStudentsClient({ rows }: { rows: Row[] }) {
           <p className="font-medium text-ink">
             {pendingFixes.length} name{pendingFixes.length === 1 ? "" : "s"} across all
             classes {pendingFixes.length === 1 ? "doesn&apos;t" : "don&apos;t"} match
-            &ldquo;Lastname, Firstname M.I.&rdquo; — mostly full middle names that
+            &ldquo;Lastname, Firstname M.I.&rdquo;, mostly full middle names that
             weren&apos;t abbreviated.
           </p>
           <ul className="mt-3 max-h-64 overflow-y-auto rounded-lg border border-line/60 bg-white">
@@ -205,9 +205,9 @@ export default function AllStudentsClient({ rows }: { rows: Row[] }) {
                 key={fix.id}
                 className="flex flex-wrap items-center justify-between gap-2 border-b border-line/40 px-3 py-2 text-sm last:border-b-0"
               >
-                <span className="text-ink/60">{fix.className}</span>
+                <span className="text-muted">{fix.className}</span>
                 <span className="font-mono">
-                  <span className="text-ink/70">{fix.from}</span>
+                  <span className="text-muted">{fix.from}</span>
                   <span className="mx-2 text-ink/40">→</span>
                   <span className="font-semibold text-ink">{fix.to}</span>
                 </span>

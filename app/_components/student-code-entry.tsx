@@ -137,14 +137,14 @@ export default function StudentCodeEntry({
   return (
     <div className="w-full">
       <div className="ledger-page rounded-lg border border-line p-6 text-ink">
-        <p className="text-sm text-ink/70">{prompt}</p>
+        <p className="text-sm text-muted">{prompt}</p>
 
         {codeMode === "scan" ? (
           <div className="mt-4 flex flex-col items-center gap-3">
             <div className="loupe h-56 w-56">
               <div id={CODE_READER_ID} className="h-56 w-56" />
             </div>
-            <p className="text-center text-sm text-ink/70">
+            <p className="text-center text-sm text-muted">
               Scan your personal QR card.
             </p>
           </div>

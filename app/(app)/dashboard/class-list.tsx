@@ -24,7 +24,7 @@ function GroupLabel({
   return (
     <div className="mb-3 flex items-center gap-2 first:mt-0 [&:not(:first-child)]:mt-6">
       <span className={`h-2 w-2 shrink-0 rounded-full ${DOT_CLASSES[tone]}`} />
-      <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-muted">{children}</span>
+      <span className="shrink-0 text-xs font-semibold text-muted">{children}</span>
       <span className="h-px flex-1 bg-line" aria-hidden="true" />
     </div>
   );

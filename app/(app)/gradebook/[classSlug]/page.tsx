@@ -190,7 +190,7 @@ export default async function GradebookPage({
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
       <div className="mx-auto max-w-5xl">
         <h1 className="font-display text-3xl font-semibold text-ink">
-          {classRow.name} — grading
+          {classRow.name} · grading
         </h1>
 
         <div className="mt-6">

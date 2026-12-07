@@ -58,7 +58,7 @@ export default function ScoreFileImport({
         filled += 1;
       }
       setSummary({ fileName: file.name, rowsRead: fileRows.length, filled, replaced, blankInFile, result });
-      showToast(`Filled ${filled} score${filled === 1 ? "" : "s"} from ${file.name} — review, then Save all.`);
+      showToast(`Filled ${filled} score${filled === 1 ? "" : "s"} from ${file.name}. Review, then Save all.`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Could not read that file.");
     } finally {
@@ -92,7 +92,7 @@ export default function ScoreFileImport({
               Read <span className="font-semibold">{summary.rowsRead}</span> rows from{" "}
               <span className="font-semibold">{summary.fileName}</span>. Filled{" "}
               <span className="font-semibold">{summary.filled}</span> score{summary.filled === 1 ? "" : "s"} into the
-              boxes below — they&apos;re <span className="font-semibold">not saved yet</span>. Check them, then click
+              boxes below. They&apos;re <span className="font-semibold">not saved yet</span>. Check them, then click
               Save all.
             </p>
             <button onClick={() => setSummary(null)} className="shrink-0 text-xs font-semibold text-slate hover:text-navy">
@@ -105,19 +105,19 @@ export default function ScoreFileImport({
             )}
             {loose.length > 0 && (
               <li>
-                Matched by surname and first name only — double-check:{" "}
+                Matched by surname and first name only. Double-check:{" "}
                 {loose.map((m) => `${m.fileName} → ${m.studentName}`).join("; ")}
               </li>
             )}
             {summary.result.unmatched.length > 0 && (
               <li className="text-danger">
-                Not found in this class ({summary.result.unmatched.length}) — enter by hand:{" "}
+                Not found in this class ({summary.result.unmatched.length}). Enter by hand:{" "}
                 {summary.result.unmatched.map((r) => `${r.name} (${r.score || "blank"})`).join("; ")}
               </li>
             )}
             {summary.result.ambiguous.length > 0 && (
               <li className="text-danger">
-                Unclear match ({summary.result.ambiguous.length}) — skipped, enter by hand:{" "}
+                Unclear match ({summary.result.ambiguous.length}). Skipped, enter by hand:{" "}
                 {summary.result.ambiguous.map((r) => `${r.name} (${r.score || "blank"})`).join("; ")}
               </li>
             )}

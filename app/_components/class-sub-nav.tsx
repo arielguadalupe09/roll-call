@@ -114,7 +114,7 @@ export default function ClassSubNav({ defaultClassSlug = null }: { defaultClassS
         { label: "Print QR", href: `/qr/${classSlug}`, active: pathname === `/qr/${classSlug}` },
         { label: "Scan", href: `/scan/${classSlug}`, active: pathname === `/scan/${classSlug}` },
         {
-          label: "Self Check-in",
+          label: "Self Check-In",
           href: `/checkin/${classSlug}`,
           active: pathname === `/checkin/${classSlug}`,
         },

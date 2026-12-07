@@ -93,7 +93,7 @@ export default function QuestionBankClient({ initialItems }: { initialItems: Ban
 
   if (items.length === 0) {
     return (
-      <div className="mt-8 rounded-[14px] border border-line bg-card p-6 text-sm text-ink/70">
+      <div className="mt-8 rounded-[14px] border border-line bg-card p-6 text-sm text-muted">
         Nothing saved yet. In Gradebook → Major Exam → Item analysis, open &quot;Detailed item analysis&quot; and
         press <span className="font-medium">Save</span> on the items worth keeping (the Retain ones are a good start).
       </div>

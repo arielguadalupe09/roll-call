@@ -268,7 +268,7 @@ export default function AdminTeachersClient({
                     </Select>
                   )}
                 </td>
-                <td className="py-2 px-3 font-mono text-xs text-ink/60">
+                <td className="py-2 px-3 font-mono text-xs text-muted">
                   {new Date(t.created_at).toLocaleDateString()}
                 </td>
                 <td className="py-2 px-3 text-right">
@@ -312,7 +312,7 @@ export default function AdminTeachersClient({
             ))}
             {teachers.length === 0 && (
               <tr>
-                <td colSpan={5} className="py-4 px-3 text-ink/60">
+                <td colSpan={5} className="py-4 px-3 text-muted">
                   No teachers yet.
                 </td>
               </tr>

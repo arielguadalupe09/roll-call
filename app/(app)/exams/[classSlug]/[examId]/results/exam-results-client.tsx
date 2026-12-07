@@ -196,7 +196,7 @@ export default function ExamResultsClient({
                   </TableCell>
                   <TableCell>
                     {studentViolations.length === 0 ? (
-                      <span className="text-ink/50">--</span>
+                      <span className="text-muted">--</span>
                     ) : (
                       <button
                         onClick={() => {
@@ -208,7 +208,7 @@ export default function ExamResultsClient({
                         className={`rounded-lg px-2 py-0.5 font-mono text-xs font-semibold ${
                           flaggedViolations.length > 0
                             ? "bg-danger/15 text-danger"
-                            : "bg-ink/10 text-ink/70"
+                            : "bg-ink/10 text-muted"
                         }`}
                       >
                         {flaggedViolations.length > 0
@@ -221,7 +221,7 @@ export default function ExamResultsClient({
                   {essayQuestions.length > 0 && (
                     <TableCell>
                       {essayEntries.length === 0 ? (
-                        <span className="text-ink/50">--</span>
+                        <span className="text-muted">--</span>
                       ) : (
                         <button
                           onClick={() =>
@@ -244,7 +244,7 @@ export default function ExamResultsClient({
                         <ul className="flex flex-col gap-1.5">
                           {studentViolations.map((v) => (
                             <li key={v.id} className="flex items-center gap-3 text-sm text-ink">
-                              <span className="font-mono text-xs text-ink/50">
+                              <span className="font-mono text-xs text-muted">
                                 {formatTime12h(v.occurred_at, { seconds: true })}
                               </span>
                               <span>{VIOLATION_LABEL[v.type]}</span>
@@ -276,7 +276,7 @@ export default function ExamResultsClient({
                                       className="flex flex-col items-start gap-0.5 border-b border-line/50 px-3 py-2 text-left text-sm text-ink last:border-b-0 hover:bg-navy"
                                     >
                                       <span>{VIOLATION_LABEL[v.type]}</span>
-                                      <span className="font-mono text-xs text-ink/50">
+                                      <span className="font-mono text-xs text-muted">
                                         {formatTime12h(v.occurred_at, { seconds: true })}
                                       </span>
                                     </button>
@@ -309,7 +309,7 @@ export default function ExamResultsClient({
                                   View submitted file
                                 </Button>
                               ) : (
-                                <p className="mt-1 text-sm text-ink/50">No file submitted.</p>
+                                <p className="mt-1 text-sm text-muted">No file submitted.</p>
                               )
                             ) : (
                               <p className="mt-1 whitespace-pre-wrap text-sm text-ink">{answer.answer_text}</p>
@@ -326,7 +326,7 @@ export default function ExamResultsClient({
                                 placeholder="Score"
                                 className="!w-24 !py-1 font-mono text-sm"
                               />
-                              <span className="text-xs text-ink/50">/ {question.points}</span>
+                              <span className="text-xs text-muted">/ {question.points}</span>
                               <Button
                                 size="sm"
                                 onClick={() => saveEssayGrade(attempt, answer, question.points)}

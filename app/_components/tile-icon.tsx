@@ -5,7 +5,7 @@ const TONE_CLASSES: Record<StatusTone | "gold", string> = {
   success: "bg-success/10 text-success-text",
   warning: "bg-warning/10 text-warning-text",
   danger: "bg-danger/10 text-danger",
-  neutral: "bg-ink/[0.06] text-ink/60",
+  neutral: "bg-ink/[0.06] text-muted",
   navy: "bg-navy/10 text-navy",
   sage: "bg-sage-tint text-ink",
   dustyblue: "bg-dustyblue-tint text-ink",

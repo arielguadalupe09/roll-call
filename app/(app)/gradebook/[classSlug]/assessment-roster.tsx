@@ -424,7 +424,7 @@ export default function AssessmentRoster({
           );
         })}
         {assessments.length === 0 && (
-          <p className="text-ink/60">No {categoryLabel.toLowerCase()} yet.</p>
+          <p className="text-muted">No {categoryLabel.toLowerCase()} yet.</p>
         )}
       </ul>
     </div>

@@ -85,7 +85,7 @@ export default function DeleteClassButton({
               {studentCount != null ? `: ${studentCount} student${studentCount === 1 ? "" : "s"}, ` : ": students, "}
               attendance, scores, exams and grades. It can&apos;t be undone.
             </p>
-            <p className="mt-2 text-sm text-ink/70">
+            <p className="mt-2 text-sm text-muted">
               Just done with the semester? <span className="font-medium">Archive</span> it instead; you can bring it
               back anytime.
             </p>

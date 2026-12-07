@@ -182,7 +182,7 @@ export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
           runAnalyticsQuery(command.question, command.classId)
             .then((answer) => pushMessage("assistant", answer))
             .catch(() => {
-              pushMessage("assistant", "Sorry, I couldn't load that just now — try again in a moment.");
+              pushMessage("assistant", "Sorry, I couldn't load that just now. Try again in a moment.");
             });
           break;
         }
@@ -205,7 +205,7 @@ export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
         }
         case "reset-memory": {
           forgetClassAliases();
-          pushMessage("assistant", "Okay — I've forgotten every class name I've learned.");
+          pushMessage("assistant", "Okay, I've forgotten every class name I've learned.");
           break;
         }
         case "memory-summary": {

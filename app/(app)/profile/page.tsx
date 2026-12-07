@@ -34,7 +34,7 @@ export default async function ProfilePage() {
         <h1 className="font-display text-3xl font-semibold text-ink">
           Profile
         </h1>
-        <p className="mt-1 text-ink/70">{user.email}</p>
+        <p className="mt-1 text-muted">{user.email}</p>
 
         <ProfileForm
           teacherId={user.id}

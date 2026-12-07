@@ -468,7 +468,7 @@ export default function ScheduleClient({
               Share my schedule (view-only)
             </p>
             <p className="mt-1 text-sm text-muted">
-              Pick specific teachers who can view your schedule — they can
+              Pick specific teachers who can view your schedule. They can
               never edit or delete your entries.
             </p>
             <div className="mt-3 flex flex-wrap items-end gap-3">
@@ -542,7 +542,7 @@ export default function ScheduleClient({
           >
             {editingId && (
               <p className="w-full text-sm font-semibold text-gold">
-                Editing class — save changes or cancel
+                Editing class. Save changes or cancel
               </p>
             )}
             <FormField label="Subject code">
@@ -642,7 +642,7 @@ export default function ScheduleClient({
                   const [sy, sem] = key.split(TERM_KEY_SEP);
                   return (
                     <option key={key} value={key}>
-                      {sy} — {sem}
+                      {sy} · {sem}
                     </option>
                   );
                 })}
@@ -735,10 +735,10 @@ export default function ScheduleClient({
                           {entry.subject_code}
                         </p>
                         {entry.section && (
-                          <p className="text-xs text-ink/70">{entry.section}</p>
+                          <p className="text-xs text-muted">{entry.section}</p>
                         )}
                         {entry.room && (
-                          <p className="font-mono text-xs text-ink/70">
+                          <p className="font-mono text-xs text-muted">
                             {entry.room}
                           </p>
                         )}

@@ -392,7 +392,7 @@ export default function ScanClient({
     setStamp({
       name,
       time: formatTime12h(new Date()),
-      note: `${MODE_LABELS[currentMode]} #${count ?? 1} today — scored ${score}/5`,
+      note: `${MODE_LABELS[currentMode]} #${count ?? 1} today. Scored ${score}/5`,
     });
     hardwareInputRef.current?.focus();
 

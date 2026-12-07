@@ -50,7 +50,7 @@ function formatEquivalent(value: number | "FA"): string {
 function TermRemark({ equivalent }: { equivalent: number | "FA" | null | undefined }) {
   if (equivalent == null) return null;
   return (
-    <span className="block font-sans text-xs font-normal text-ink/60">
+    <span className="block font-sans text-xs font-normal text-muted">
       {formatEquivalent(equivalent)} · {gradeDescriptive(equivalent)}
     </span>
   );
@@ -90,16 +90,16 @@ function AssessmentSection({ title, entries }: { title: string; entries: Assessm
   return (
     <CollapsibleSection title={title} subtitle={`${entries.length} recorded`}>
       {entries.length === 0 ? (
-        <p className="text-sm text-ink/60">Nothing recorded yet.</p>
+        <p className="text-sm text-muted">Nothing recorded yet.</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
           {entries.map((e, i) => (
             <li key={i} className="flex items-center justify-between gap-3 text-sm text-ink">
               <span className="min-w-0 flex-1">
                 {e.title}
-                {e.date && <span className="ml-2 text-xs text-ink/50">{e.date}</span>}
+                {e.date && <span className="ml-2 text-xs text-muted">{e.date}</span>}
               </span>
-              <span className="whitespace-nowrap text-ink/70">
+              <span className="whitespace-nowrap text-muted">
                 {e.score == null ? "Not yet graded" : `${e.score}/${e.maxScore}`}
               </span>
             </li>
@@ -512,7 +512,7 @@ export default function StudentProfilePage() {
       <dl className="grid grid-cols-2 gap-3 text-sm">
         {profile.usePrelims && (
           <div>
-            <dt className="text-ink/60">Prelim</dt>
+            <dt className="text-muted">Prelim</dt>
             <dd className="font-mono font-medium">
               {termGrade("prelim")}
               <TermRemark equivalent={profile.finalGrade.termEquivalents?.prelim} />
@@ -520,14 +520,14 @@ export default function StudentProfilePage() {
           </div>
         )}
         <div>
-          <dt className="text-ink/60">Midterm</dt>
+          <dt className="text-muted">Midterm</dt>
           <dd className="font-mono font-medium">
               {termGrade("midterm")}
               <TermRemark equivalent={profile.finalGrade.termEquivalents?.midterm} />
             </dd>
         </div>
         <div>
-          <dt className="text-ink/60">Finals</dt>
+          <dt className="text-muted">Finals</dt>
           <dd className="font-mono font-medium">
               {termGrade("finals")}
               <TermRemark equivalent={profile.finalGrade.termEquivalents?.finals} />
@@ -547,7 +547,7 @@ export default function StudentProfilePage() {
       {profile.whatIf && profile.whatIf.length > 0 && (
         <div className="mt-4 border-t border-line pt-3">
           <p className="text-sm font-medium text-ink">What you need on Finals</p>
-          <p className="mt-0.5 text-xs text-ink/60">
+          <p className="mt-0.5 text-xs text-muted">
             The Finals term grade that gets you each final grade, based on your released{" "}
             {profile.usePrelims ? "Prelim and Midterm" : "Midterm"}.
           </p>
@@ -566,7 +566,7 @@ export default function StudentProfilePage() {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-ink/50">
+          <p className="mt-2 text-[11px] text-muted">
             A guide only: your teacher&apos;s computed grade is final, and too many absences still mean FA.
           </p>
         </div>
@@ -581,7 +581,7 @@ export default function StudentProfilePage() {
       defaultOpen
     >
       {profile.attendanceEntries.length === 0 ? (
-        <p className="text-sm text-ink/60">No sessions recorded yet.</p>
+        <p className="text-sm text-muted">No sessions recorded yet.</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
           {[...profile.attendanceEntries].reverse().map((entry) => {
@@ -604,7 +604,7 @@ export default function StudentProfilePage() {
                         {excuse?.status === "rejected" ? "Send again" : "Send excuse"}
                       </button>
                     )}
-                    <span className="text-ink/70">{STATUS_LABEL[entry.status]}</span>
+                    <span className="text-muted">{STATUS_LABEL[entry.status]}</span>
                   </span>
                 </div>
                 {excuseDate === entry.date && (
@@ -636,9 +636,9 @@ export default function StudentProfilePage() {
             {rememberedProfile && (
               <div className="ledger-page mb-4 flex flex-col gap-3 rounded-lg border border-line p-6 text-ink sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-sm text-ink/70">Welcome back,</p>
+                  <p className="text-sm text-muted">Welcome back,</p>
                   <p className="text-lg font-semibold">{rememberedProfile.studentName}</p>
-                  <p className="text-sm text-ink/70">{rememberedProfile.className}</p>
+                  <p className="text-sm text-muted">{rememberedProfile.className}</p>
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <Button onClick={continueAsRemembered}>Continue</Button>
@@ -668,7 +668,7 @@ export default function StudentProfilePage() {
                     Install app
                   </Button>
                 ) : (
-                  <p className="text-xs text-ink/60">
+                  <p className="text-xs text-muted">
                     On iPhone: tap Share, then &quot;Add to Home Screen&quot; for one-tap check-in
                     next time.
                   </p>
@@ -725,7 +725,7 @@ export default function StudentProfilePage() {
                 <p className="text-sm font-semibold text-ink">
                   Enter the room code to check in to {profile.roomCodeNeeded!.map((r) => r.className).join(", ")}
                 </p>
-                <p className="text-xs text-ink/70">
+                <p className="text-xs text-muted">
                   It&apos;s the 6-digit number on your teacher&apos;s screen. It changes every 30 seconds, or scan the
                   QR on the screen with your camera.
                 </p>
@@ -815,7 +815,7 @@ export default function StudentProfilePage() {
                         <li key={a.id} className="text-ink">
                           <p className="text-base font-semibold">{a.title}</p>
                           <p className="mt-1 whitespace-pre-wrap text-sm text-ink/80">{a.body}</p>
-                          <p className="mt-1 font-mono text-xs text-ink/50">
+                          <p className="mt-1 font-mono text-xs text-muted">
                             {new Date(a.created_at).toLocaleString()}
                           </p>
                         </li>
@@ -832,14 +832,14 @@ export default function StudentProfilePage() {
                   subtitle={`${profile.videoLectures.length} posted`}
                 >
                   {profile.videoLectures.length === 0 ? (
-                    <p className="text-sm text-ink/60">No lectures posted yet.</p>
+                    <p className="text-sm text-muted">No lectures posted yet.</p>
                   ) : (
                     <ul className="flex flex-col gap-4">
                       {profile.videoLectures.map((lecture) => (
                         <li key={lecture.id} className="text-ink">
                           <p className="font-medium">{toSentenceCase(lecture.title)}</p>
                           {lecture.description && (
-                            <p className="mt-1 whitespace-pre-wrap text-sm text-ink/70">
+                            <p className="mt-1 whitespace-pre-wrap text-sm text-muted">
                               {lecture.description}
                             </p>
                           )}
@@ -856,7 +856,7 @@ export default function StudentProfilePage() {
                               size="sm"
                               className="mt-2"
                             >
-                              Watch on external site →
+                              Watch on external site
                             </Button>
                           ) : null}
                         </li>
@@ -870,7 +870,7 @@ export default function StudentProfilePage() {
                   subtitle={`${profile.assignments.length} assigned`}
                 >
                   {profile.assignments.length === 0 ? (
-                    <p className="text-sm text-ink/60">No assignments yet.</p>
+                    <p className="text-sm text-muted">No assignments yet.</p>
                   ) : (
                     <ul className="flex flex-col gap-4">
                       {profile.assignments.map((a) => {
@@ -882,23 +882,23 @@ export default function StudentProfilePage() {
                           <li key={a.assignmentId} className="text-ink">
                             <div className="flex items-baseline justify-between gap-2">
                               <p className="font-medium">{a.title}</p>
-                              <span className="whitespace-nowrap text-xs text-ink/60">
+                              <span className="whitespace-nowrap text-xs text-muted">
                                 {SUBMISSION_STATUS_LABEL[a.status]}
                               </span>
                             </div>
                             {a.description && (
-                              <p className="mt-1 whitespace-pre-wrap text-sm text-ink/70">
+                              <p className="mt-1 whitespace-pre-wrap text-sm text-muted">
                                 {a.description}
                               </p>
                             )}
-                            <p className="mt-1 text-xs text-ink/60">
+                            <p className="mt-1 text-xs text-muted">
                               {a.dueDate ? `Due ${a.dueDate}` : "No due date"} · Max {a.maxScore}
                             </p>
                             {a.status === "graded" && (
                               <p className="mt-1 text-sm">
                                 Score: <span className="font-medium">{a.score ?? "--"}</span>
                                 {a.feedback && (
-                                  <span className="block text-ink/70">{a.feedback}</span>
+                                  <span className="block text-muted">{a.feedback}</span>
                                 )}
                               </p>
                             )}
@@ -930,10 +930,10 @@ export default function StudentProfilePage() {
                                       [a.assignmentId]: e.target.files?.[0] ?? null,
                                     }))
                                   }
-                                  className="text-xs text-ink/70 file:mr-3 file:rounded-lg file:border-0 file:bg-slate file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-card file:transition hover:file:brightness-110 file:cursor-pointer"
+                                  className="text-xs text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-card file:transition hover:file:brightness-110 file:cursor-pointer"
                                 />
                                 {pendingFile && (
-                                  <p className="mt-1 text-xs text-ink/60">
+                                  <p className="mt-1 text-xs text-muted">
                                     Ready to turn in: {pendingFile.name}
                                   </p>
                                 )}
@@ -977,7 +977,7 @@ export default function StudentProfilePage() {
                   }).length} available`}
                 >
                   {profile.exams.length === 0 ? (
-                    <p className="text-sm text-ink/60">No exams posted yet.</p>
+                    <p className="text-sm text-muted">No exams posted yet.</p>
                   ) : (
                     <ul className="flex flex-col gap-3">
                       {profile.exams.map((exam) => {
@@ -997,11 +997,11 @@ export default function StudentProfilePage() {
                                   </span>
                                 )}
                               </p>
-                              <span className="whitespace-nowrap text-xs text-ink/60">
+                              <span className="whitespace-nowrap text-xs text-muted">
                                 {EXAM_STATUS_LABEL[exam.status]}
                               </span>
                             </div>
-                            <p className="mt-1 text-xs text-ink/60">
+                            <p className="mt-1 text-xs text-muted">
                               {EXAM_KIND_LABEL[exam.kind]}
                               {exam.durationMinutes != null ? ` · ${exam.durationMinutes} min` : ""} · {exam.period}
                             </p>
@@ -1010,11 +1010,11 @@ export default function StudentProfilePage() {
                                 Score: {exam.score} / {exam.totalPoints}
                               </p>
                             ) : notYetOpen ? (
-                              <p className="mt-1 text-sm text-ink/60">
+                              <p className="mt-1 text-sm text-muted">
                                 Opens {new Date(exam.availableFrom!).toLocaleString()}
                               </p>
                             ) : closed ? (
-                              <p className="mt-1 text-sm text-ink/60">This exam is no longer available.</p>
+                              <p className="mt-1 text-sm text-muted">This exam is no longer available.</p>
                             ) : (
                               canTake && (
                                 <Button href={`/student/exam/${exam.id}`} size="sm" className="mt-2">

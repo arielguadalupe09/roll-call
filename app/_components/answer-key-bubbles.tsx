@@ -60,7 +60,7 @@ export default function AnswerKeyBubbles({
                       className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-semibold transition sm:h-6 sm:w-6 ${
                         on
                           ? "border-navy bg-navy text-card"
-                          : "border-ink/40 bg-card text-ink/50 hover:border-navy hover:text-navy"
+                          : "border-ink/40 bg-card text-muted hover:border-navy hover:text-navy"
                       } disabled:opacity-60`}
                     >
                       {letter}

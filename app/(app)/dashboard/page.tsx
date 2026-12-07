@@ -347,8 +347,8 @@ export default async function DashboardPage() {
           >
             <ClassList stats={stats} />
             {classList.length === 0 && (
-              <p className="mt-3 text-ink/60">
-                No classes yet — add your first one above.
+              <p className="mt-3 text-muted">
+                No classes yet. Add your first one above.
               </p>
             )}
           </CollapsibleSection>

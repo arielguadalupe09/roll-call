@@ -188,7 +188,7 @@ export default function RecordsClient({
         type: p.type,
         detail: [p.label, p.score != null ? `score ${p.score}/5` : null]
           .filter(Boolean)
-          .join(" — "),
+          .join(" · "),
       })),
     ];
 
@@ -239,9 +239,9 @@ export default function RecordsClient({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="font-display text-3xl font-semibold text-ink">
-              {className} — records
+              {className} · records
             </h1>
-            <p className="mt-1 flex flex-wrap gap-4 text-sm text-ink/70">
+            <p className="mt-1 flex flex-wrap gap-4 text-sm text-muted">
               <span>
                 <span className="inline-block h-3 w-3 rounded-full bg-gold align-middle" />{" "}
                 Teacher scan
@@ -251,7 +251,7 @@ export default function RecordsClient({
                 Self check-in
               </span>
             </p>
-            <p className="mt-2 flex flex-wrap gap-3 text-xs text-ink/60">
+            <p className="mt-2 flex flex-wrap gap-3 text-xs text-muted">
               {(Object.keys(STATUS_LABEL) as AttendanceStatus[]).map((status) => (
                 <span key={status} className="flex items-center gap-1.5">
                   <StatusPill tone={STATUS_TONE[status]} className="font-mono font-bold">
@@ -285,7 +285,7 @@ export default function RecordsClient({
         </div>
 
         {dates.length === 0 ? (
-          <p className="mt-6 rounded-[14px] border border-line bg-card p-4 text-ink/60">
+          <p className="mt-6 rounded-[14px] border border-line bg-card p-4 text-muted">
             No records yet.
           </p>
         ) : (
@@ -309,7 +309,7 @@ export default function RecordsClient({
                             <StatusPill tone={STATUS_TONE[a.status]} className="font-mono font-semibold">
                               {STATUS_LABEL[a.status]}
                             </StatusPill>
-                            <span className="text-xs text-ink/60">
+                            <span className="text-xs text-muted">
                               {a.method === "scan"
                                 ? "Scanned"
                                 : a.method === "self"
@@ -374,7 +374,7 @@ export default function RecordsClient({
                   return (
                     <TableRow key={s.id} striped>
                       <TableCell>{s.name}</TableCell>
-                      <TableCell className="text-ink/70">
+                      <TableCell className="text-muted">
                         {act && act.labels.size > 0
                           ? Array.from(act.labels).join(", ")
                           : "—"}

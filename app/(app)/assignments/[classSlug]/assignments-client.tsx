@@ -16,7 +16,7 @@ function submissionBadge(counts: { submitted: number; total: number } | undefine
   if (!counts || counts.total === 0) return null;
   const { submitted, total } = counts;
   const color =
-    submitted === total ? "bg-success/20 text-success-text" : submitted === 0 ? "bg-ink/10 text-ink/60" : "bg-gold/20 text-gold";
+    submitted === total ? "bg-success/20 text-success-text" : submitted === 0 ? "bg-ink/10 text-muted" : "bg-gold/20 text-gold";
   return (
     <span className={`rounded-lg px-2 py-0.5 font-mono text-xs font-semibold ${color}`}>
       {submitted}/{total} submitted
@@ -206,7 +206,7 @@ export default function AssignmentsClient({
     <div>
       {showHeading && (
         <h1 className="font-display text-3xl font-semibold text-ink">
-          {headingLabel} — assignments
+          {headingLabel} · assignments
         </h1>
       )}
 
@@ -263,7 +263,7 @@ export default function AssignmentsClient({
                   className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm transition ${
                     selectedClassIds.has(c.id)
                       ? "border-gold bg-gold/10 text-ink"
-                      : "border-line text-ink/70 hover:border-gold"
+                      : "border-line text-muted hover:border-gold"
                   }`}
                 >
                   <input
@@ -342,7 +342,7 @@ export default function AssignmentsClient({
                   {a.description && (
                     <p className="mt-1 text-ink/80">{a.description}</p>
                   )}
-                  <p className="mt-2 font-mono text-xs text-ink/50">
+                  <p className="mt-2 font-mono text-xs text-muted">
                     {a.due_date ? `Due ${a.due_date}` : "No due date"} · Max
                     score {a.max_score}
                   </p>
@@ -352,7 +352,7 @@ export default function AssignmentsClient({
                     size="sm"
                     className="mt-2"
                   >
-                    View submissions →
+                    View submissions
                   </Button>
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
@@ -375,7 +375,7 @@ export default function AssignmentsClient({
             </li>
           ))}
           {assignments.length === 0 && (
-            <p className="text-ink/60">No assignments yet.</p>
+            <p className="text-muted">No assignments yet.</p>
           )}
         </ul>
       </div>

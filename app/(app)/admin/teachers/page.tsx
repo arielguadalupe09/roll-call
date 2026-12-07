@@ -27,7 +27,7 @@ export default async function AdminTeachersPage() {
         <h1 className="font-display text-3xl font-semibold text-ink">
           Teacher accounts
         </h1>
-        <p className="mt-1 text-ink/70">
+        <p className="mt-1 text-muted">
           Create login accounts for other teachers. They can sign in immediately
           with the email and password you set here.
         </p>

@@ -79,7 +79,7 @@ export default function ScoreAiImport({
       if (uncertain.has(m.fileName)) unsure.push(`${m.studentName} (${m.score})`);
     }
     setApplied({ col, filled, replaced, result, uncertain: unsure, notes });
-    showToast(`Filled ${filled} score${filled === 1 ? "" : "s"} — review, then Save all.`);
+    showToast(`Filled ${filled} score${filled === 1 ? "" : "s"}. Review, then Save all.`);
   }
 
   async function handleFile(file: File) {
@@ -195,23 +195,23 @@ export default function ScoreAiImport({
                 </li>
               )}
               {applied.uncertain.length > 0 && (
-                <li className="text-danger">Hard to read — check these against the paper: {applied.uncertain.join("; ")}</li>
+                <li className="text-danger">Hard to read. Check these against the paper: {applied.uncertain.join("; ")}</li>
               )}
               {applied.replaced > 0 && (
                 <li>{applied.replaced} existing score{applied.replaced === 1 ? " was" : "s were"} replaced (still unsaved).</li>
               )}
               {loose.length > 0 && (
-                <li>Matched by surname and first name only — double-check: {loose.map((m) => `${m.fileName} → ${m.studentName}`).join("; ")}</li>
+                <li>Matched by surname and first name only. Double-check: {loose.map((m) => `${m.fileName} → ${m.studentName}`).join("; ")}</li>
               )}
               {applied.result.unmatched.length > 0 && (
                 <li className="text-danger">
-                  Not found in this class ({applied.result.unmatched.length}) — enter by hand:{" "}
+                  Not found in this class ({applied.result.unmatched.length}). Enter by hand:{" "}
                   {applied.result.unmatched.map((r) => `${r.name} (${r.score || "blank"})`).join("; ")}
                 </li>
               )}
               {applied.result.ambiguous.length > 0 && (
                 <li className="text-danger">
-                  Unclear match ({applied.result.ambiguous.length}) — skipped, enter by hand:{" "}
+                  Unclear match ({applied.result.ambiguous.length}). Skipped, enter by hand:{" "}
                   {applied.result.ambiguous.map((r) => `${r.name} (${r.score || "blank"})`).join("; ")}
                 </li>
               )}

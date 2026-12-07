@@ -11,12 +11,13 @@ import { SessionTrendChart } from "./session-trend-chart";
 
 const THRESHOLD_PCT = Math.round(LOW_ATTENDANCE_THRESHOLD * 100);
 
-// Same navy/gold duotone gradient as the session chart's bars, laid
-// horizontally. Literal class names so Tailwind's scanner generates them.
+// Same navy/gold duotone as the session chart's bars, as solid fills (a
+// fade made a bar's end look weaker than its value). Literal class names
+// so Tailwind's scanner generates them.
 const HBAR_FILL: Record<Tier, string> = {
-  good: "bg-linear-to-r from-chart-good to-slate",
-  warning: "bg-linear-to-r from-chart-warning to-slate",
-  critical: "bg-linear-to-r from-chart-critical to-gold/60",
+  good: "bg-chart-good",
+  warning: "bg-chart-warning",
+  critical: "bg-chart-critical",
 };
 
 /** Reason counts for the "Need attention" KPI tile, styled like the breakdown legends. */
@@ -75,7 +76,7 @@ function StatusMixBar({ mix }: { mix: StatusMix }) {
   return (
     <div>
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <p className="text-sm font-medium text-ink/70">How check-ins turned out</p>
+        <p className="text-sm font-medium text-muted">How check-ins turned out</p>
         <p className="text-xs text-muted tabular-nums">{total.toLocaleString()} expected check-ins</p>
       </div>
       <div className="flex h-3 w-full gap-[3px]" role="group" aria-label="Attendance status mix">
@@ -192,8 +193,8 @@ export function AttendanceByClassChart({ stats }: { stats: ClassStats[] }) {
         rows.length === 0
           ? undefined
           : below > 0
-            ? `${below} of ${rows.length} classes below ${THRESHOLD_PCT}% — lowest first`
-            : `Every class is at or above ${THRESHOLD_PCT}% — lowest first`
+            ? `${below} of ${rows.length} classes below ${THRESHOLD_PCT}%, lowest first`
+            : `Every class is at or above ${THRESHOLD_PCT}%, lowest first`
       }
       variant="primary"
     >
@@ -203,7 +204,7 @@ export function AttendanceByClassChart({ stats }: { stats: ClassStats[] }) {
         </div>
       )}
       {rows.length === 0 ? (
-        <p className="text-sm text-ink/60">No classes yet.</p>
+        <p className="text-sm text-muted">No classes yet.</p>
       ) : (
         <ol className="flex flex-col">
           {rows.map((s) => {

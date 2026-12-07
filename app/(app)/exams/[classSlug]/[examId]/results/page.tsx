@@ -65,9 +65,9 @@ export default async function ExamResultsPage({
           ← Back to exam
         </Button>
         <h1 className="mt-2 font-display text-3xl font-semibold text-ink">
-          {(exam as Exam).title} — results
+          {(exam as Exam).title} · results
         </h1>
-        <p className="mt-1 text-ink/60">
+        <p className="mt-1 text-muted">
           {EXAM_KIND_LABEL[(exam as Exam).kind]}
         </p>
 

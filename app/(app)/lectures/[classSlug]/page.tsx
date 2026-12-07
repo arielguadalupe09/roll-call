@@ -25,7 +25,7 @@ export default async function LecturesPage({
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
       <div className="mx-auto max-w-3xl">
         <h1 className="font-display text-3xl font-semibold text-ink">
-          {classRow.name} — video lectures
+          {classRow.name} · video lectures
         </h1>
 
         <LecturesClient

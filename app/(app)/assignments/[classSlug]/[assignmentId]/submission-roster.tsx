@@ -310,7 +310,7 @@ export default function SubmissionRoster({
                           handleFileChange(s.id, e.target.files?.[0] ?? null)
                         }
                         disabled={row.uploading || row.saving}
-                        className="text-xs text-ink/70"
+                        className="text-xs text-muted"
                       />
                     </div>
                   </td>
@@ -324,7 +324,7 @@ export default function SubmissionRoster({
             })}
             {students.length === 0 && (
               <tr>
-                <td colSpan={6} className="py-4 px-3 text-ink/60">
+                <td colSpan={6} className="py-4 px-3 text-muted">
                   No students in this class yet.
                 </td>
               </tr>

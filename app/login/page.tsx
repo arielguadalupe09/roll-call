@@ -116,18 +116,7 @@ export default function LoginPage() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap
         .timeline({ defaults: { ease: "power3.out" } })
-        .from("[data-animate='left-decor']", {
-          scale: 0,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.15,
-          ease: "power2.out",
-        })
-        .from(
-          "[data-animate='left-item']",
-          { opacity: 0, y: 16, duration: 0.5, stagger: 0.08 },
-          "-=0.55",
-        )
+        .from("[data-animate='left-item']", { opacity: 0, y: 16, duration: 0.5, stagger: 0.08 })
         .from(
           "[data-animate='feature-item']",
           { opacity: 0, x: -12, duration: 0.4, stagger: 0.06 },
@@ -146,17 +135,6 @@ export default function LoginPage() {
   return (
     <main ref={rootRef} className="flex min-h-full shrink-0 grow flex-col md:flex-row">
       <div className="relative flex flex-col justify-center overflow-hidden bg-navy px-8 py-16 sm:px-14 md:w-1/2 md:py-0">
-        <div
-          data-animate="left-decor"
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/10"
-          aria-hidden="true"
-        />
-        <div
-          data-animate="left-decor"
-          className="pointer-events-none absolute -bottom-32 -left-16 h-72 w-72 rounded-full bg-slate/10"
-          aria-hidden="true"
-        />
-
         <div className="relative">
           <div data-animate="left-item">
             <LogoBadge />
@@ -175,9 +153,6 @@ export default function LoginPage() {
           </p>
           <p data-animate="left-item" className="mt-3 max-w-sm font-display text-lg italic text-card/70">
             Attendance and grading, simplified.
-          </p>
-          <p data-animate="left-item" className="mt-1 max-w-sm text-sm text-card/70">
-            Built for schools, colleges &amp; universities
           </p>
 
           <ul className="mt-8 flex max-w-sm flex-col gap-2.5">
@@ -203,7 +178,7 @@ export default function LoginPage() {
           <div className="flex flex-col items-center text-center">
             <LogoBadge size="h-12 w-12" />
             <h2 className="mt-4 font-display text-xl font-semibold text-ink">
-              GAINS — {portal === "teacher" ? "Teacher" : "Student"} Portal
+              GAINS · {portal === "teacher" ? "Teacher" : "Student"} Portal
             </h2>
           </div>
 
@@ -212,7 +187,7 @@ export default function LoginPage() {
               type="button"
               onClick={() => setPortal("teacher")}
               className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium transition ${
-                portal === "teacher" ? "bg-white text-gold shadow-sm" : "text-ink/60 hover:text-ink"
+                portal === "teacher" ? "bg-white text-gold shadow-sm" : "text-muted hover:text-ink"
               }`}
             >
               Teacher
@@ -221,7 +196,7 @@ export default function LoginPage() {
               type="button"
               onClick={() => setPortal("student")}
               className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium transition ${
-                portal === "student" ? "bg-white text-gold shadow-sm" : "text-ink/60 hover:text-ink"
+                portal === "student" ? "bg-white text-gold shadow-sm" : "text-muted hover:text-ink"
               }`}
             >
               Student
@@ -248,7 +223,7 @@ export default function LoginPage() {
               {mode === "signup" && "Create account"}
               {mode === "forgot" && "Reset password"}
             </p>
-            <p className="mt-2 text-sm text-ink/60">
+            <p className="mt-2 text-sm text-muted">
               {mode === "signin" && "Use your teacher account to access the portal."}
               {mode === "signup" && "Set up a new teacher account."}
               {mode === "forgot" &&
@@ -310,7 +285,7 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-ink/50 hover:text-ink"
+                    className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted hover:text-ink"
                   >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path
@@ -377,7 +352,7 @@ export default function LoginPage() {
           )}
 
           <p className="mt-6 text-center text-xs text-ink/40">
-            GAINS — {portal === "teacher" ? "Teacher" : "Student"} Portal. All rights reserved.
+            GAINS · {portal === "teacher" ? "Teacher" : "Student"} Portal. All rights reserved.
           </p>
         </div>
       </div>

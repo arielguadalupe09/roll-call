@@ -116,7 +116,7 @@ export default function MaterialsClient({
                 {m.description && (
                   <p className="mt-1 text-ink/80">{m.description}</p>
                 )}
-                <p className="mt-1 truncate font-mono text-xs text-ink/50">
+                <p className="mt-1 truncate font-mono text-xs text-muted">
                   {m.url}
                 </p>
               </div>
@@ -127,7 +127,7 @@ export default function MaterialsClient({
           </li>
         ))}
         {materials.length === 0 && (
-          <p className="text-ink/60">No materials yet.</p>
+          <p className="text-muted">No materials yet.</p>
         )}
       </ul>
     </div>

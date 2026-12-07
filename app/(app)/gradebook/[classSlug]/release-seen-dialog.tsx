@@ -34,7 +34,7 @@ export default function ReleaseSeenDialog({
 
   const tabClass = (active: boolean) =>
     `flex-1 rounded-lg px-3 py-1.5 text-sm font-medium ${
-      active ? "bg-slate text-card" : "text-ink/70 hover:bg-paper hover:text-ink"
+      active ? "bg-navy text-card" : "text-muted hover:bg-paper hover:text-ink"
     }`;
 
   return (
@@ -53,7 +53,7 @@ export default function ReleaseSeenDialog({
           <p id="release-seen-title" className="text-lg font-semibold text-ink">
             {title}
           </p>
-          <p className="mt-1 text-sm text-ink/70">
+          <p className="mt-1 text-sm text-muted">
             {seenStudents.length} of {students.length} students have opened their grade in the student portal.
           </p>
           <div className="mt-3 flex gap-1 rounded-md border border-line p-1">
@@ -68,7 +68,7 @@ export default function ReleaseSeenDialog({
 
         <ul className="min-h-0 flex-1 overflow-y-auto">
           {list.length === 0 ? (
-            <li className="p-5 text-sm text-ink/70">
+            <li className="p-5 text-sm text-muted">
               {tab === "seen" ? "No one has opened it yet." : "Everyone has seen their grade."}
             </li>
           ) : (
@@ -78,7 +78,7 @@ export default function ReleaseSeenDialog({
                 className="flex items-center justify-between gap-3 border-b border-line px-5 py-2.5 text-sm last:border-b-0"
               >
                 <span className="min-w-0 truncate text-ink">{s.name}</span>
-                <span className="shrink-0 text-xs text-ink/60">
+                <span className="shrink-0 text-xs text-muted">
                   {tab === "seen"
                     ? new Date(seenAt.get(s.id)!).toLocaleString(undefined, {
                         month: "short",

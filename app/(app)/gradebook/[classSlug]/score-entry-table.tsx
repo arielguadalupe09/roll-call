@@ -78,7 +78,7 @@ export default function ScoreEntryTable({
     });
 
     const overflow = values.length - (students.length - startIndex);
-    let message = `Pasted ${filled} score${filled === 1 ? "" : "s"} — review, then Save all.`;
+    let message = `Pasted ${filled} score${filled === 1 ? "" : "s"}. Review, then Save all.`;
     if (replaced > 0) message += ` ${replaced} existing score${replaced === 1 ? " was" : "s were"} replaced (not saved yet).`;
     if (overflow > 0) message += ` ${overflow} extra value${overflow === 1 ? " was" : "s were"} ignored.`;
     showToast(message);
@@ -102,8 +102,8 @@ export default function ScoreEntryTable({
     }
     showToast(
       filled === 0
-        ? "Nothing to change — every student already has that score."
-        : `Set ${filled} student${filled === 1 ? "" : "s"} to ${value}/${maxScore} — review, then Save all.`,
+        ? "Nothing to change. Every student already has that score."
+        : `Set ${filled} student${filled === 1 ? "" : "s"} to ${value}/${maxScore}. Review, then Save all.`,
     );
   }
 

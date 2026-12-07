@@ -63,14 +63,14 @@ export default async function AllAttendancePage({
         <h1 className="font-display text-3xl font-semibold text-ink">
           Attendance
         </h1>
-        <p className="mt-1 text-ink/70">
+        <p className="mt-1 text-muted">
           A combined log across all of your classes. For per-class attendance
           sheets and CSV export, open a class&apos;s Records tab.
         </p>
 
         {activeClasses.length > 0 && (
           <div className="mt-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <p className="text-xs font-semibold text-muted">
               Today&apos;s sessions
             </p>
             <div className="mt-2 flex flex-col gap-1">

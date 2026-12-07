@@ -98,7 +98,7 @@ export default function ItemAnalysisExportPanel({
         <p className="text-xs text-muted">
           Uses the {savedPapers} saved paper{savedPapers === 1 ? "" : "s"}
           {unsavedPapers > 0
-            ? ` — ${unsavedPapers} unsaved change${unsavedPapers === 1 ? " isn't" : "s aren't"} included`
+            ? `. ${unsavedPapers} unsaved change${unsavedPapers === 1 ? " isn't" : "s aren't"} included`
             : ""}
           . The Excel file is the school template (Multiple Choice, plus the Performance Task sheet with your class list
           for rubric ratings).

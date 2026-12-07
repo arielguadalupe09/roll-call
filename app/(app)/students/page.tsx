@@ -58,7 +58,7 @@ export default async function AllStudentsPage() {
         <h1 className="font-display text-3xl font-semibold text-ink">
           All students
         </h1>
-        <p className="mt-1 text-ink/70">
+        <p className="mt-1 text-muted">
           Every student across all of your classes. To edit or remove a
           student, open their class&apos;s Students tab.
         </p>
