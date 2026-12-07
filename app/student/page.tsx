@@ -8,7 +8,7 @@ import StudentCodeEntry from "@/app/_components/student-code-entry";
 import Button from "@/app/_components/button";
 import { Card, CardHeader } from "@/app/_components/card";
 import { Input, Select } from "@/app/_components/input";
-import PortalTopBar, { type PortalTab } from "@/app/_components/portal-topbar";
+import PortalTopBar, { PortalBottomTabs, type PortalTab } from "@/app/_components/portal-topbar";
 import { toSentenceCase } from "@/lib/text-format";
 import {
   STUDENT_CODE_KEY,
@@ -59,6 +59,13 @@ function TermRemark({ equivalent }: { equivalent: number | "FA" | null | undefin
 function formatGrade(value: number | null): string {
   return value == null ? "Not yet graded" : value.toFixed(2);
 }
+
+const RECENT_TONE: Record<AttendanceStatus, string> = {
+  present: "text-success-text",
+  late: "text-warning-text",
+  excused: "text-navy",
+  absent: "text-danger",
+};
 
 const STATUS_LABEL: Record<AttendanceStatus, string> = {
   present: "Present",
@@ -401,22 +408,96 @@ export default function StudentProfilePage() {
     setStep("code");
   }
 
-  const attendanceCard = (
-    <Card>
-      <CardHeader
-        title="Attendance"
-        subtitle={`${profile?.attendanceEntries.length ?? 0} session${profile?.attendanceEntries.length === 1 ? "" : "s"} recorded`}
-      />
-      <div className="flex flex-col items-center gap-1 py-2">
-        <StatusRing
-          rate={
-            profile?.attendancePercent == null ? null : profile.attendancePercent / 100
-          }
-          size={96}
-        />
-        <p className="mt-1 text-sm text-muted">Overall attendance</p>
+  // The latest grade the teacher has released: the final rating once it's
+  // out, else the last released term.
+  const latestGrade = (() => {
+    if (!profile) return null;
+    const fg = profile.finalGrade;
+    if (fg.final != null) return { label: "Final grade", value: fg.final, equivalent: fg.equivalent ?? null };
+    const order: Period[] = ["finals", "midterm", "prelim"];
+    for (const p of order) {
+      const v = fg[p];
+      if (v != null && (!fg.released || fg.released.includes(p))) {
+        return { label: NOTICE_PERIOD[p], value: v, equivalent: fg.termEquivalents?.[p] ?? null };
+      }
+    }
+    return null;
+  })();
+
+  // Overview's top row: the attendance ring beside the latest released grade.
+  const attendanceCard = profile && (
+    <div className="grid grid-cols-2 gap-3">
+      <button
+        type="button"
+        onClick={() => setTab("attendance")}
+        className="flex flex-col items-center justify-center gap-1 rounded-2xl bg-card p-4 text-center transition hover:shadow-md"
+      >
+        <StatusRing rate={profile.attendancePercent == null ? null : profile.attendancePercent / 100} size={84} />
+        <span className="mt-1 text-sm text-muted">Attendance</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => setTab("grades")}
+        className="flex flex-col justify-center gap-0.5 rounded-2xl bg-card p-4 text-left transition hover:shadow-md"
+      >
+        <span className="text-sm text-muted">{latestGrade?.label ?? "Grades"}</span>
+        {latestGrade ? (
+          <>
+            <span className="font-mono text-3xl font-bold text-navy">
+              {latestGrade.equivalent != null ? formatEquivalent(latestGrade.equivalent) : latestGrade.value}
+            </span>
+            {latestGrade.equivalent != null && (
+              <span className="text-sm font-semibold text-success-text">{gradeDescriptive(latestGrade.equivalent)}</span>
+            )}
+          </>
+        ) : (
+          <span className="text-sm font-medium text-ink">Not released yet</span>
+        )}
+      </button>
+    </div>
+  );
+
+  // The last few class days, with Send excuse on an absence (it opens the
+  // form in Attendance history).
+  const recentDaysCard = profile && profile.attendanceEntries.length > 0 && (
+    <section className="rounded-2xl bg-card p-4">
+      <div className="flex items-baseline justify-between">
+        <p className="font-semibold text-ink">Recent days</p>
+        <button type="button" onClick={() => setTab("attendance")} className="text-sm font-medium text-navy underline underline-offset-2">
+          All
+        </button>
       </div>
-    </Card>
+      <ul className="mt-2 flex flex-col">
+        {[...profile.attendanceEntries]
+          .reverse()
+          .slice(0, 4)
+          .map((entry) => {
+            const excuse = profile.excuses?.find((x) => x.date === entry.date);
+            const canExcuse = entry.status === "absent" && excuse?.status !== "pending" && !!profile.classId;
+            return (
+              <li key={entry.date} className="flex items-center justify-between gap-2 border-t border-line/70 py-2 text-sm first:border-t-0">
+                <span>{entry.date}</span>
+                <span className="flex items-center gap-2">
+                  {excuse && <ExcuseBadge status={excuse.status} />}
+                  {canExcuse && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExcuseDate(entry.date);
+                        setTab("attendance");
+                      }}
+                      className="text-xs font-semibold text-navy underline underline-offset-2"
+                    >
+                      Send excuse
+                    </button>
+                  )}
+                  <span className={`font-medium ${RECENT_TONE[entry.status]}`}>{STATUS_LABEL[entry.status]}</span>
+                </span>
+              </li>
+            );
+          })}
+      </ul>
+    </section>
   );
 
   // A term the teacher hasn't released yet reads as such, not as ungraded.
@@ -608,7 +689,14 @@ export default function StudentProfilePage() {
             onBack={switchCode}
             backLabel="Switch code"
           />
-          <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6 sm:px-8">
+          <PortalBottomTabs
+            tab={tab}
+            onTabChange={(t) => {
+              setTab(t);
+              window.scrollTo({ top: 0 });
+            }}
+          />
+          <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 pt-6 pb-24 sm:px-8 sm:pb-6">
             {(profile.subjects?.length ?? 0) > 1 && (
               <label className="flex flex-col gap-1">
                 <span className="text-xs font-medium text-muted">Subject</span>
@@ -660,22 +748,29 @@ export default function StudentProfilePage() {
                 )}
               </form>
             )}
-            {(profile.checkedInClassNames?.length ?? 0) > 0 ? (
-              <div className="rounded-sm border border-success/40 bg-success/10 px-4 py-2.5 text-sm font-medium text-success-text">
-                You&apos;re marked present for today&apos;s session
-                {(profile.subjects?.length ?? 0) > 1 ? ` in ${profile.checkedInClassNames!.join(", ")}` : ""}.
+            {(profile.checkedInClassNames?.length ?? 0) > 0 || profile.justCheckedIn ? (
+              <div role="status" className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-[0_6px_20px_rgba(20,33,61,0.08)]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success/10 text-success-text">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold text-success-text">You&apos;re checked in</p>
+                  <p className="text-sm text-muted">
+                    Marked present for today&apos;s session
+                    {(profile.subjects?.length ?? 0) > 1 && profile.checkedInClassNames?.length
+                      ? ` in ${profile.checkedInClassNames.join(", ")}`
+                      : ""}
+                    .
+                  </p>
+                </div>
               </div>
             ) : (
-              profile.justCheckedIn ? (
-                <div className="rounded-sm border border-success/40 bg-success/10 px-4 py-2.5 text-sm font-medium text-success-text">
-                  You&apos;re marked present for today&apos;s session.
-                </div>
-              ) : (
-                // Shown instead when no check-in session is running.
-                <div className="rounded-sm border border-line bg-card px-4 py-2.5 text-sm font-medium text-ink">
-                  Welcome to the GAINS student portal{welcomeName(profile.studentName)}!
-                </div>
-              )
+              // Shown instead when no check-in session is running.
+              <div className="rounded-2xl bg-card p-4 text-sm font-medium text-ink shadow-[0_6px_20px_rgba(20,33,61,0.08)]">
+                Welcome to the GAINS student portal{welcomeName(profile.studentName)}!
+              </div>
             )}
             {(profile.gradeNotices ?? [])
               .filter((n) => n.isNew)
@@ -730,6 +825,7 @@ export default function StudentProfilePage() {
                 )}
 
                 {attendanceCard}
+                {recentDaysCard}
 
                 <CollapsibleSection
                   title="Video lectures"

@@ -22,6 +22,8 @@ import { InsightsPanel } from "./insights-panel";
 import { CalendarWidget } from "@/app/_components/calendar-widget";
 import { NextSessionWidget } from "@/app/_components/next-session-widget";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
+import { absenceRisks } from "@/lib/absence-risk";
+import PhoneToday, { type PhoneClass } from "./phone-today";
 
 const ICON_CLASSES = "M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1 1.3H12.5A1.5 1.5 0 0 1 14 5.8v5.7A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5v-7z";
 const ICON_STUDENTS = "M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM10.5 7a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4zM2 13c0-2 1.6-3.5 3.5-3.5S9 11 9 13M9.3 9.7c1.6.1 2.7 1.6 2.7 3.3";
@@ -61,6 +63,9 @@ export default async function DashboardPage() {
     { data: gradingConfigs },
     { data: monthSessions },
     { data: scheduleEntries },
+    { data: pendingExcuseRows },
+    { data: midtermExamRows },
+    { data: midtermReleaseRows },
   ] = await Promise.all([
     classIds.length
       ? fetchAllRows((f, t) => supabase.from("students").select("*").in("class_id", classIds).order("id").range(f, t))
@@ -80,6 +85,21 @@ export default async function DashboardPage() {
           .lte("date", monthEnd)
       : Promise.resolve({ data: [] as { date: string }[] }),
     supabase.from("schedule_entries").select("*").eq("teacher_id", user.id),
+    // For the phone Today view's "Needs you" line.
+    classIds.length
+      ? supabase.from("absence_excuses").select("class_id").in("class_id", classIds).eq("status", "pending")
+      : Promise.resolve({ data: [] as { class_id: string }[] }),
+    classIds.length
+      ? supabase.from("major_exams").select("class_id").in("class_id", classIds).eq("period", "midterm")
+      : Promise.resolve({ data: [] as { class_id: string }[] }),
+    classIds.length
+      ? supabase
+          .from("grade_releases")
+          .select("class_id")
+          .in("class_id", classIds)
+          .eq("period", "midterm")
+          .is("student_id", null)
+      : Promise.resolve({ data: [] as { class_id: string }[] }),
   ]);
 
   const studentsByClass = new Map<string, Student[]>();
@@ -109,6 +129,35 @@ export default async function DashboardPage() {
     ),
   );
   const insights = computeInsights(stats);
+
+  // Phone Today view: each class with its student count, plus the totals
+  // for "Needs you" (students at FA, excuse letters waiting, classes with a
+  // midterm exam whose midterm grades aren't released yet).
+  const phoneClasses: PhoneClass[] = classList.map((c) => ({
+    id: c.id,
+    slug: c.slug,
+    name: c.name,
+    subject: c.subject,
+    course_code: c.course_code,
+    studentCount: (studentsByClass.get(c.id) ?? []).length,
+  }));
+  const faTotal = classList.reduce(
+    (n, c) =>
+      n +
+      absenceRisks(
+        studentsByClass.get(c.id) ?? [],
+        attendanceByClass.get(c.id) ?? [],
+        configByClass.get(c.id)?.attendance_rules ?? null,
+      ).filter((r) => r.level === "fa").length,
+    0,
+  );
+  const excuseTotal = ((pendingExcuseRows as { class_id: string }[] | null) ?? []).length;
+  const midtermReleased = new Set(((midtermReleaseRows as { class_id: string }[] | null) ?? []).map((r) => r.class_id));
+  const unreleasedTotal = new Set(
+    ((midtermExamRows as { class_id: string }[] | null) ?? [])
+      .map((e) => e.class_id)
+      .filter((id) => !midtermReleased.has(id)),
+  ).size;
   // Low attendance gets its own ranked list in the Insights panel; the rest
   // come from computeInsights with that count zeroed so they aren't repeated.
   const lowAttendanceRows = stats
@@ -149,6 +198,13 @@ export default async function DashboardPage() {
 
   return (
     <div className="px-4 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-16">
+      <PhoneToday
+        entries={(scheduleEntries as ScheduleEntry[] | null) ?? []}
+        classes={phoneClasses}
+        faTotal={faTotal}
+        excuseTotal={excuseTotal}
+        unreleasedTotal={unreleasedTotal}
+      />
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>

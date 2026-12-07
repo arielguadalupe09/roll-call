@@ -21,7 +21,7 @@ function toMinutes(time: string): number {
 // ignoring school_year/semester (a teacher only has one or two active
 // terms' worth of entries at a time in practice, so the rare overlap isn't
 // worth extra plumbing for a glance widget).
-function nextOccurrence(entry: ScheduleEntry, now: Date): Date {
+export function nextOccurrence(entry: ScheduleEntry, now: Date): Date {
   const targetDay = DAY_INDEX[entry.day_of_week];
   const startMinutes = toMinutes(entry.start_time);
   const nowDay = now.getDay();
@@ -36,7 +36,7 @@ function nextOccurrence(entry: ScheduleEntry, now: Date): Date {
   return result;
 }
 
-function relativeLabel(target: Date, now: Date): string {
+export function relativeLabel(target: Date, now: Date): string {
   const diffMs = target.getTime() - now.getTime();
   const diffMin = Math.round(diffMs / 60000);
   if (diffMin < 60) return `in ${diffMin} min`;

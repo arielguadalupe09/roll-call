@@ -255,8 +255,9 @@ export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
 
   if (hidden) return null;
 
+  // bottom-20 on phones: above the bottom bar (mobile-bottom-nav.tsx).
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
+    <div className="fixed bottom-20 right-5 z-50 flex flex-col items-end gap-2 md:bottom-5">
       {open && (
         <div className="flex h-[28rem] w-80 flex-col overflow-hidden rounded-[10px] border border-line bg-paper shadow-lg">
           <div className="flex items-center justify-between gap-2 border-b border-line/40 bg-navy px-3 py-2.5">

@@ -4,6 +4,7 @@ import Sidebar from "@/app/_components/sidebar";
 import TopBar from "@/app/_components/top-bar";
 import ClassSubNav from "@/app/_components/class-sub-nav";
 import JarvisAssistant from "@/app/_components/jarvis-assistant";
+import MobileBottomNav from "@/app/_components/mobile-bottom-nav";
 import { DesktopNotifier } from "@/app/_components/desktop-notifications";
 import { ActiveClassesProvider } from "@/app/_components/active-classes-context";
 import { GradebookTabProvider } from "@/app/_components/gradebook-tab-context";
@@ -51,6 +52,8 @@ export default async function AppShellLayout({
             {children}
           </main>
           <JarvisAssistant classes={classRows} />
+          {/* Phones only (md:hidden): Today, Scan, Classes, Messages. */}
+          <MobileBottomNav firstClassSlug={classRows[0]?.slug ?? null} />
           <DesktopNotifier classes={classRows.map((c) => ({ id: c.id, slug: c.slug, name: c.name }))} />
         </div>
       </GradebookTabProvider>

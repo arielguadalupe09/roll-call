@@ -2,7 +2,7 @@
 
 export type PortalTab = "overview" | "grades" | "attendance";
 
-const TABS: { key: PortalTab; label: string }[] = [
+export const PORTAL_TABS: { key: PortalTab; label: string }[] = [
   { key: "overview", label: "Overview" },
   { key: "grades", label: "Grades" },
   { key: "attendance", label: "Attendance" },
@@ -59,10 +59,10 @@ export default function PortalTopBar({
 
         {tab && onTabChange && (
           <nav
-            className="flex items-center gap-1 rounded-full bg-navy-soft/40 p-1"
+            className="hidden items-center gap-1 rounded-full bg-navy-soft/40 p-1 sm:flex"
             aria-label="Student portal sections"
           >
-            {TABS.map(({ key, label }) => (
+            {PORTAL_TABS.map(({ key, label }) => (
               <button
                 key={key}
                 onClick={() => onTabChange(key)}
@@ -80,5 +80,28 @@ export default function PortalTopBar({
         )}
       </div>
     </header>
+  );
+}
+
+// Phones: the same tabs as a bar along the bottom, in thumb reach (the top
+// bar's tabs are hidden below the sm breakpoint).
+export function PortalBottomTabs({ tab, onTabChange }: { tab: PortalTab; onTabChange: (tab: PortalTab) => void }) {
+  return (
+    <nav
+      aria-label="Student portal sections"
+      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] sm:hidden"
+    >
+      {PORTAL_TABS.map(({ key, label }) => (
+        <button
+          key={key}
+          type="button"
+          onClick={() => onTabChange(key)}
+          aria-current={tab === key ? "page" : undefined}
+          className={`min-h-14 text-sm ${tab === key ? "font-semibold text-navy" : "text-muted"}`}
+        >
+          {label}
+        </button>
+      ))}
+    </nav>
   );
 }

@@ -50,7 +50,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {message && (
         <div
           role="status"
-          className="toast-in fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl bg-gold px-4 py-3 font-medium text-navy shadow-lg"
+          className="toast-in fixed bottom-20 right-6 z-50 md:bottom-6 flex items-center gap-3 rounded-xl bg-gold px-4 py-3 font-medium text-navy shadow-lg"
         >
           <span>{message}</span>
           {action && (
