@@ -5,7 +5,7 @@ import ManualAttendanceClient from "./manual-attendance-client";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import ExcuseReview, { type ExcuseRow } from "./excuse-review";
 import ZoomAttendanceImport from "./zoom-attendance-import";
-import { zoomConfigured } from "@/lib/zoom";
+import { zoomAccountConfigured, zoomConnectionEmail } from "@/lib/zoom";
 
 export default async function ManualAttendancePage({
   params,
@@ -65,7 +65,11 @@ export default async function ManualAttendancePage({
     for (const ch of `${a.id}${a.status}`) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
   }
   const gridKey = `${reviewedCount}-${attendanceRows.length}-${hash}`;
-  const canImportZoom = zoomConfigured() && !!classRow.zoom_meeting_id;
+  // Only for a meeting GAINS created, and only when GAINS can reach the
+  // teacher's Zoom (their Connect Zoom link, or the account app).
+  const canImportZoom =
+    !!classRow.zoom_meeting_id &&
+    (zoomAccountConfigured() || (await zoomConnectionEmail(classRow.teacher_id)).connected);
 
   return (
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">

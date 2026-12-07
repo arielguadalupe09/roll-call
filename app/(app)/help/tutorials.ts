@@ -260,7 +260,8 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         title: "Use Zoom for a class",
         summary: "Give students a Join Class button, and take attendance from who joined.",
         steps: [
-          "Open the class. In the **Zoom** card, click **Create Zoom meeting** to make one in your university Zoom account, or **Paste a link** to use a meeting you already have.",
+          "Open the class. In the **Zoom** card, click **Connect Zoom** once and approve GAINS in Zoom (or connect from your **Profile**).",
+          "Click **Create Zoom meeting** to make the class's meeting in your Zoom account, or **Paste a link** to use a meeting you already have.",
           "Students now see **Join Class on Zoom** in their portal, and you see **Join Zoom** on your phone's Today view.",
           "After a Zoom class, open the class's **Attendance** page and open **Take attendance from Zoom**.",
           "Pick the date, set **Late after (minutes)**, and click **Check Zoom**.",
@@ -270,6 +271,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
           "Attendance from Zoom only works for meetings created with **Create Zoom meeting**, not pasted links.",
           "Students are matched by school email first, then student number, then name. Ask students to join with their real name.",
           "Zoom's report is ready a few minutes after the meeting ends.",
+          "GAINS only sees your own meetings. You can disconnect Zoom any time in your **Profile**.",
         ],
       },
       {

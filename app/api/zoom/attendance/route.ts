@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { instanceParticipants, pastInstances, schoolDate, zoomConfigured, ZoomError } from "@/lib/zoom";
+import { instanceParticipants, pastInstances, schoolDate, zoomConfigured, zoomFor, ZoomError } from "@/lib/zoom";
 import { matchZoomAttendance } from "@/lib/zoom-attendance";
 import type { Student } from "@/lib/types";
 
@@ -30,8 +30,10 @@ export async function POST(request: NextRequest) {
   if (!cls) return NextResponse.json({ error: "Class not found." }, { status: 404 });
   if (!meetingId) return NextResponse.json({ error: "This class has no Zoom meeting created from GAINS." }, { status: 400 });
 
+  const auth = await zoomFor(user.id, user.email);
+  if (!auth) return NextResponse.json({ error: "Connect your Zoom account first." }, { status: 409 });
   try {
-    const sessions = (await pastInstances(meetingId))
+    const sessions = (await pastInstances(auth, meetingId))
       .filter((i) => schoolDate(i.startTime) === date)
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
     if (!sessions.length) {
@@ -40,7 +42,7 @@ export async function POST(request: NextRequest) {
         { status: 404 },
       );
     }
-    const participants = (await Promise.all(sessions.map((s) => instanceParticipants(s.uuid)))).flat();
+    const participants = (await Promise.all(sessions.map((s) => instanceParticipants(auth, s.uuid)))).flat();
     const result = matchZoomAttendance(
       ((students as Pick<Student, "id" | "name" | "email" | "student_number">[] | null) ?? []),
       participants,

@@ -16,7 +16,7 @@ import DeleteClassButton from "../../delete-class-button";
 import { absenceRisks } from "@/lib/absence-risk";
 import ArchiveButton from "../../archive-button";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
-import { zoomConfigured } from "@/lib/zoom";
+import { zoomAccountConfigured, zoomConnectionEmail, zoomOAuthConfigured } from "@/lib/zoom";
 import ZoomCard from "./zoom-card";
 
 export default async function ClassDetailPage({
@@ -59,6 +59,7 @@ export default async function ClassDetailPage({
   const insights = computeInsights([stats]);
   const sessionSeries = computeSessionSeries(studentRows, attendanceRows);
   const lowAttendance = lowAttendanceStudents(studentRows, attendanceRows);
+  const zoomLinked = (await zoomConnectionEmail((classRow as ClassRow).teacher_id)).connected;
   const absenceWarnings = absenceRisks(
     studentRows,
     attendanceRows,
@@ -107,7 +108,8 @@ export default async function ClassDetailPage({
           classId={classId}
           initialUrl={(classRow as ClassRow).zoom_join_url ?? null}
           initialMeetingId={(classRow as ClassRow).zoom_meeting_id ?? null}
-          zoomConfigured={zoomConfigured()}
+          canCreate={zoomLinked || zoomAccountConfigured()}
+          connectHref={zoomOAuthConfigured() ? `/api/zoom/connect?next=/dashboard/classes/${classSlug}` : null}
         />
 
         <SubjectEditor

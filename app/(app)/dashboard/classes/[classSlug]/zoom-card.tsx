@@ -9,19 +9,23 @@ import Button from "@/app/_components/button";
 import { Input } from "@/app/_components/input";
 
 // The class's Zoom meeting (migration 0050). A teacher can paste a link
-// they already use, or, when the university's Zoom app is set up
-// (lib/zoom.ts), have GAINS create a recurring meeting in their Zoom
-// account. Only a meeting created by GAINS can be read for attendance.
+// they already use, or connect their Zoom account (lib/zoom.ts) and have
+// GAINS create a recurring meeting there. Only a meeting created by GAINS
+// can be read for attendance.
 export default function ZoomCard({
   classId,
   initialUrl,
   initialMeetingId,
-  zoomConfigured,
+  canCreate,
+  connectHref,
 }: {
   classId: string;
   initialUrl: string | null;
   initialMeetingId: string | null;
-  zoomConfigured: boolean;
+  // GAINS can reach this teacher's Zoom (connected, or the account app).
+  canCreate: boolean;
+  // Set when Connect Zoom is available and the teacher hasn't connected.
+  connectHref: string | null;
 }) {
   const router = useRouter();
   const { showToast } = useToast();
@@ -122,7 +126,12 @@ export default function ZoomCard({
                 </Button>
               </>
             )}
-            {zoomConfigured && (
+            {!canCreate && connectHref && (
+              <Button href={connectHref} external variant={url ? "secondary" : "primary"} size="sm">
+                Connect Zoom
+              </Button>
+            )}
+            {canCreate && (
               <Button variant={url ? "secondary" : "primary"} size="sm" onClick={createMeeting} disabled={busy}>
                 {busy ? "Creating..." : url ? "New meeting" : "Create Zoom meeting"}
               </Button>

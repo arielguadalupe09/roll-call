@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { createClient, getUser, getTeacherRow } from "@/lib/supabase/server";
 import ProfileForm from "./profile-form";
 import RecordCardBrandingForm from "./record-card-branding-form";
+import ZoomConnection from "./zoom-connection";
+import { zoomConnectionEmail, zoomOAuthConfigured } from "@/lib/zoom";
 
 export default async function ProfilePage() {
   const supabase = await createClient();
@@ -11,7 +13,7 @@ export default async function ProfilePage() {
 
   if (!user) redirect("/login");
 
-  const teacher = await getTeacherRow(user.id);
+  const [teacher, zoom] = await Promise.all([getTeacherRow(user.id), zoomConnectionEmail(user.id)]);
 
   const [logoUrl, logoUrlSecondary] = await Promise.all([
     teacher?.card_logo_path
@@ -50,6 +52,9 @@ export default async function ProfilePage() {
           initialLogoUrl={logoUrl}
           initialLogoUrlSecondary={logoUrlSecondary}
         />
+
+        {/* Only once the university's Zoom app is set up (lib/zoom.ts). */}
+        {zoomOAuthConfigured() && <ZoomConnection connected={zoom.connected} email={zoom.email} />}
       </div>
     </div>
   );
