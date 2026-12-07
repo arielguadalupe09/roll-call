@@ -772,6 +772,20 @@ export default function StudentProfilePage() {
                 Welcome to the GAINS student portal{welcomeName(profile.studentName)}!
               </div>
             )}
+            {profile.zoomJoinUrl && (
+              <a
+                href={profile.zoomJoinUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-12 items-center justify-center gap-2 rounded-xl bg-navy text-base font-bold text-card transition hover:bg-navy-soft"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <rect x="3" y="6" width="13" height="12" rx="2" />
+                  <path d="M16 10l5-3v10l-5-3z" strokeLinejoin="round" />
+                </svg>
+                Join Class on Zoom
+              </a>
+            )}
             {(profile.gradeNotices ?? [])
               .filter((n) => n.isNew)
               .map((n) => (

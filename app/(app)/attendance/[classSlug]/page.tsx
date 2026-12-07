@@ -4,6 +4,8 @@ import type { Attendance, Student } from "@/lib/types";
 import ManualAttendanceClient from "./manual-attendance-client";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import ExcuseReview, { type ExcuseRow } from "./excuse-review";
+import ZoomAttendanceImport from "./zoom-attendance-import";
+import { zoomConfigured } from "@/lib/zoom";
 
 export default async function ManualAttendancePage({
   params,
@@ -56,6 +58,14 @@ export default async function ManualAttendancePage({
   );
   // Remounts the attendance grid after an approval changes a day to Excused.
   const reviewedCount = excuses.filter((e) => e.status === "approved").length;
+  // Also remounts it after attendance is saved from Zoom.
+  const attendanceRows = (attendance as Attendance[] | null) ?? [];
+  let hash = 0;
+  for (const a of attendanceRows) {
+    for (const ch of `${a.id}${a.status}`) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
+  }
+  const gridKey = `${reviewedCount}-${attendanceRows.length}-${hash}`;
+  const canImportZoom = zoomConfigured() && !!classRow.zoom_meeting_id;
 
   return (
     <div className="px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-10">
@@ -70,8 +80,10 @@ export default async function ManualAttendancePage({
 
         <ExcuseReview classId={classId} excuses={excuses} />
 
+        {canImportZoom && <ZoomAttendanceImport classId={classId} />}
+
         <ManualAttendanceClient
-          key={reviewedCount}
+          key={gridKey}
           classId={classId}
           students={(students as Student[] | null) ?? []}
           initialAttendance={(attendance as Attendance[] | null) ?? []}

@@ -140,6 +140,7 @@ export default async function DashboardPage() {
     subject: c.subject,
     course_code: c.course_code,
     studentCount: (studentsByClass.get(c.id) ?? []).length,
+    zoomJoinUrl: c.zoom_join_url ?? null,
   }));
   const faTotal = classList.reduce(
     (n, c) =>

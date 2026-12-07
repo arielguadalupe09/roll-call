@@ -14,6 +14,8 @@ export type PhoneClass = {
   subject: string | null;
   course_code: string | null;
   studentCount: number;
+  // The class's Zoom link, when it has one (migration 0050).
+  zoomJoinUrl: string | null;
 };
 
 const DAYS: (DayOfWeek | null)[] = [null, "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", null];
@@ -136,6 +138,16 @@ export default function PhoneToday({
                     >
                       Start self check-in
                     </Link>
+                    {t.cls.zoomJoinUrl && (
+                      <a
+                        href={t.cls.zoomJoinUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex h-11 items-center justify-center rounded-xl border border-line text-sm font-semibold text-navy"
+                      >
+                        Join Zoom
+                      </a>
+                    )}
                   </>
                 ) : (
                   <Link href="/schedule" className="text-sm font-medium text-navy underline underline-offset-2">

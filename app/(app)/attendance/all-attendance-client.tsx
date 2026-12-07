@@ -37,6 +37,7 @@ const METHOD_LABEL: Record<Attendance["method"], string> = {
   scan: "Scanned",
   self: "Self check-in",
   manual: "Manual entry",
+  zoom: "From Zoom",
 };
 
 export default function AllAttendanceClient({

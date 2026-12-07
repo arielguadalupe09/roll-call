@@ -72,6 +72,10 @@ Real Microsoft Excel is the ground truth (HyperFormula floors `(29/50)*100` to 5
 - **Offline attendance scans** (`lib/offline-scan-queue.ts`): the scanner caches the roster in localStorage and queues upserts that fail on network errors, flushing on `online`/every 20 s. Attendance mode only.
 - **Question bank** (`question_bank`, per teacher): "Save" per item in Item analysis → `/question-bank` (edit text/choices, copy as a numbered test with answer key). Not in the sidebar yet; reachable from Item analysis and Jarvis ("open question bank").
 
+## Zoom (migration 0050)
+
+`classes.zoom_join_url` / `zoom_meeting_id`. Teachers paste a link or, when the university's Zoom **Server-to-Server OAuth** app is configured (`ZOOM_ACCOUNT_ID`, `ZOOM_CLIENT_ID`, `ZOOM_CLIENT_SECRET` in Vercel; scopes meeting:write:admin, meeting:read:admin, user:read:admin, report:read:admin), create a recurring no-fixed-time meeting (type 3) hosted by their own Zoom user, found by their GAINS email (`app/api/zoom/meeting`). Students get **Join Class on Zoom** in /student. **Attendance from Zoom** (`app/api/zoom/attendance`, class Attendance page): every instance of the meeting on that school date (UTC+8), participant report merged per person, matched by `students.email`, then a student number in the display name, then `sameStudentName` on the display name read as First Last (`lib/zoom-attendance.ts`); ambiguous names match nobody. A proposal only; saved with method `zoom` after the teacher reviews. Only GAINS-created meetings can be read. `lib/zoom.ts` is server-only (reads the secret). Without the env vars only the pasted-link part shows.
+
 ## Commands
 
 ```bash

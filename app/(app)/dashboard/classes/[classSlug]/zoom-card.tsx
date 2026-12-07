@@ -1,0 +1,177 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { useToast } from "@/app/_components/toast";
+import { useConfirm } from "@/app/_components/confirm-provider";
+import Button from "@/app/_components/button";
+import { Input } from "@/app/_components/input";
+
+// The class's Zoom meeting (migration 0050). A teacher can paste a link
+// they already use, or, when the university's Zoom app is set up
+// (lib/zoom.ts), have GAINS create a recurring meeting in their Zoom
+// account. Only a meeting created by GAINS can be read for attendance.
+export default function ZoomCard({
+  classId,
+  initialUrl,
+  initialMeetingId,
+  zoomConfigured,
+}: {
+  classId: string;
+  initialUrl: string | null;
+  initialMeetingId: string | null;
+  zoomConfigured: boolean;
+}) {
+  const router = useRouter();
+  const { showToast } = useToast();
+  const confirm = useConfirm();
+  const [url, setUrl] = useState(initialUrl);
+  const [meetingId, setMeetingId] = useState(initialMeetingId);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function saveLink(e: React.FormEvent) {
+    e.preventDefault();
+    const link = draft.trim();
+    if (link && !/^https:\/\/([\w-]+\.)*zoom\.(us|com)\//i.test(link)) {
+      setError("That doesn't look like a Zoom link (https://...zoom.us/...).");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    // A pasted link isn't one GAINS created, so it can't be read for
+    // attendance: the meeting id is cleared.
+    const { error: updateError } = await createClient()
+      .from("classes")
+      .update({ zoom_join_url: link || null, zoom_meeting_id: null })
+      .eq("id", classId);
+    setBusy(false);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    setUrl(link || null);
+    setMeetingId(null);
+    setEditing(false);
+    router.refresh();
+  }
+
+  async function createMeeting() {
+    if (url) {
+      const ok = await confirm("This replaces the class's current Zoom link with a new meeting in your Zoom account.", {
+        title: "Create a new Zoom meeting?",
+        confirmLabel: "Create meeting",
+      });
+      if (!ok) return;
+    }
+    setBusy(true);
+    setError(null);
+    const res = await fetch("/api/zoom/meeting", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ classId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (!res.ok) {
+      setError(data.error ?? "Couldn't create the Zoom meeting.");
+      return;
+    }
+    setUrl(data.joinUrl);
+    setMeetingId(data.meetingId);
+    showToast("Zoom meeting created");
+    router.refresh();
+  }
+
+  async function copy() {
+    if (!url) return;
+    await navigator.clipboard.writeText(url);
+    showToast("Zoom link copied");
+  }
+
+  return (
+    <section className="mt-6 rounded-[14px] border border-line bg-card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold text-ink">Zoom</h2>
+          <p className="mt-0.5 text-sm text-muted">
+            {url
+              ? meetingId
+                ? "Students see a Join Class button in their portal. Attendance can be taken from this meeting."
+                : "Students see a Join Class button in their portal."
+              : "Add the class's Zoom link so students can join from their portal."}
+          </p>
+          {url && !editing && (
+            <a href={url} target="_blank" rel="noreferrer" className="mt-2 block truncate text-sm font-medium text-navy underline underline-offset-2">
+              {url}
+            </a>
+          )}
+        </div>
+        {!editing && (
+          <div className="flex flex-wrap gap-2">
+            {url && (
+              <>
+                <Button href={url} external target="_blank" size="sm">
+                  Open Zoom
+                </Button>
+                <Button variant="secondary" size="sm" onClick={copy}>
+                  Copy link
+                </Button>
+              </>
+            )}
+            {zoomConfigured && (
+              <Button variant={url ? "secondary" : "primary"} size="sm" onClick={createMeeting} disabled={busy}>
+                {busy ? "Creating..." : url ? "New meeting" : "Create Zoom meeting"}
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setDraft(url ?? "");
+                setEditing(true);
+                setError(null);
+              }}
+            >
+              {url ? "Change link" : "Paste a link"}
+            </Button>
+          </div>
+        )}
+      </div>
+      {editing && (
+        <form onSubmit={saveLink} className="mt-3 flex flex-wrap gap-2">
+          <Input
+            autoFocus
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="https://university.zoom.us/j/..."
+            aria-label="Zoom link"
+            className="min-w-0 flex-1"
+          />
+          <Button type="submit" size="sm" disabled={busy}>
+            Save
+          </Button>
+          <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(false)}>
+            Cancel
+          </Button>
+          {url && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setDraft("");
+              }}
+            >
+              Clear
+            </Button>
+          )}
+        </form>
+      )}
+      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+    </section>
+  );
+}

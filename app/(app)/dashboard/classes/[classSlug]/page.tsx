@@ -16,6 +16,8 @@ import DeleteClassButton from "../../delete-class-button";
 import { absenceRisks } from "@/lib/absence-risk";
 import ArchiveButton from "../../archive-button";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
+import { zoomConfigured } from "@/lib/zoom";
+import ZoomCard from "./zoom-card";
 
 export default async function ClassDetailPage({
   params,
@@ -99,6 +101,13 @@ export default async function ClassDetailPage({
           lowAttendance={lowAttendance}
           absenceWarnings={absenceWarnings}
           classSlug={classSlug}
+        />
+
+        <ZoomCard
+          classId={classId}
+          initialUrl={(classRow as ClassRow).zoom_join_url ?? null}
+          initialMeetingId={(classRow as ClassRow).zoom_meeting_id ?? null}
+          zoomConfigured={zoomConfigured()}
         />
 
         <SubjectEditor

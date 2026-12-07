@@ -256,6 +256,23 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
     title: "Communication",
     tutorials: [
       {
+        id: "zoom",
+        title: "Use Zoom for a class",
+        summary: "Give students a Join Class button, and take attendance from who joined.",
+        steps: [
+          "Open the class. In the **Zoom** card, click **Create Zoom meeting** to make one in your university Zoom account, or **Paste a link** to use a meeting you already have.",
+          "Students now see **Join Class on Zoom** in their portal, and you see **Join Zoom** on your phone's Today view.",
+          "After a Zoom class, open the class's **Attendance** page and open **Take attendance from Zoom**.",
+          "Pick the date, set **Late after (minutes)**, and click **Check Zoom**.",
+          "Check the list (each student shows how they were found in Zoom and when they joined), change any status, then click **Save attendance**.",
+        ],
+        tips: [
+          "Attendance from Zoom only works for meetings created with **Create Zoom meeting**, not pasted links.",
+          "Students are matched by school email first, then student number, then name. Ask students to join with their real name.",
+          "Zoom's report is ready a few minutes after the meeting ends.",
+        ],
+      },
+      {
         id: "messages",
         title: "Message other teachers",
         summary: "Private chats and group chats between teachers.",

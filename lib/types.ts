@@ -36,6 +36,10 @@ export type ClassRow = {
   department: string | null;
   program: string | null;
   session_schedule: string | null;
+  // Zoom meeting for the class (migration 0050): join link, and the meeting
+  // id GAINS reads participant reports from.
+  zoom_join_url?: string | null;
+  zoom_meeting_id?: string | null;
   created_at: string;
 };
 
@@ -64,7 +68,7 @@ export type Session = {
   closed_at: string | null;
 };
 
-export type AttendanceMethod = "scan" | "self" | "manual";
+export type AttendanceMethod = "scan" | "self" | "manual" | "zoom";
 export type AttendanceStatus = "present" | "absent" | "excused" | "late";
 
 export type Attendance = {

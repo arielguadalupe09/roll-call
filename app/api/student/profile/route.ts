@@ -55,10 +55,10 @@ export async function POST(request: NextRequest) {
 
   const { data: classRows } = await supabase
     .from("classes")
-    .select("id, name, subject, program_type, archived, teacher_id")
+    .select("id, name, subject, program_type, archived, teacher_id, zoom_join_url")
     .in("id", enrollments.map((e) => e.class_id));
   const classById = new Map(
-    ((classRows as Pick<ClassRow, "id" | "name" | "subject" | "program_type" | "archived" | "teacher_id">[] | null) ?? []).map(
+    ((classRows as Pick<ClassRow, "id" | "name" | "subject" | "program_type" | "archived" | "teacher_id" | "zoom_join_url">[] | null) ?? []).map(
       (c) => [c.id, c],
     ),
   );
@@ -427,6 +427,8 @@ export async function POST(request: NextRequest) {
     studentName: student.name,
     className: classRow.name,
     classId: classRow.id,
+    // The class's Zoom link, for the Join Class button.
+    zoomJoinUrl: classRow.zoom_join_url ?? null,
     subjects,
     // Every class the student was just checked in to (with a student
     // number, possibly not the one shown).

@@ -314,7 +314,9 @@ export default function RecordsClient({
                                 ? "Scanned"
                                 : a.method === "self"
                                   ? "Self check-in"
-                                  : "Manual entry"}{" "}
+                                  : a.method === "zoom"
+                                    ? "From Zoom"
+                                    : "Manual entry"}{" "}
                               at {formatTime12h(a.recorded_at, { seconds: true })}
                             </span>
                           </span>

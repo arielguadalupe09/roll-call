@@ -97,6 +97,8 @@ export type StudentProfile = {
   // The subject this profile shows, and every subject the code covers --
   // optional so a cached profile from before student numbers still renders.
   classId?: string;
+  // The class's Zoom link (migration 0050), for the Join Class button.
+  zoomJoinUrl?: string | null;
   subjects?: StudentSubject[];
   // Every class this load just checked the student in to.
   checkedInClassNames?: string[];
