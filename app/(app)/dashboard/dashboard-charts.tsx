@@ -102,7 +102,7 @@ function StatusMixBar({ mix }: { mix: StatusMix }) {
               {s.label}
             </span>
             <span className="mt-1 flex items-baseline gap-1.5">
-              <span className="font-display text-xl font-semibold text-ink tabular-nums">
+              <span className="text-xl font-semibold text-ink tabular-nums">
                 {Math.round((mix[s.key] / total) * 100)}%
               </span>
               <span className="text-xs text-muted tabular-nums">{mix[s.key].toLocaleString()}</span>
@@ -130,10 +130,10 @@ export function AttendanceTrendCard({
   const previous = weekly.at(-2);
 
   return (
-    <section className="rounded-[10px] bg-card p-5">
+    <section className="rounded-[14px] bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="font-display text-lg font-semibold text-ink">Attendance trend</h2>
+          <h2 className="text-lg font-semibold text-ink">Attendance trend</h2>
           <p className="mt-0.5 text-sm text-muted">Weekly attendance across all your active classes.</p>
         </div>
         {latest && (

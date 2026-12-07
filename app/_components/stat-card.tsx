@@ -41,7 +41,7 @@ export function StatCard({
   // and the card's own href/onClick is ignored.
   const segmentsInteractive = figure.kind === "breakdown" && figure.segments.some((s) => s.onSelect);
   const interactive = !segmentsInteractive && (href != null || onClick != null);
-  const shellClass = `group block w-full rounded-[10px] bg-card p-4 text-left transition ${
+  const shellClass = `group block w-full rounded-[14px] bg-card p-4 text-left transition ${
     interactive ? "cursor-pointer hover:bg-slate-light/50 focus-visible:outline-2 focus-visible:outline-slate" : ""
   } ${active ? "outline-2 outline-slate" : ""} ${className}`;
 

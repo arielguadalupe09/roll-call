@@ -219,7 +219,7 @@ export default async function DashboardPage() {
           {/* The naming hint appears only while hovering or typing in the
               box, floating over the page so nothing shifts. */}
           <div className="group relative w-full sm:w-[26rem]">
-            <div className="rounded-[10px] bg-card p-2">
+            <div className="rounded-[14px] bg-card p-2">
               <CreateClassForm
                 teacherId={user.id}
                 defaultUsePrelims={teacherRow?.default_use_prelims ?? false}

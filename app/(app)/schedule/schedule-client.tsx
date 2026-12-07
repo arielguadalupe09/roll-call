@@ -419,7 +419,7 @@ export default function ScheduleClient({
   }
 
   return (
-    <div className="mx-auto max-w-5xl rounded-sm border border-line bg-paper p-8">
+    <div className="mx-auto max-w-5xl rounded-lg border border-line bg-paper p-8">
       <style>{`
         /* Explicit width > height already implies landscape — mixing in
            the "landscape" keyword too is invalid CSS and gets the whole
@@ -431,10 +431,10 @@ export default function ScheduleClient({
         <h1 className="font-display text-3xl font-semibold text-ink">
           Instructor&apos;s Schedule
         </h1>
-        <div className="flex gap-1 rounded-sm border border-line p-1">
+        <div className="flex gap-1 rounded-lg border border-line p-1">
           <button
             onClick={() => setMode("mine")}
-            className={`rounded-sm px-3 py-1.5 text-sm transition ${
+            className={`rounded-lg px-3 py-1.5 text-sm transition ${
               mode === "mine"
                 ? "bg-gold text-navy font-semibold"
                 : "text-muted hover:bg-slate-light"
@@ -450,7 +450,7 @@ export default function ScheduleClient({
                 ? "No other teachers have shared their schedule yet."
                 : undefined
             }
-            className={`rounded-sm px-3 py-1.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
+            className={`rounded-lg px-3 py-1.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
               mode === "shared"
                 ? "bg-gold text-navy font-semibold"
                 : "text-muted hover:bg-slate-light"
@@ -463,7 +463,7 @@ export default function ScheduleClient({
 
       {mode === "mine" && (
         <>
-          <div className="no-print mt-4 rounded-[10px] border border-line bg-card p-4">
+          <div className="no-print mt-4 rounded-[14px] border border-line bg-card p-4">
             <p className="text-sm font-semibold text-ink">
               Share my schedule (view-only)
             </p>
@@ -500,7 +500,7 @@ export default function ScheduleClient({
                 {sharedWithTeachers.map((t) => (
                   <li
                     key={t.id}
-                    className="flex items-center gap-2 rounded-sm border border-line bg-paper px-3 py-1.5 text-sm text-ink"
+                    className="flex items-center gap-2 rounded-lg border border-line bg-paper px-3 py-1.5 text-sm text-ink"
                   >
                     {t.full_name || t.email}
                     <Button
@@ -536,7 +536,7 @@ export default function ScheduleClient({
 
           <form
             onSubmit={handleSubmit}
-            className={`no-print mt-6 flex flex-wrap items-end gap-3 rounded-sm border p-4 ${
+            className={`no-print mt-6 flex flex-wrap items-end gap-3 rounded-lg border p-4 ${
               editingId ? "border-gold bg-gold-soft" : "border-line bg-card"
             }`}
           >
@@ -665,7 +665,7 @@ export default function ScheduleClient({
         <Button variant="highlight" onClick={() => window.print()}>Print</Button>
       </div>
 
-      <div id="schedule-print" ref={printRef} className="mt-6 rounded-[10px] border border-line bg-card p-4">
+      <div id="schedule-print" ref={printRef} className="mt-6 rounded-[14px] border border-line bg-card p-4">
         <div className="mb-3 flex items-center gap-3 border-b border-line pb-3">
           {logoUrl && (
             <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden">
@@ -674,13 +674,13 @@ export default function ScheduleClient({
             </div>
           )}
           <div>
-            <p className="font-display text-base font-semibold leading-tight text-ink">
+            <p className="text-base font-semibold leading-tight text-ink">
               {schoolName || "School name not set"}
             </p>
             <p className="text-xs text-muted">{campusLine || ""}</p>
           </div>
         </div>
-        <p className="mb-3 font-display text-lg font-semibold text-ink">
+        <p className="mb-3 text-lg font-semibold text-ink">
           {mode === "mine"
             ? "Instructor's schedule"
             : `${selectedTeacher?.full_name || selectedTeacher?.email || "Teacher"}'s schedule`}
@@ -725,13 +725,13 @@ export default function ScheduleClient({
                       }}
                     >
                       <div
-                        className={`flex h-full flex-col items-center justify-center rounded-sm p-2 text-center ${
+                        className={`flex h-full flex-col items-center justify-center rounded-lg p-2 text-center ${
                           editingId === entry.id
                             ? "ring-2 ring-inset ring-gold"
                             : ""
                         }`}
                       >
-                        <p className="font-display text-sm font-bold text-ink">
+                        <p className="text-sm font-bold text-ink">
                           {entry.subject_code}
                         </p>
                         {entry.section && (
@@ -769,7 +769,7 @@ export default function ScheduleClient({
         <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-xs text-muted">
           <div className="flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: "#6E8C7B" }} />
+              <span className="h-2.5 w-2.5 rounded-lg" style={{ backgroundColor: "#6E8C7B" }} />
               Subject color-coded by category
             </span>
           </div>

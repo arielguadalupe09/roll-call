@@ -65,10 +65,10 @@ export default function ArchivedClasses({ classes }: { classes: ClassRow[] }) {
                 {g.classes.map((c) => (
                   <li
                     key={c.id}
-                    className="flex flex-col gap-2 rounded-[10px] bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-2 rounded-[14px] bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
-                      <span className="font-display text-lg font-semibold text-ink/70">{c.name}</span>
+                      <span className="text-lg font-semibold text-ink/70">{c.name}</span>
                       <p className="mt-0.5 text-sm text-ink/50">
                         {[c.subject || "No subject set", shortSemester(c.semester)].filter(Boolean).join(" · ")}
                       </p>

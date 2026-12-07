@@ -313,14 +313,14 @@ export default function AssessmentRoster({
   return (
     <div className="mt-6">
       <div className="mb-3">
-        <h2 className="font-display text-lg font-semibold text-ink">In-Person {categoryLabel}</h2>
+        <h2 className="text-lg font-semibold text-ink">In-Person {categoryLabel}</h2>
         <p className="text-xs text-muted">
           Paper or in-class. Type in the scores, paste them from a spreadsheet, or upload an Excel or Word file.
         </p>
       </div>
       <form
         onSubmit={handleAdd}
-        className="flex flex-col gap-3 rounded-[10px] border border-line bg-card p-4"
+        className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4"
       >
         <Input
           type="text"

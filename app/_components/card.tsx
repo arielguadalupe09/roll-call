@@ -16,7 +16,7 @@ export function Card({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`rounded-[10px] p-4 sm:p-5 ${VARIANT_CLASSES[variant]} ${className}`}>
+    <div className={`rounded-[14px] p-4 sm:p-6 ${VARIANT_CLASSES[variant]} ${className}`}>
       {children}
     </div>
   );
@@ -46,7 +46,7 @@ export function CardHeader({
 }) {
   const titleBlock = (
     <div>
-      <h2 className="font-display text-lg font-semibold text-ink first-letter:capitalize">{title}</h2>
+      <h2 className="text-lg font-semibold text-ink first-letter:capitalize">{title}</h2>
       {subtitle && <p className="mt-0.5 text-sm text-muted first-letter:capitalize">{subtitle}</p>}
     </div>
   );

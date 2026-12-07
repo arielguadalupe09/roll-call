@@ -136,7 +136,7 @@ export default function StudentCodeEntry({
 
   return (
     <div className="w-full">
-      <div className="ledger-page rounded-sm border border-line p-6 text-ink">
+      <div className="ledger-page rounded-lg border border-line p-6 text-ink">
         <p className="text-sm text-ink/70">{prompt}</p>
 
         {codeMode === "scan" ? (
@@ -181,7 +181,7 @@ export default function StudentCodeEntry({
       </div>
 
       {error && (
-        <div className="mt-4 flex flex-col items-center gap-2 rounded-sm bg-danger/20 px-3 py-2 text-center text-sm text-danger">
+        <div className="mt-4 flex flex-col items-center gap-2 rounded-lg bg-danger/20 px-3 py-2 text-center text-sm text-danger">
           <p>{error}</p>
           {pendingConfirmCode && (
             <Button size="sm" onClick={confirmDeviceAndRetry} disabled={loading}>

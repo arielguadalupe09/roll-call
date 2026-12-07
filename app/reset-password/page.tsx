@@ -75,7 +75,7 @@ export default function ResetPasswordPage() {
 
   return (
     <main className="flex min-h-full flex-1 items-center justify-center bg-navy px-6 py-16">
-      <div className="w-full max-w-sm rounded-sm border border-line bg-white p-8 shadow-lg">
+      <div className="w-full max-w-sm rounded-lg border border-line bg-white p-8 shadow-lg">
         <div className="flex flex-col items-center text-center">
           <LogoBadge />
           <h1 className="mt-4 font-display text-xl font-semibold text-ink">
@@ -84,7 +84,7 @@ export default function ResetPasswordPage() {
         </div>
 
         {done && (
-          <p className="mt-6 rounded-sm bg-success/10 px-3 py-2 text-center text-sm text-success-text">
+          <p className="mt-6 rounded-lg bg-success/10 px-3 py-2 text-center text-sm text-success-text">
             Password updated — redirecting to your dashboard…
           </p>
         )}
@@ -147,7 +147,7 @@ export default function ResetPasswordPage() {
             </label>
 
             {error && (
-              <p className="rounded-sm bg-danger/10 px-3 py-2 text-sm text-danger">
+              <p className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
                 {error}
               </p>
             )}

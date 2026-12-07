@@ -29,7 +29,7 @@ export default function AttendanceGapNotice({
       <div className="flex items-start gap-3">
         <TileIcon path={ICON_CALENDAR_ALERT} tone="warning" />
         <div className="min-w-0">
-          <h2 className="font-display text-lg font-semibold text-ink">
+          <h2 className="text-lg font-semibold text-ink">
             {names} {gaps.length === 1 ? "has" : "have"} no attendance dates
           </h2>
           <ul className="mt-1 flex flex-col gap-0.5 text-sm text-muted">

@@ -730,7 +730,7 @@ export default function ScanAnswerSheets({
       </div>
 
       {!key && !capture && (
-        <div className="rounded-[10px] border border-warning/50 bg-warning/10 px-4 py-3 text-sm text-ink">
+        <div className="rounded-[14px] border border-warning/50 bg-warning/10 px-4 py-3 text-sm text-ink">
           <p className="font-semibold">Step 1 — set your answer key</p>
           <p className="mt-1 text-ink/80">
             Either tap the correct ovals on screen, or shade the printed <strong>Answer key (teacher)</strong> sheet
@@ -758,9 +758,9 @@ export default function ScanAnswerSheets({
         </div>
       )}
       {keyEditorOpen && !capture && (
-        <div className="flex flex-col gap-3 rounded-[10px] border border-line bg-card p-4">
+        <div className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h2 className="font-display text-lg font-semibold text-ink">Answer key</h2>
+            <h2 className="text-lg font-semibold text-ink">Answer key</h2>
             <span className="text-xs text-muted">
               {keyLetters.filter(Boolean).length} / {itemCount} items answered
             </span>
@@ -810,7 +810,7 @@ export default function ScanAnswerSheets({
             screen, so on a phone the whole preview, its status line and the
             buttons below all fit without scrolling. */}
         <div
-          className={cameraOn ? "relative mx-auto w-full overflow-hidden rounded-[10px] bg-black" : "hidden"}
+          className={cameraOn ? "relative mx-auto w-full overflow-hidden rounded-[14px] bg-black" : "hidden"}
           style={{ aspectRatio: videoAspect, maxWidth: `calc(60dvh * ${videoAspect})` }}
         >
           <video ref={videoRef} autoPlay playsInline muted className="absolute inset-0 h-full w-full object-cover" />
@@ -820,7 +820,7 @@ export default function ScanAnswerSheets({
           </p>
         </div>
         {!cameraOn && (
-          <div className="rounded-[10px] border border-dashed border-line bg-card px-4 py-8 text-center">
+          <div className="rounded-[14px] border border-dashed border-line bg-card px-4 py-8 text-center">
             <p className="text-sm text-ink/70">
               Lay the sheet flat in good light and hold your phone straight above it. The sheet is captured
               automatically once all 4 corner squares are in view.
@@ -862,7 +862,7 @@ export default function ScanAnswerSheets({
       </div>
 
       {capture && (
-        <div className="flex flex-col gap-4 rounded-[10px] border border-line bg-card p-4">
+        <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-card p-4">
           <label className="flex flex-col gap-1 text-xs font-semibold text-ink">
             Sheet
             <Select
@@ -974,7 +974,7 @@ export default function ScanAnswerSheets({
 
       <div>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-lg font-semibold text-ink">Tally</h2>
+          <h2 className="text-lg font-semibold text-ink">Tally</h2>
           <Button variant="primary" size="sm" href={backHref}>
             Open item analysis
           </Button>
@@ -1028,7 +1028,7 @@ export default function ScanAnswerSheets({
 
 function Tile({ label, value, tone }: { label: string; value: string | number; tone: string }) {
   return (
-    <div className="rounded-[10px] border border-line bg-card px-2 py-2">
+    <div className="rounded-[14px] border border-line bg-card px-2 py-2">
       <p className="text-xs text-muted">{label}</p>
       <p className={`font-mono text-lg font-semibold ${tone}`}>{value}</p>
     </div>

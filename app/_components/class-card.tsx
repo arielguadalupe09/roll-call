@@ -55,15 +55,15 @@ export function ClassCard({
   const tone = attendanceRate == null ? "neutral" : TIER_TONE[tierFor(attendanceRate)];
 
   return (
-    <li className="group flex flex-col gap-3 rounded-[10px] bg-paper p-4 transition hover:bg-slate-light/60">
+    <li className="group flex flex-col gap-3 rounded-[14px] bg-paper p-4 transition hover:bg-slate-light/60">
       <div className="flex items-start gap-3">
         <span
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg font-display text-sm font-semibold ${AVATAR_CLASSES[category]}`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold ${AVATAR_CLASSES[category]}`}
         >
           {initials(name)}
         </span>
         <div className="min-w-0">
-          <p className="truncate font-display text-lg font-semibold text-ink">{name}</p>
+          <p className="truncate text-lg font-semibold text-ink">{name}</p>
           <p className="truncate text-sm text-muted">{subject || "No subject set"}</p>
           <p className="mt-0.5 truncate text-xs font-medium text-navy/70">{academicYear ?? "A.Y. not set"}</p>
         </div>

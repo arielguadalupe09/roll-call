@@ -18,7 +18,7 @@ function submissionBadge(counts: { submitted: number; total: number } | undefine
   const color =
     submitted === total ? "bg-success/20 text-success-text" : submitted === 0 ? "bg-ink/10 text-ink/60" : "bg-gold/20 text-gold";
   return (
-    <span className={`rounded-sm px-2 py-0.5 font-mono text-xs font-semibold ${color}`}>
+    <span className={`rounded-lg px-2 py-0.5 font-mono text-xs font-semibold ${color}`}>
       {submitted}/{total} submitted
     </span>
   );
@@ -213,7 +213,7 @@ export default function AssignmentsClient({
       <div className="mt-6">
         <form
           onSubmit={handleAdd}
-          className="flex flex-col gap-3 rounded-[10px] border border-line bg-card p-4"
+          className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4"
         >
           <Input
             type="text"
@@ -260,7 +260,7 @@ export default function AssignmentsClient({
               {teacherClasses.map((c) => (
                 <label
                   key={c.id}
-                  className={`flex cursor-pointer items-center gap-1.5 rounded-sm border px-2.5 py-1 text-sm transition ${
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm transition ${
                     selectedClassIds.has(c.id)
                       ? "border-gold bg-gold/10 text-ink"
                       : "border-line text-ink/70 hover:border-gold"
@@ -292,7 +292,7 @@ export default function AssignmentsClient({
                   Select all
                 </label>
               </div>
-              <div className="mt-1 max-h-64 overflow-y-auto rounded-sm border border-line p-3">
+              <div className="mt-1 max-h-64 overflow-y-auto rounded-lg border border-line p-3">
                 {teacherClasses
                   .filter((c) => studentsByClass.has(c.id))
                   .map((c) => (
@@ -327,13 +327,13 @@ export default function AssignmentsClient({
 
         <ul className="mt-6 flex flex-col gap-3">
           {assignments.map((a) => (
-            <li key={a.id} className="rounded-[10px] border border-line bg-card p-4 transition hover:border-gold/60">
+            <li key={a.id} className="rounded-[14px] border border-line bg-card p-4 transition hover:border-gold/60">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       href={`/assignments/${classSlug}/${a.id}`}
-                      className="font-display text-lg font-semibold text-ink underline decoration-ink/20 underline-offset-2 hover:text-slate hover:decoration-slate"
+                      className="text-lg font-semibold text-ink underline decoration-ink/20 underline-offset-2 hover:text-slate hover:decoration-slate"
                     >
                       {a.title}
                     </Link>

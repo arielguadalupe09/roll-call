@@ -75,9 +75,9 @@ export default function DeleteClassButton({
               e.preventDefault();
               remove();
             }}
-            className="w-full max-w-md rounded-[10px] bg-card p-5 text-left shadow-xl"
+            className="w-full max-w-md rounded-[14px] bg-card p-5 text-left shadow-xl"
           >
-            <p id="delete-class-title" className="font-display text-lg font-semibold text-ink">
+            <p id="delete-class-title" className="text-lg font-semibold text-ink">
               Delete “{name}” permanently?
             </p>
             <p className="mt-2 text-sm text-ink/80">

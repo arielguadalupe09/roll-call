@@ -241,7 +241,7 @@ export default function SessionClient({
       </label>
 
       {error && (
-        <p className="mt-4 rounded-sm bg-danger/20 px-3 py-2 text-sm text-danger">
+        <p className="mt-4 rounded-lg bg-danger/20 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}

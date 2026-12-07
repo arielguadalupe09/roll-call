@@ -199,7 +199,7 @@ export default function AllStudentsClient({ rows }: { rows: Row[] }) {
             &ldquo;Lastname, Firstname M.I.&rdquo; — mostly full middle names that
             weren&apos;t abbreviated.
           </p>
-          <ul className="mt-3 max-h-64 overflow-y-auto rounded-sm border border-line/60 bg-white">
+          <ul className="mt-3 max-h-64 overflow-y-auto rounded-lg border border-line/60 bg-white">
             {pendingFixes.map((fix) => (
               <li
                 key={fix.id}

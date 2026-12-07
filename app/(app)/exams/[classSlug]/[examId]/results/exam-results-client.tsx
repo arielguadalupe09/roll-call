@@ -205,7 +205,7 @@ export default function ExamResultsClient({
                           );
                           setSnapshotMenuStudentId(null);
                         }}
-                        className={`rounded-sm px-2 py-0.5 font-mono text-xs font-semibold ${
+                        className={`rounded-lg px-2 py-0.5 font-mono text-xs font-semibold ${
                           flaggedViolations.length > 0
                             ? "bg-danger/15 text-danger"
                             : "bg-ink/10 text-ink/70"
@@ -227,7 +227,7 @@ export default function ExamResultsClient({
                           onClick={() =>
                             setExpanded(isGradingExpanded ? null : { studentId: student.id, panel: "grading" })
                           }
-                          className={`rounded-sm px-2 py-0.5 font-mono text-xs font-semibold ${
+                          className={`rounded-lg px-2 py-0.5 font-mono text-xs font-semibold ${
                             attempt?.needs_grading ? "bg-gold/20 text-gold" : "bg-success/15 text-success-text"
                           }`}
                         >
@@ -263,7 +263,7 @@ export default function ExamResultsClient({
                               View snapshots ({snapshotCount}) {isSnapshotMenuOpen ? "▲" : "▼"}
                             </Button>
                             {isSnapshotMenuOpen && (
-                              <div className="absolute right-0 z-10 mt-1 flex w-56 flex-col overflow-hidden rounded-sm border border-line bg-white shadow-md">
+                              <div className="absolute right-0 z-10 mt-1 flex w-56 flex-col overflow-hidden rounded-lg border border-line bg-white shadow-md">
                                 {studentViolations
                                   .filter((v) => v.snapshot_path)
                                   .map((v) => (
@@ -294,7 +294,7 @@ export default function ExamResultsClient({
                     <TableCell colSpan={columnCount} className="py-3">
                       <ul className="flex flex-col gap-3">
                         {essayEntries.map(({ question, answer }) => (
-                          <li key={answer.id} className="rounded-sm border border-line/60 bg-white p-3">
+                          <li key={answer.id} className="rounded-lg border border-line/60 bg-white p-3">
                             <p className="text-xs text-muted">
                               {question.prompt} · max {question.points} pt{question.points === 1 ? "" : "s"}
                             </p>

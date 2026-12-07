@@ -285,7 +285,7 @@ export default function RecordsClient({
         </div>
 
         {dates.length === 0 ? (
-          <p className="mt-6 rounded-[10px] border border-line bg-card p-4 text-ink/60">
+          <p className="mt-6 rounded-[14px] border border-line bg-card p-4 text-ink/60">
             No records yet.
           </p>
         ) : (

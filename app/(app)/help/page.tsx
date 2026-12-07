@@ -29,7 +29,7 @@ export default function HelpPage() {
           Step-by-step guides with short videos. New here? Follow “Getting started” from top to bottom.
         </p>
 
-        <nav aria-label="Tutorials" className="mt-6 grid gap-6 rounded-[10px] bg-card p-5 sm:grid-cols-2 lg:grid-cols-4">
+        <nav aria-label="Tutorials" className="mt-6 grid gap-6 rounded-[14px] bg-card p-5 sm:grid-cols-2 lg:grid-cols-4">
           {TUTORIAL_GROUPS.map((group) => (
             <div key={group.title}>
               <p className="text-xs font-semibold text-muted">{group.title}</p>
@@ -51,7 +51,7 @@ export default function HelpPage() {
 
         {TUTORIAL_GROUPS.map((group) => (
           <section key={group.title} className="mt-10">
-            <p className="font-display text-xl font-semibold text-ink">{group.title}</p>
+            <p className="text-xl font-semibold text-ink">{group.title}</p>
             <div className="mt-3 flex flex-col gap-4">
               {group.tutorials.map((t) => (
                 // scroll-mt clears the sticky top bar + class menu.
@@ -70,7 +70,7 @@ export default function HelpPage() {
                     />
                     {t.video && (
                       <details className="group mb-4">
-                        <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-sm bg-slate px-3 py-1.5 text-xs font-medium text-card hover:brightness-110 [&::-webkit-details-marker]:hidden">
+                        <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg bg-slate px-3 py-1.5 text-xs font-medium text-card hover:brightness-110 [&::-webkit-details-marker]:hidden">
                           <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">
                             <path d="M1.5 0.5v9l8-4.5z" />
                           </svg>
@@ -85,7 +85,7 @@ export default function HelpPage() {
                           aria-label={`${t.title} video`}
                           poster={`/tutorials/${t.video.file}.jpg`}
                           src={`/tutorials/${t.video.file}.mp4${t.video.start ? `#t=${t.video.start}` : ""}`}
-                          className="mt-3 aspect-video w-full rounded-[10px] border border-line bg-navy"
+                          className="mt-3 aspect-video w-full rounded-[14px] border border-line bg-navy"
                         />
                       </details>
                     )}
@@ -105,7 +105,7 @@ export default function HelpPage() {
                       ))}
                     </ol>
                     {t.tips && (
-                      <div className="mt-4 rounded-[10px] bg-slate-light/60 px-4 py-3 text-sm leading-6 text-ink/80">
+                      <div className="mt-4 rounded-[14px] bg-slate-light/60 px-4 py-3 text-sm leading-6 text-ink/80">
                         <p className="font-semibold text-ink">Good to know</p>
                         <ul className="mt-1 flex list-disc flex-col gap-1 pl-5">
                           {t.tips.map((tip, i) => (

@@ -1,7 +1,7 @@
-// Thin styled wrappers around plain <table> markup -- "printed academic
-// record" look (navy header, serif header text, hairline dividers,
-// alternating row tint) shared across every data table in the app instead
-// of each screen hand-rolling its own border/shading classes.
+// Thin styled wrappers around plain <table> markup -- the phone design's
+// soft look (white card, light slate header with navy text, hairline
+// dividers, alternating row tint) shared across every data table in the
+// app instead of each screen hand-rolling its own border/shading classes.
 
 export function Table({
   bordered = true,
@@ -15,14 +15,14 @@ export function Table({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`overflow-x-auto ${bordered ? "rounded-[10px] border border-line" : ""} ${className}`}>
+    <div className={`overflow-x-auto ${bordered ? "rounded-[14px] border border-line bg-card" : ""} ${className}`}>
       <table className="w-full border-collapse text-sm">{children}</table>
     </div>
   );
 }
 
 export function TableHead({ children }: { children: React.ReactNode }) {
-  return <thead className="bg-navy">{children}</thead>;
+  return <thead className="border-b border-line bg-slate-light/70">{children}</thead>;
 }
 
 export function TableBody({ children }: { children: React.ReactNode }) {
@@ -62,7 +62,7 @@ export function TableHeaderCell({
 }) {
   return (
     <th
-      className={`whitespace-nowrap px-3 py-2.5 font-display text-[13px] font-medium text-card ${ALIGN_CLASSES[align]} ${className}`}
+      className={`whitespace-nowrap px-3 py-3 text-xs font-semibold text-navy ${ALIGN_CLASSES[align]} ${className}`}
     >
       {children}
     </th>

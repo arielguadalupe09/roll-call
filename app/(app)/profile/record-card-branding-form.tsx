@@ -107,7 +107,7 @@ export default function RecordCardBrandingForm({
 
   return (
     <form onSubmit={handleSave} className="mt-10 max-w-md">
-      <h2 className="font-display text-xl font-semibold text-ink">
+      <h2 className="text-xl font-semibold text-ink">
         Record Card branding
       </h2>
       <p className="mt-1 text-sm text-ink/60">

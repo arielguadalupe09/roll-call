@@ -252,7 +252,7 @@ export default function LecturesClient({
   }
 
   const modeButtonClass = (m: Mode) =>
-    `rounded-sm border px-3 py-1.5 text-sm transition ${
+    `rounded-lg border px-3 py-1.5 text-sm transition ${
       mode === m ? "border-gold bg-gold text-navy" : "border-line text-ink/70 hover:border-gold"
     }`;
 
@@ -264,7 +264,7 @@ export default function LecturesClient({
 
       <form
         onSubmit={handleSave}
-        className="flex flex-col gap-3 rounded-[10px] border border-line bg-card p-4"
+        className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4"
       >
         <Input
           type="text"
@@ -320,7 +320,7 @@ export default function LecturesClient({
               const dropped = e.dataTransfer.files?.[0];
               if (dropped) setFile(dropped);
             }}
-            className={`flex cursor-pointer flex-col items-center gap-2 rounded-sm border-2 border-dashed px-4 py-8 text-center transition ${
+            className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition ${
               dragActive ? "border-gold bg-gold/10" : "border-line hover:border-gold"
             }`}
           >
@@ -369,10 +369,10 @@ export default function LecturesClient({
         {mode === "record" && (
           <div className="flex flex-col gap-2">
             {recording && (
-              <video ref={videoPreviewRef} playsInline autoPlay muted className="w-full rounded-sm bg-navy" />
+              <video ref={videoPreviewRef} playsInline autoPlay muted className="w-full rounded-lg bg-navy" />
             )}
             {!recording && previewUrl && (
-              <video key={previewUrl} src={previewUrl} controls playsInline className="w-full rounded-sm bg-navy" />
+              <video key={previewUrl} src={previewUrl} controls playsInline className="w-full rounded-lg bg-navy" />
             )}
             {!recording && !recordedBlob && (
               <div className="flex gap-2">
@@ -422,10 +422,10 @@ export default function LecturesClient({
 
       <ul className="mt-6 flex flex-col gap-3">
         {lectures.map((lecture) => (
-          <li key={lecture.id} className="rounded-[10px] border border-line bg-card p-4">
+          <li key={lecture.id} className="rounded-[14px] border border-line bg-card p-4">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-display text-lg font-semibold text-ink">{lecture.title}</p>
+                <p className="text-lg font-semibold text-ink">{lecture.title}</p>
                 {lecture.description && (
                   <p className="mt-1 whitespace-pre-wrap text-ink/80">{lecture.description}</p>
                 )}

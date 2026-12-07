@@ -198,7 +198,7 @@ export default function LoginPage() {
       <div className="ledger-page flex flex-1 items-center justify-center px-6 py-16">
         <div
           data-animate="form-card"
-          className="w-full max-w-sm rounded-[10px] border border-line bg-card p-8 shadow-lg"
+          className="w-full max-w-sm rounded-[14px] border border-line bg-card p-8 shadow-lg"
         >
           <div className="flex flex-col items-center text-center">
             <LogoBadge size="h-12 w-12" />
@@ -207,11 +207,11 @@ export default function LoginPage() {
             </h2>
           </div>
 
-          <div className="mt-6 flex rounded-sm bg-ink/5 p-1">
+          <div className="mt-6 flex rounded-lg bg-ink/5 p-1">
             <button
               type="button"
               onClick={() => setPortal("teacher")}
-              className={`flex-1 rounded-sm px-4 py-2 text-sm font-medium transition ${
+              className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium transition ${
                 portal === "teacher" ? "bg-white text-gold shadow-sm" : "text-ink/60 hover:text-ink"
               }`}
             >
@@ -220,7 +220,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setPortal("student")}
-              className={`flex-1 rounded-sm px-4 py-2 text-sm font-medium transition ${
+              className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium transition ${
                 portal === "student" ? "bg-white text-gold shadow-sm" : "text-ink/60 hover:text-ink"
               }`}
             >
@@ -258,7 +258,7 @@ export default function LoginPage() {
 
           {mode === "forgot" ? (
             resetSent ? (
-              <p className="mt-6 rounded-sm bg-success/10 px-3 py-2 text-center text-sm text-success-text">
+              <p className="mt-6 rounded-lg bg-success/10 px-3 py-2 text-center text-sm text-success-text">
                 Check your email for a reset link.
               </p>
             ) : (
@@ -274,7 +274,7 @@ export default function LoginPage() {
                 </label>
 
                 {error && (
-                  <p className="rounded-sm bg-danger/10 px-3 py-2 text-sm text-danger">
+                  <p className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
                     {error}
                   </p>
                 )}
@@ -347,7 +347,7 @@ export default function LoginPage() {
               )}
 
               {error && (
-                <p className="rounded-sm bg-danger/10 px-3 py-2 text-sm text-danger">
+                <p className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
                   {error}
                 </p>
               )}

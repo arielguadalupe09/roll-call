@@ -77,7 +77,7 @@ export default function ItemAnalysisExportPanel({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-[10px] border border-line bg-paper/60 px-4 py-4">
+    <div className="flex flex-col gap-3 rounded-[14px] border border-line bg-paper/60 px-4 py-4">
       <div>
         <p className="text-base font-semibold text-ink">Download the school&apos;s item analysis report</p>
         {savedPapers === 0 && <p className="text-xs text-muted">Scan or type some papers first.</p>}

@@ -70,9 +70,9 @@ export default function NumberImportReview({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true">
-      <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col rounded-[10px] border border-line bg-card shadow-lg">
+      <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col rounded-[14px] border border-line bg-card shadow-lg">
         <div className="border-b border-line p-5">
-          <p className="font-display text-lg font-semibold text-ink">Check the student numbers</p>
+          <p className="text-lg font-semibold text-ink">Check the student numbers</p>
           <p className="mt-1 text-sm text-ink/70">
             {rows.length} numbers in the file: {counts.exact} matched, {counts.likely} to check, {counts.none} not matched.
             Look over the rows marked <span className="font-medium">Check</span> and pick the student for any row that
@@ -82,7 +82,7 @@ export default function NumberImportReview({
 
         <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full border-collapse text-left text-sm">
-            <thead className="sticky top-0 z-[1] bg-navy font-display text-[13px] font-medium text-card">
+            <thead className="sticky top-0 z-[1] border-b border-line bg-slate-light text-xs font-semibold text-navy">
               <tr>
                 <th className="py-2 pl-4">Student no.</th>
                 <th className="py-2">In the file</th>

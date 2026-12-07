@@ -634,10 +634,10 @@ export default function StudentProfilePage() {
           <PortalTopBar eyebrow="GAINS" title="Student portal" />
           <main className="mx-auto w-full max-w-xl flex-1 px-4 py-10 sm:px-8">
             {rememberedProfile && (
-              <div className="ledger-page mb-4 flex flex-col gap-3 rounded-sm border border-line p-6 text-ink sm:flex-row sm:items-center sm:justify-between">
+              <div className="ledger-page mb-4 flex flex-col gap-3 rounded-lg border border-line p-6 text-ink sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm text-ink/70">Welcome back,</p>
-                  <p className="font-display text-lg font-semibold">{rememberedProfile.studentName}</p>
+                  <p className="text-lg font-semibold">{rememberedProfile.studentName}</p>
                   <p className="text-sm text-ink/70">{rememberedProfile.className}</p>
                 </div>
                 <div className="flex shrink-0 gap-2">
@@ -720,7 +720,7 @@ export default function StudentProfilePage() {
             {(profile.roomCodeNeeded?.length ?? 0) > 0 && (
               <form
                 onSubmit={submitRoomCode}
-                className="flex flex-col gap-2 rounded-[10px] border border-gold/50 bg-gold-soft px-4 py-3"
+                className="flex flex-col gap-2 rounded-[14px] border border-gold/50 bg-gold-soft px-4 py-3"
               >
                 <p className="text-sm font-semibold text-ink">
                   Enter the room code to check in to {profile.roomCodeNeeded!.map((r) => r.className).join(", ")}
@@ -778,7 +778,7 @@ export default function StudentProfilePage() {
                 <div
                   key={n.period}
                   role="status"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-gold/50 bg-gold-soft px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-gold/50 bg-gold-soft px-4 py-3"
                 >
                   <div>
                     <p className="text-sm font-semibold text-ink">
@@ -813,7 +813,7 @@ export default function StudentProfilePage() {
                     <ul className="flex flex-col gap-3">
                       {profile.announcements.map((a) => (
                         <li key={a.id} className="text-ink">
-                          <p className="font-display text-base font-semibold">{a.title}</p>
+                          <p className="text-base font-semibold">{a.title}</p>
                           <p className="mt-1 whitespace-pre-wrap text-sm text-ink/80">{a.body}</p>
                           <p className="mt-1 font-mono text-xs text-ink/50">
                             {new Date(a.created_at).toLocaleString()}
@@ -844,7 +844,7 @@ export default function StudentProfilePage() {
                             </p>
                           )}
                           {lecture.signedUrl ? (
-                            <div className="mt-2 overflow-hidden rounded-[10px] border border-line">
+                            <div className="mt-2 overflow-hidden rounded-[14px] border border-line">
                               <video controls className="w-full" src={lecture.signedUrl} />
                             </div>
                           ) : lecture.videoUrl ? (
@@ -904,7 +904,7 @@ export default function StudentProfilePage() {
                             )}
 
                             {turnedIn && (
-                              <div className="mt-2 flex flex-wrap items-center gap-2 rounded-sm bg-success/10 px-3 py-2 text-sm text-success-text">
+                              <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-success/10 px-3 py-2 text-sm text-success-text">
                                 <span>✓ Turned in</span>
                                 {a.fileSignedUrl && (
                                   <a
@@ -930,7 +930,7 @@ export default function StudentProfilePage() {
                                       [a.assignmentId]: e.target.files?.[0] ?? null,
                                     }))
                                   }
-                                  className="text-xs text-ink/70 file:mr-3 file:rounded-sm file:border-0 file:bg-slate file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-card file:transition hover:file:brightness-110 file:cursor-pointer"
+                                  className="text-xs text-ink/70 file:mr-3 file:rounded-lg file:border-0 file:bg-slate file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-card file:transition hover:file:brightness-110 file:cursor-pointer"
                                 />
                                 {pendingFile && (
                                   <p className="mt-1 text-xs text-ink/60">

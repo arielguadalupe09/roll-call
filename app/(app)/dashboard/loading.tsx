@@ -78,7 +78,7 @@ export default function DashboardLoading() {
 
       <div className="flex flex-col items-center gap-1 text-center">
         <p className="text-sm text-gold">Loading</p>
-        <p className="font-display text-lg font-semibold text-ink">Getting your dashboard ready</p>
+        <p className="text-lg font-semibold text-ink">Getting your dashboard ready</p>
       </div>
 
       <div data-animate="dots" className="flex items-center gap-1.5" aria-hidden="true">

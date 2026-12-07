@@ -69,9 +69,9 @@ export default function SaveToBankDialog({
       <form
         onSubmit={save}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-[10px] bg-card p-5 shadow-xl"
+        className="w-full max-w-lg rounded-[14px] bg-card p-5 shadow-xl"
       >
-        <p id="save-to-bank-title" className="font-display text-lg font-semibold text-ink">
+        <p id="save-to-bank-title" className="text-lg font-semibold text-ink">
           Save item {item.item} to your question bank
         </p>
         <p className="mt-1 text-xs text-muted">

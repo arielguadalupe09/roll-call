@@ -64,7 +64,7 @@ export default function AnnouncementsClient({
     <div className="mt-6">
       <form
         onSubmit={handlePost}
-        className="flex flex-col gap-3 rounded-[10px] border border-line bg-card p-4"
+        className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4"
       >
         <Input
           type="text"
@@ -88,10 +88,10 @@ export default function AnnouncementsClient({
 
       <ul className="mt-6 flex flex-col gap-3">
         {announcements.map((a) => (
-          <li key={a.id} className="rounded-[10px] border border-line bg-card p-4">
+          <li key={a.id} className="rounded-[14px] border border-line bg-card p-4">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-display text-lg font-semibold text-ink">
+                <p className="text-lg font-semibold text-ink">
                   {a.title}
                 </p>
                 <p className="mt-1 whitespace-pre-wrap text-ink/80">{a.body}</p>

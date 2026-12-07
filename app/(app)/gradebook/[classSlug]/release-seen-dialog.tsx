@@ -33,7 +33,7 @@ export default function ReleaseSeenDialog({
   const list = tab === "seen" ? seenStudents : unseenStudents;
 
   const tabClass = (active: boolean) =>
-    `flex-1 rounded-sm px-3 py-1.5 text-sm font-medium ${
+    `flex-1 rounded-lg px-3 py-1.5 text-sm font-medium ${
       active ? "bg-slate text-card" : "text-ink/70 hover:bg-paper hover:text-ink"
     }`;
 
@@ -46,11 +46,11 @@ export default function ReleaseSeenDialog({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[85dvh] w-full max-w-md flex-col rounded-[10px] border border-line bg-card shadow-lg"
+        className="flex max-h-[85dvh] w-full max-w-md flex-col rounded-[14px] border border-line bg-card shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="border-b border-line p-5">
-          <p id="release-seen-title" className="font-display text-lg font-semibold text-ink">
+          <p id="release-seen-title" className="text-lg font-semibold text-ink">
             {title}
           </p>
           <p className="mt-1 text-sm text-ink/70">
@@ -99,7 +99,7 @@ export default function ReleaseSeenDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-sm border border-line px-4 py-1.5 text-sm font-medium text-ink hover:bg-paper"
+            className="rounded-lg border border-line px-4 py-1.5 text-sm font-medium text-ink hover:bg-paper"
           >
             Close
           </button>

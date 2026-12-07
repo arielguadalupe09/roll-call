@@ -2,17 +2,17 @@ import Link from "next/link";
 
 const VARIANT_CLASSES = {
   // Primary action on a screen (Save, Add, Submit).
-  primary: "bg-slate text-card hover:brightness-110",
+  primary: "bg-navy text-card hover:bg-navy-soft",
   // Accent/highlight action (Share, Print, Export) -- gold is reserved for
   // this and active-state accents, not general-purpose primary actions.
   highlight: "bg-gold text-navy hover:brightness-110",
   // Secondary/lower-emphasis action -- outline, not a second filled color.
-  secondary: "border border-line bg-card text-ink hover:bg-slate-light",
+  secondary: "border border-line bg-card text-navy hover:bg-paper",
   danger: "bg-danger text-card hover:brightness-110",
 } as const;
 
 const SIZE_CLASSES = {
-  md: "px-4 py-2 text-sm",
+  md: "px-4 py-2.5 text-sm",
   sm: "px-3 py-1.5 text-xs",
 } as const;
 
@@ -54,7 +54,7 @@ export default function Button({
   href,
   ...rest
 }: ButtonAsButton | ButtonAsLink) {
-  const classes = `inline-flex shrink-0 items-center justify-center gap-1 rounded-sm font-medium transition disabled:opacity-60 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`;
+  const classes = `inline-flex shrink-0 items-center justify-center gap-1 rounded-lg font-semibold transition disabled:opacity-60 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`;
 
   if (href) {
     const { onClick, target, external } = rest as ButtonAsLink;

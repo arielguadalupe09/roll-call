@@ -583,7 +583,7 @@ export default function OverviewTab({
             return release ? (
               <span
                 key={p}
-                className="flex h-8 items-center gap-2 rounded-sm bg-slate px-3 text-sm font-medium text-card"
+                className="flex h-8 items-center gap-2 rounded-lg bg-slate px-3 text-sm font-medium text-card"
                 title={`Released ${new Date(release.released_at).toLocaleString()}`}
               >
                 <span className="flex h-4 w-4 items-center justify-center rounded-full bg-card text-slate" aria-hidden="true">
@@ -650,7 +650,7 @@ export default function OverviewTab({
                 ? "DHVSU export only supports Midterm/Finals classes. Turn off Prelims in Setup to export."
                 : "DHVSU export needs the DHVSU attendance rules. This class uses custom rules (Setup → Attendance rules)."
             }
-            className="flex h-8 cursor-not-allowed items-center gap-1 rounded-sm border border-line px-3 text-xs font-medium text-ink/40"
+            className="flex h-8 cursor-not-allowed items-center gap-1 rounded-lg border border-line px-3 text-xs font-medium text-ink/40"
           >
             Export Class Record (.xlsx)
           </span>
@@ -883,7 +883,7 @@ export default function OverviewTab({
                           }}
                           placeholder="+"
                           aria-label={`${PERIOD_LABEL[p]} adjustment for ${s.name}`}
-                          className="h-8 w-16 rounded-sm border border-line bg-card px-2 text-center font-mono text-sm text-ink placeholder:text-ink/25 focus:border-navy focus:outline-none"
+                          className="h-8 w-16 rounded-lg border border-line bg-card px-2 text-center font-mono text-sm text-ink placeholder:text-ink/25 focus:border-navy focus:outline-none"
                         />
                       </TableCell>
                     );

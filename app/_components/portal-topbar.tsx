@@ -51,7 +51,7 @@ export default function PortalTopBar({
           )}
           <div className="min-w-0">
             <p className="truncate text-xs text-card/60">{eyebrow}</p>
-            <h1 className="truncate font-display text-xl font-semibold text-card sm:text-2xl">
+            <h1 className="truncate text-xl font-semibold text-card sm:text-2xl">
               {title}
             </h1>
           </div>

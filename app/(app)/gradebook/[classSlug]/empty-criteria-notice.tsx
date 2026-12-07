@@ -21,7 +21,7 @@ export default function EmptyCriteriaNotice({ terms }: { terms: EmptyCriteriaTer
       <div className="flex items-start gap-3">
         <TileIcon path={ICON_ALERT} tone="warning" />
         <div className="min-w-0">
-          <h2 className="font-display text-lg font-semibold text-ink">
+          <h2 className="text-lg font-semibold text-ink">
             {count} weighted {count === 1 ? "criterion has" : "criteria have"} no items yet
           </h2>
           <p className="mt-0.5 text-sm text-muted">

@@ -351,7 +351,7 @@ export default function TopBar({
             className="absolute right-0 top-full z-20 mt-2 w-80 rounded-xl bg-card/85 p-3 shadow-xl backdrop-blur-sm"
           >
             <div className="flex items-center justify-between">
-              <p className="font-display text-sm font-semibold text-gold">Notifications</p>
+              <p className="text-sm font-semibold text-gold">Notifications</p>
               {visibleInsights.length > 0 && (
                 <button
                   type="button"
@@ -399,7 +399,7 @@ export default function TopBar({
             onClick={() => setAvatarOpen((v) => !v)}
             className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-slate-light"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy font-display text-sm font-semibold text-card">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy text-sm font-semibold text-card">
               {initial}
             </span>
             <span className="hidden max-w-[10rem] truncate text-sm font-medium text-ink sm:block">

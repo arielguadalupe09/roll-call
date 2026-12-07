@@ -234,10 +234,10 @@ export default function SubmissionRoster({
         </div>
       )}
 
-      <div className="mt-4 overflow-x-auto rounded-[10px] border border-line">
+      <div className="mt-4 overflow-x-auto rounded-[14px] border border-line">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="bg-navy text-card font-display text-[13px] font-medium">
+            <tr className="border-b border-line bg-slate-light text-xs font-semibold text-navy">
               <th className="py-2 px-3">Student</th>
               <th className="py-2 px-3">Status</th>
               <th className="py-2 px-3">Score / {assignment.max_score}</th>

@@ -19,7 +19,7 @@ function isUntimedKind(kind: ExamKind): boolean {
 function publishedBadge(published: boolean) {
   const color = published ? "bg-success/20 text-success-text" : "bg-ink/10 text-ink/60";
   return (
-    <span className={`rounded-sm px-2 py-0.5 font-mono text-xs font-semibold ${color}`}>
+    <span className={`rounded-lg px-2 py-0.5 font-mono text-xs font-semibold ${color}`}>
       {published ? "Published" : "Draft"}
     </span>
   );
@@ -174,13 +174,13 @@ export default function OnlineExamPanel({
 
   return (
     <div>
-      <h2 className="font-display text-lg font-semibold text-ink">Online {EXAM_KIND_LABEL[kind]}</h2>
+      <h2 className="text-lg font-semibold text-ink">Online {EXAM_KIND_LABEL[kind]}</h2>
       <p className="text-xs text-muted">
         Students take it in the app · {exams.length} exam{exams.length === 1 ? "" : "s"}
       </p>
       <form
         onSubmit={handleAdd}
-        className="mt-3 flex flex-col gap-3 rounded-[10px] border border-line bg-card p-4"
+        className="mt-3 flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4"
       >
         <Input
           type="text"
@@ -239,7 +239,7 @@ export default function OnlineExamPanel({
             You&apos;ll review everything before it&apos;s saved.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="shrink-0 cursor-pointer rounded-sm bg-gold px-4 py-2 text-center text-sm font-medium text-navy transition hover:brightness-110">
+            <label className="shrink-0 cursor-pointer rounded-lg bg-gold px-4 py-2 text-center text-sm font-medium text-navy transition hover:brightness-110">
               {questionsFile ? questionsFile.name : "Choose questions file"}
               <input
                 type="file"
@@ -249,7 +249,7 @@ export default function OnlineExamPanel({
                 className="hidden"
               />
             </label>
-            <label className="shrink-0 cursor-pointer rounded-sm bg-line/30 px-4 py-2 text-center text-sm font-medium text-ink transition hover:bg-line/45">
+            <label className="shrink-0 cursor-pointer rounded-lg bg-line/30 px-4 py-2 text-center text-sm font-medium text-ink transition hover:bg-line/45">
               {answerKeyFile ? answerKeyFile.name : "Choose answer key (optional)"}
               <input
                 type="file"
@@ -279,14 +279,14 @@ export default function OnlineExamPanel({
         {exams.map((exam) => (
           <li
             key={exam.id}
-            className="rounded-[10px] border border-line bg-card p-4 transition hover:border-gold/60"
+            className="rounded-[14px] border border-line bg-card p-4 transition hover:border-gold/60"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href={`/exams/${classSlug}/${exam.id}`}
-                    className="font-display text-lg font-semibold text-ink underline decoration-ink/20 underline-offset-2 hover:text-slate hover:decoration-slate"
+                    className="text-lg font-semibold text-ink underline decoration-ink/20 underline-offset-2 hover:text-slate hover:decoration-slate"
                   >
                     {exam.title}
                   </Link>

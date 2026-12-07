@@ -7,7 +7,7 @@ import { forwardRef } from "react";
 // override here silently loses the cascade regardless of prop order. Use
 // `!w-auto` (or `!w-24`, etc) for a narrower field.
 export const FIELD_CLASSES =
-  "w-full rounded-[7px] border border-line bg-card px-3 py-2 text-sm text-ink outline-none transition placeholder:text-muted focus:border-slate focus:outline focus:outline-2 focus:outline-offset-0 focus:outline-slate disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-lg border border-line bg-card px-3 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted focus:border-navy focus:outline focus:outline-2 focus:outline-offset-0 focus:outline-navy/20 disabled:cursor-not-allowed disabled:opacity-60";
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className = "", ...props }, ref) {

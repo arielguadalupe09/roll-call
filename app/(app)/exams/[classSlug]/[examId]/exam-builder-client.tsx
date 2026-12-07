@@ -313,7 +313,7 @@ export default function ExamBuilderClient({
 
   return (
     <div className="mt-6">
-      <div className="mb-6 flex flex-col gap-3 rounded-[10px] border border-line bg-card p-4">
+      <div className="mb-6 flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4">
         <div>
           <p className="font-medium text-ink">Upload questions</p>
           <p className="text-sm text-ink/60">
@@ -323,7 +323,7 @@ export default function ExamBuilderClient({
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <label className="shrink-0 cursor-pointer rounded-sm bg-gold px-4 py-2 text-center text-sm font-medium text-navy transition hover:brightness-110">
+          <label className="shrink-0 cursor-pointer rounded-lg bg-gold px-4 py-2 text-center text-sm font-medium text-navy transition hover:brightness-110">
             {questionsFile ? questionsFile.name : "Choose questions file"}
             <input
               type="file"
@@ -333,7 +333,7 @@ export default function ExamBuilderClient({
               className="hidden"
             />
           </label>
-          <label className="shrink-0 cursor-pointer rounded-sm bg-line/30 px-4 py-2 text-center text-sm font-medium text-ink transition hover:bg-line/45">
+          <label className="shrink-0 cursor-pointer rounded-lg bg-line/30 px-4 py-2 text-center text-sm font-medium text-ink transition hover:bg-line/45">
             {answerKeyFile ? answerKeyFile.name : "Choose answer key (optional)"}
             <input
               type="file"
@@ -351,7 +351,7 @@ export default function ExamBuilderClient({
       {uploadError && <p className="mb-4 text-sm text-danger">{uploadError}</p>}
 
       {previewQuestions && (
-        <div className="mb-6 rounded-[10px] border border-gold/60 bg-gold-soft p-4">
+        <div className="mb-6 rounded-[14px] border border-gold/60 bg-gold-soft p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="font-medium text-ink">
               {previewQuestions.length} question{previewQuestions.length === 1 ? "" : "s"} parsed --
@@ -374,7 +374,7 @@ export default function ExamBuilderClient({
 
           <ul className="mt-4 flex flex-col gap-3">
             {previewQuestions.map((q, i) => (
-              <li key={i} className="rounded-[10px] border border-line bg-card p-4">
+              <li key={i} className="rounded-[14px] border border-line bg-card p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs text-muted">
@@ -413,7 +413,7 @@ export default function ExamBuilderClient({
 
       <form
         onSubmit={handleAdd}
-        className="flex flex-col gap-3 rounded-[10px] border border-line bg-card p-4"
+        className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4"
       >
         <Textarea
           placeholder="Question prompt"
@@ -524,7 +524,7 @@ export default function ExamBuilderClient({
 
       <ul className="mt-6 flex flex-col gap-3">
         {questions.map((q, i) => (
-          <li key={q.id} className="rounded-[10px] border border-line bg-card p-4">
+          <li key={q.id} className="rounded-[14px] border border-line bg-card p-4">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs text-muted">

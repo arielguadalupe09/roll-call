@@ -87,7 +87,7 @@ export default function ClassRecordInfoForm({
       </button>
 
       {expanded && (
-        <div className="mt-3 rounded-[10px] border border-line bg-card p-4">
+        <div className="mt-3 rounded-[14px] border border-line bg-card p-4">
           <p className="text-sm text-ink/60">
             Used to fill the header of your official Class Record Excel export.
           </p>

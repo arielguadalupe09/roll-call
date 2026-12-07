@@ -50,13 +50,13 @@ export default async function WatchPage({
 
         <ul className="mt-6 flex flex-col gap-6">
           {withUrls.map((lecture) => (
-            <li key={lecture.id} className="rounded-[10px] border border-line bg-card p-4">
-              <p className="font-display text-lg font-semibold text-ink">{lecture.title}</p>
+            <li key={lecture.id} className="rounded-[14px] border border-line bg-card p-4">
+              <p className="text-lg font-semibold text-ink">{lecture.title}</p>
               {lecture.description && (
                 <p className="mt-1 whitespace-pre-wrap text-ink/80">{lecture.description}</p>
               )}
               {lecture.signedUrl ? (
-                <video controls className="mt-3 w-full rounded-sm" src={lecture.signedUrl} />
+                <video controls className="mt-3 w-full rounded-lg" src={lecture.signedUrl} />
               ) : lecture.video_url ? (
                 <Button
                   href={lecture.video_url}

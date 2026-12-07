@@ -28,10 +28,10 @@ export default function ClassAnalytics({
     // One short row (about 3 inches tall): the average on the left, the
     // per-session chart in the middle, insights and who's below the
     // threshold on the right -- instead of stacking them into a tall card.
-    <div className="mt-6 rounded-[10px] border border-line bg-card p-5">
+    <div className="mt-6 rounded-[14px] border border-line bg-card p-5">
       <div className="grid gap-6 lg:grid-cols-[12rem_minmax(0,1fr)_16rem]">
         <div>
-          <p className="font-display text-lg font-semibold text-ink">Class analytics</p>
+          <p className="text-lg font-semibold text-ink">Class analytics</p>
           <div className="mt-4 flex items-center gap-3">
             <StatusRing rate={stats.attendanceRate} />
             <div>

@@ -55,7 +55,7 @@ export default function RoomCodeDisplay({ token }: { token: string }) {
   return (
     <div
       ref={boxRef}
-      className={`flex flex-col items-center rounded-[10px] bg-card text-ink ${
+      className={`flex flex-col items-center rounded-[14px] bg-card text-ink ${
         fullscreen ? "justify-center gap-8 p-10" : "mt-6 w-full max-w-sm gap-3 p-5"
       }`}
     >

@@ -268,8 +268,8 @@ function ExamSection({
   if (!exam) {
     return (
       <Card className="flex flex-col gap-4">
-        <h3 className="font-display text-lg font-semibold text-ink">{label}</h3>
-        <div className="rounded-[10px] border border-dashed border-line bg-paper/60 px-5 py-6">
+        <h3 className="text-lg font-semibold text-ink">{label}</h3>
+        <div className="rounded-[14px] border border-dashed border-line bg-paper/60 px-5 py-6">
           <p className="text-base font-semibold text-ink">This exam isn&apos;t set up yet.</p>
           <p className="mt-1 text-xs text-muted">How many points is it worth? You can change this later.</p>
           <div className="mt-4">{maxScoreForm}</div>
@@ -295,7 +295,7 @@ function ExamSection({
     <Card className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h3 className="font-display text-lg font-semibold text-ink">{label}</h3>
+          <h3 className="text-lg font-semibold text-ink">{label}</h3>
           {editingMax ? (
             <div className="mt-2">{maxScoreForm}</div>
           ) : (
@@ -334,7 +334,7 @@ function ExamSection({
               role="tab"
               aria-selected={active}
               onClick={() => setView(v.view)}
-              className={`rounded-[10px] border px-4 py-3 text-left transition ${
+              className={`rounded-[14px] border px-4 py-3 text-left transition ${
                 active ? "border-navy bg-navy text-card" : "border-line bg-card text-ink hover:bg-slate-light"
               }`}
             >
@@ -347,7 +347,7 @@ function ExamSection({
 
       <div className={view === "scores" ? "" : "hidden"}>
         {copySource && (
-          <div className="mb-3 flex flex-wrap items-center gap-3 rounded-[10px] border border-line/60 bg-paper/60 p-3">
+          <div className="mb-3 flex flex-wrap items-center gap-3 rounded-[14px] border border-line/60 bg-paper/60 p-3">
             <p className="text-sm text-ink">
               Same grades as the <strong>{copySource.label.toLowerCase()}</strong>?{" "}
               <span className="text-xs text-muted">
@@ -442,7 +442,7 @@ export default function MajorExamTab({
   return (
     <div className="mt-6 flex flex-col gap-5">
       <div>
-        <h2 className="font-display text-lg font-semibold text-ink">Major exams</h2>
+        <h2 className="text-lg font-semibold text-ink">Major exams</h2>
         <p className="text-xs text-muted">Choose an exam, then enter its scores or scan the bubble sheets.</p>
       </div>
 

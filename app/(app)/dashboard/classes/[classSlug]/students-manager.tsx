@@ -1099,13 +1099,13 @@ export default function StudentsManager({
             </div>
             <button
               onClick={() => setSortMode((prev) => NEXT_SORT[prev])}
-              className="rounded-sm border border-line px-3 py-1.5 text-sm text-ink transition hover:bg-slate-light"
+              className="rounded-lg border border-line px-3 py-1.5 text-sm text-ink transition hover:bg-slate-light"
             >
               {SORT_LABEL[sortMode]}
             </button>
 
             {selected.size > 0 && (
-              <div className="ml-auto flex flex-wrap items-center gap-3 rounded-sm border border-gold bg-gold/10 px-3 py-1.5">
+              <div className="ml-auto flex flex-wrap items-center gap-3 rounded-lg border border-gold bg-gold/10 px-3 py-1.5">
                 <span className="text-sm font-medium text-ink">
                   {selected.size} selected
                 </span>
@@ -1128,7 +1128,7 @@ export default function StudentsManager({
           <div className="mt-3 max-h-[min(70vh,48rem)] overflow-auto rounded-md border border-line">
           <table className="w-full border-collapse text-left">
             <thead className="sticky top-0 z-[1]">
-              <tr className="bg-navy text-card font-display text-[13px] font-medium">
+              <tr className="border-b border-line bg-slate-light text-xs font-semibold text-navy">
                 <th className="w-10 py-2 pl-3">
                   <input
                     type="checkbox"
@@ -1307,8 +1307,8 @@ export default function StudentsManager({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm rounded-[10px] border border-line bg-card p-5 shadow-lg">
-            <p className="font-display text-lg font-semibold text-ink">
+          <div className="w-full max-w-sm rounded-[14px] border border-line bg-card p-5 shadow-lg">
+            <p className="text-lg font-semibold text-ink">
               Transfer {transferIds.length} student{transferIds.length === 1 ? "" : "s"}
             </p>
             <p className="mt-1 text-sm text-ink/70">
@@ -1406,7 +1406,7 @@ function ImportMenu({ items, busyLabel }: { items: ImportItem[]; busyLabel: stri
       {open && (
         <div
           role="menu"
-          className="absolute left-0 z-20 mt-1.5 w-72 overflow-hidden rounded-[10px] border border-line bg-card py-1 shadow-lg"
+          className="absolute left-0 z-20 mt-1.5 w-72 overflow-hidden rounded-[14px] border border-line bg-card py-1 shadow-lg"
         >
           {items.map((item) => (
             <button

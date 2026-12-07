@@ -4,10 +4,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { CardHeader } from "./card";
 
 const SHELL_CLASSES = {
-  default: "border border-line bg-card p-4",
+  default: "border border-line bg-card p-5",
   flat: "p-4",
   // Flat white surface for sections sitting directly on the page background.
-  primary: "bg-card p-5",
+  primary: "border border-line bg-card p-6",
 } as const;
 
 export default function CollapsibleSection({
@@ -56,7 +56,7 @@ export default function CollapsibleSection({
   }, [id, isControlled]);
 
   return (
-    <div id={id} className={`scroll-mt-6 rounded-[10px] ${SHELL_CLASSES[variant]}`}>
+    <div id={id} className={`scroll-mt-6 rounded-[14px] ${SHELL_CLASSES[variant]}`}>
       <CardHeader title={title} subtitle={subtitle} actions={actions} chevron={{ open, onToggle: toggle, openLabel, closedLabel }} />
       {open && <div className="mt-3">{children}</div>}
     </div>

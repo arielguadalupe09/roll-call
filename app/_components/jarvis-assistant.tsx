@@ -259,14 +259,14 @@ export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
   return (
     <div className="fixed bottom-20 right-5 z-50 flex flex-col items-end gap-2 md:bottom-5">
       {open && (
-        <div className="flex h-[28rem] w-80 flex-col overflow-hidden rounded-[10px] border border-line bg-paper shadow-lg">
+        <div className="flex h-[28rem] w-80 flex-col overflow-hidden rounded-[14px] border border-line bg-paper shadow-lg">
           <div className="flex items-center justify-between gap-2 border-b border-line/40 bg-navy px-3 py-2.5">
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold text-navy">
                 <WaveformIcon className="h-4 w-4" />
               </span>
               <div>
-                <p className="font-display text-sm font-semibold text-card">Jarvis</p>
+                <p className="text-sm font-semibold text-card">Jarvis</p>
                 <p className="text-[11px] text-card/70">Commands &amp; class analytics</p>
               </div>
             </div>
@@ -326,7 +326,7 @@ export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Type a command..."
-              className="min-w-0 flex-1 rounded-sm border border-line/50 bg-paper px-2.5 py-1.5 text-sm text-ink outline-none focus:border-gold"
+              className="min-w-0 flex-1 rounded-lg border border-line/50 bg-paper px-2.5 py-1.5 text-sm text-ink outline-none focus:border-gold"
             />
             <Button type="submit" size="sm" className="shrink-0">
               Send

@@ -480,7 +480,7 @@ export default function StudentExamPage() {
   if (step === "error") {
     return (
       <main className="flex flex-1 flex-col items-center justify-center bg-navy px-6 py-16 text-card">
-        <p className="rounded-sm bg-danger/20 px-4 py-3 text-center text-danger">{error}</p>
+        <p className="rounded-lg bg-danger/20 px-4 py-3 text-center text-danger">{error}</p>
         <Button
           variant="secondary"
           size="sm"
@@ -547,7 +547,7 @@ export default function StudentExamPage() {
 
       <div className="mt-4 flex w-full max-w-xl flex-col gap-4">
         {questions.map((q, i) => (
-          <div key={q.id} className="ledger-page rounded-sm border border-line p-4 text-ink">
+          <div key={q.id} className="ledger-page rounded-lg border border-line p-4 text-ink">
             <p className="text-xs text-muted">
               {i + 1}. {q.points} pt{q.points === 1 ? "" : "s"}
             </p>

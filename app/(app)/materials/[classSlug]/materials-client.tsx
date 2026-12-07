@@ -71,7 +71,7 @@ export default function MaterialsClient({
     <div className="mt-6">
       <form
         onSubmit={handleAdd}
-        className="flex flex-col gap-3 rounded-[10px] border border-line bg-card p-4"
+        className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4"
       >
         <Input
           type="text"
@@ -102,14 +102,14 @@ export default function MaterialsClient({
 
       <ul className="mt-6 flex flex-col gap-3">
         {materials.map((m) => (
-          <li key={m.id} className="rounded-[10px] border border-line bg-card p-4">
+          <li key={m.id} className="rounded-[14px] border border-line bg-card p-4">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <a
                   href={m.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-display text-lg font-semibold text-slate underline underline-offset-2"
+                  className="text-lg font-semibold text-slate underline underline-offset-2"
                 >
                   {m.title}
                 </a>

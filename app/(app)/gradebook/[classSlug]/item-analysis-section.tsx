@@ -584,7 +584,7 @@ export default function ItemAnalysisSection({
       </Step>
 
       {itemCount != null && (
-        <div className="rounded-[10px] border border-line">
+        <div className="rounded-[14px] border border-line">
           <button
             type="button"
             onClick={() => setShowTyping((v) => !v)}
@@ -668,7 +668,7 @@ export default function ItemAnalysisSection({
   const resultsView = (
     <div className="flex flex-col gap-5">
       {!analysis || checkedCount < 2 ? (
-        <div className="rounded-[10px] border border-dashed border-line bg-paper/60 px-5 py-6">
+        <div className="rounded-[14px] border border-dashed border-line bg-paper/60 px-5 py-6">
           <p className="text-base font-semibold text-ink">No results yet.</p>
           <p className="mt-1 text-xs text-muted">
             Results appear once at least 2 papers are scanned or typed in Bubble sheets
@@ -696,7 +696,7 @@ export default function ItemAnalysisSection({
           )}
 
           <section>
-            <h4 className="font-display text-base font-semibold text-ink">Students below passing</h4>
+            <h4 className="text-base font-semibold text-ink">Students below passing</h4>
             <p className="text-xs text-muted">
               Exam grade below {PASSING_GRADE}. &ldquo;Missed easy items&rdquo; are items most of the class got right —
               worth a one-on-one.
@@ -732,7 +732,7 @@ export default function ItemAnalysisSection({
           </section>
 
           <section>
-            <h4 className="font-display text-base font-semibold text-ink">Items to reteach</h4>
+            <h4 className="text-base font-semibold text-ink">Items to reteach</h4>
             {analysis.leastLearned.length > 0 ? (
               <>
                 <p className="text-xs text-muted">Fewer than half the class got these right.</p>
@@ -750,7 +750,7 @@ export default function ItemAnalysisSection({
       )}
 
       {analysis && checkedCount >= 2 && (
-        <div className="rounded-[10px] border border-line">
+        <div className="rounded-[14px] border border-line">
           <button
             type="button"
             onClick={() => setShowDetails((v) => !v)}
@@ -785,7 +785,7 @@ export default function ItemAnalysisSection({
               <ScoreDistribution analysis={analysis} />
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="font-display text-base font-semibold text-ink">Per-item analysis</h4>
+                  <h4 className="text-base font-semibold text-ink">Per-item analysis</h4>
                   <Button variant="secondary" size="sm" onClick={downloadCsv}>
                     Download CSV
                   </Button>
@@ -854,7 +854,7 @@ function Step({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`flex gap-4 rounded-[10px] border border-line px-4 py-4 ${disabled ? "opacity-60" : ""}`}>
+    <div className={`flex gap-4 rounded-[14px] border border-line px-4 py-4 ${disabled ? "opacity-60" : ""}`}>
       <span
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
           done ? "bg-success text-card" : "bg-navy text-card"
@@ -865,7 +865,7 @@ function Step({
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div>
-          <h4 className="font-display text-base font-semibold text-ink">
+          <h4 className="text-base font-semibold text-ink">
             <span className="sr-only">Step {n}: </span>
             {title}
           </h4>
@@ -889,7 +889,7 @@ function Stat({
   tone?: "danger";
 }) {
   return (
-    <div className="rounded-[10px] border border-line bg-card px-3 py-2.5">
+    <div className="rounded-[14px] border border-line bg-card px-3 py-2.5">
       <p className="text-xs text-muted">{label}</p>
       <p className={`font-mono text-lg font-semibold ${tone === "danger" ? "text-danger" : "text-ink"}`}>
         {value}
@@ -913,7 +913,7 @@ function ScoreDistribution({ analysis }: { analysis: ItemAnalysis }) {
   const max = Math.max(1, ...bins.map((b) => b.count));
   return (
     <div>
-      <h4 className="font-display text-base font-semibold text-ink">Score distribution</h4>
+      <h4 className="text-base font-semibold text-ink">Score distribution</h4>
       <p className="text-xs text-muted">Students per total score (out of {analysis.itemCount}).</p>
       <div className="mt-2 flex h-32 items-end gap-0.5 border-b border-line" role="img" aria-label="Score distribution">
         {bins.map((b) => (

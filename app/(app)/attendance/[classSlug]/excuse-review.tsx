@@ -65,7 +65,7 @@ export default function ExcuseReview({ classId, excuses }: { classId: string; ex
         subtitle={pending.length ? `${pending.length} waiting for you` : excuses.length ? "None waiting" : "None yet"}
         defaultOpen={pending.length > 0}
       >
-        {error && <p className="mb-2 rounded-sm bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
+        {error && <p className="mb-2 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
         {excuses.length === 0 ? (
           <p className="text-sm text-ink/60">
             Students can send an excuse for an absent day from the student portal (Attendance history → Send excuse),

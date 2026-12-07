@@ -171,14 +171,14 @@ export default function Sidebar({
       <div className="flex items-center justify-between border-b border-line/20 bg-navy px-4 py-3 md:hidden">
         <div className="flex items-center gap-2.5">
           <LogoBadge size="h-8 w-8" />
-          <p className="font-display text-lg font-semibold text-card">
+          <p className="text-lg font-semibold text-card">
             GAINS
           </p>
         </div>
         <button
           onClick={() => setOpen(true)}
           aria-label="Open menu"
-          className="rounded-sm border border-line/40 p-2 text-card"
+          className="rounded-lg border border-line/40 p-2 text-card"
         >
           <svg
             width="20"
@@ -214,7 +214,7 @@ export default function Sidebar({
           <div className="flex items-center gap-3">
             <LogoBadge />
             <div>
-              <p className="font-display text-xl font-semibold text-card">
+              <p className="text-xl font-semibold text-card">
                 GAINS
               </p>
               <p className="mt-0.5 text-xs text-card/70">

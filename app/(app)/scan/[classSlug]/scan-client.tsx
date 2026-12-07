@@ -412,7 +412,7 @@ export default function ScanClient({
           {className}
         </h1>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-1 rounded-sm border border-line/40 p-1">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-1 rounded-lg border border-line/40 p-1">
           {/* No Recitation mode: recitation is graded only from the
               gradebook's Recitation items, never from scans. */}
           {(["attendance", "activity"] as ScanMode[]).map(
@@ -421,7 +421,7 @@ export default function ScanClient({
                 key={m}
                 onClick={() => setMode(m)}
                 disabled={running}
-                className={`rounded-sm px-3 py-1.5 text-sm transition disabled:opacity-60 ${
+                className={`rounded-lg px-3 py-1.5 text-sm transition disabled:opacity-60 ${
                   mode === m
                     ? "bg-gold text-navy font-semibold"
                     : "text-card/70 hover:bg-white/5"
@@ -440,7 +440,7 @@ export default function ScanClient({
                 key={status}
                 onClick={() => setAttendanceStatus(status)}
                 title={`Scans will be logged as ${STATUS_CONFIG[status].full}`}
-                className={`rounded-sm border px-3 py-1.5 text-sm transition ${
+                className={`rounded-lg border px-3 py-1.5 text-sm transition ${
                   attendanceStatus === status
                     ? STATUS_CONFIG[status].active
                     : STATUS_CONFIG[status].inactive
@@ -501,7 +501,7 @@ export default function ScanClient({
           <div id={READER_ID} className="loupe h-72 w-72" />
           {pendingLog && (
             <div className="stamp-in absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-full bg-paper/95 px-6 text-center">
-              <p className="font-display text-lg font-bold text-ink">
+              <p className="text-lg font-bold text-ink">
                 {pendingLog.name}
               </p>
               <p className="text-xs text-muted">
@@ -522,7 +522,7 @@ export default function ScanClient({
           )}
           {stamp && (
             <div className="stamp-in pointer-events-none absolute inset-0 flex flex-col items-center justify-center rounded-full bg-paper/95">
-              <p className="rotate-[-6deg] border-4 border-danger px-4 py-2 text-center font-display text-xl font-bold uppercase text-danger">
+              <p className="rotate-[-6deg] border-4 border-danger px-4 py-2 text-center text-xl font-bold uppercase text-danger">
                 {stamp.name}
                 <span className="block font-mono text-xs font-normal">
                   {stamp.note ?? stamp.time}
@@ -533,7 +533,7 @@ export default function ScanClient({
         </div>
 
         {(!online || queued.length > 0) && (
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 rounded-sm border border-gold/40 bg-gold/10 px-3 py-2 text-sm text-card">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 rounded-lg border border-gold/40 bg-gold/10 px-3 py-2 text-sm text-card">
             <span className={`h-2 w-2 rounded-full ${online ? "bg-success" : "bg-danger"}`} />
             {online ? "Online" : "Offline: scans are saved on this phone"}
             {queued.length > 0 && (
@@ -551,7 +551,7 @@ export default function ScanClient({
         )}
         {toast && (
           <p
-            className={`mt-4 rounded-sm px-3 py-2 text-sm ${
+            className={`mt-4 rounded-lg px-3 py-2 text-sm ${
               toast.kind === "error"
                 ? "bg-danger/30 text-card"
                 : "bg-success/30 text-card"

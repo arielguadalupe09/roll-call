@@ -162,7 +162,7 @@ export default function ShareAnswerKey({ exam, answerKey }: { exam: MajorExam; a
   const toSend = targets?.filter((t) => chosen.has(t.id) && t.existingKey !== answerKey).length ?? 0;
 
   return (
-    <div className="w-full rounded-[10px] border border-line bg-paper/60 p-4">
+    <div className="w-full rounded-[14px] border border-line bg-paper/60 p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-ink">Use this answer key in other classes</p>
