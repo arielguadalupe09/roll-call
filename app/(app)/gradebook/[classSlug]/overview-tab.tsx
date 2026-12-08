@@ -713,11 +713,11 @@ export default function OverviewTab({
         <Table>
           <TableHead>
             <TableRow>
-              <TableHeaderCell className="sticky left-0 z-[1] bg-navy align-bottom">Student</TableHeaderCell>
+              <TableHeaderCell className="sticky left-0 z-[1] bg-[color-mix(in_srgb,var(--color-slate-light)_70%,var(--color-card))] align-bottom">Student</TableHeaderCell>
               {quizzes.map((a) => (
                 <TableHeaderCell key={a.id} align="center" className={ITEM_HEADER}>
                   {a.title}
-                  <span className="block font-sans text-[11px] font-normal text-card/70">
+                  <span className="block font-sans text-[11px] font-normal text-muted">
                     {criterionLabel(config, "quiz")} / {a.max_score}
                   </span>
                 </TableHeaderCell>
@@ -725,7 +725,7 @@ export default function OverviewTab({
               {written.map((a) => (
                 <TableHeaderCell key={a.id} align="center" className={ITEM_HEADER}>
                   {a.title}
-                  <span className="block font-sans text-[11px] font-normal text-card/70">
+                  <span className="block font-sans text-[11px] font-normal text-muted">
                     {criterionLabel(config, "written")} / {a.max_score}
                   </span>
                 </TableHeaderCell>
@@ -733,7 +733,7 @@ export default function OverviewTab({
               {labs.map((a) => (
                 <TableHeaderCell key={a.id} align="center" className={ITEM_HEADER}>
                   {a.title}
-                  <span className="block font-sans text-[11px] font-normal text-card/70">
+                  <span className="block font-sans text-[11px] font-normal text-muted">
                     {criterionLabel(config, "laboratory")} / {a.max_score}
                   </span>
                 </TableHeaderCell>
@@ -741,7 +741,7 @@ export default function OverviewTab({
               {recitations.map((a) => (
                 <TableHeaderCell key={a.id} align="center" className={ITEM_HEADER}>
                   {a.title}
-                  <span className="block font-sans text-[11px] font-normal text-card/70">
+                  <span className="block font-sans text-[11px] font-normal text-muted">
                     {criterionLabel(config, "recitation")} / {a.max_score}
                   </span>
                 </TableHeaderCell>
@@ -749,7 +749,7 @@ export default function OverviewTab({
               {others.map((a) => (
                 <TableHeaderCell key={a.id} align="center" className={ITEM_HEADER}>
                   {a.title}
-                  <span className="block font-sans text-[11px] font-normal text-card/70">
+                  <span className="block font-sans text-[11px] font-normal text-muted">
                     {criterionLabel(config, "other")} / {a.max_score}
                   </span>
                 </TableHeaderCell>
@@ -757,7 +757,7 @@ export default function OverviewTab({
               {shownExams.map((exam) => (
                 <TableHeaderCell key={exam.id} align="center" className={ITEM_HEADER}>
                   {exam.kind === "laboratory" ? "Lab exam" : "Major exam"}
-                  <span className="block font-sans text-[11px] font-normal text-card/70">
+                  <span className="block font-sans text-[11px] font-normal text-muted">
                     {PERIOD_LABEL[exam.period]} / {exam.max_score}
                   </span>
                 </TableHeaderCell>
@@ -765,7 +765,7 @@ export default function OverviewTab({
               {attendancePeriods.map((p) => (
                 <TableHeaderCell key={`att-${p}`} align="center" className={ITEM_HEADER}>
                   Attendance
-                  <span className="block font-sans text-[11px] font-normal text-card/70">
+                  <span className="block font-sans text-[11px] font-normal text-muted">
                     {PERIOD_LABEL[p]} · {attendanceWeight}%
                   </span>
                 </TableHeaderCell>
@@ -773,7 +773,7 @@ export default function OverviewTab({
               {shownPeriods.map((p) => (
                 <TableHeaderCell key={`adj-${p}`} align="center" className={ITEM_HEADER}>
                   Adjustments
-                  <span className="block font-sans text-[11px] font-normal text-card/70">
+                  <span className="block font-sans text-[11px] font-normal text-muted">
                     {PERIOD_LABEL[p]} · +
                   </span>
                 </TableHeaderCell>
@@ -781,13 +781,13 @@ export default function OverviewTab({
               {shownPeriods.map((p) => (
                 <TableHeaderCell key={p} align="center" className={ITEM_HEADER}>
                   {PERIOD_LABEL[p]}
-                  <span className="block font-sans text-[11px] font-normal text-card/70">grade / 100</span>
+                  <span className="block font-sans text-[11px] font-normal text-muted">grade / 100</span>
                 </TableHeaderCell>
               ))}
               {view === "all" && (
                 <TableHeaderCell align="center" className={`${ITEM_HEADER} font-semibold`}>
                   Final rating
-                  <span className="block font-sans text-[11px] font-normal text-card/70">
+                  <span className="block font-sans text-[11px] font-normal text-muted">
                     {periods.map((p) => `${PERIOD_LABEL[p]} ${Number(config[`${p}_weight`]) || 0}%`).join(" + ")}
                   </span>
                 </TableHeaderCell>
