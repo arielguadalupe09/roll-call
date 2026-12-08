@@ -25,7 +25,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         title: "Read your dashboard",
         summary: "Every class at a glance, and who needs your attention.",
         link: { href: "/dashboard", label: "Open Dashboard" },
-        video: { file: "dashboard-and-analytics", length: "1:53" },
+        video: { file: "dashboard-and-analytics", length: "1:54" },
         steps: [
           "Sign in. You land on **Dashboard**.",
           "Check the cards at the top for classes, students, average attendance and **Needs attention**.",
@@ -40,7 +40,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         title: "Add a class",
         summary: "Create one class per subject and section.",
         link: { href: "/dashboard", label: "Open Dashboard" },
-        video: { file: "add-class-and-students", length: "0:57" },
+        video: { file: "add-class-and-students", length: "1:00" },
         steps: [
           "Open **Dashboard**.",
           "At the top right, type the name in the **Add class** box, for example “BS Info Tech 1A”.",
@@ -57,7 +57,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         title: "Add students",
         summary: "Type them in one by one, or import the class list.",
         link: { href: "/dashboard", label: "Open Dashboard" },
-        video: { file: "add-class-and-students", length: "0:57", start: 26 },
+        video: { file: "add-class-and-students", length: "1:00", start: 29 },
         steps: [
           "Open the class from **Classes** in the side menu.",
           "For one student: type the name as **Lastname, Firstname M.I.**, add the student number if you have it, and click **Add student**.",
@@ -74,7 +74,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         title: "Add your schedule",
         summary: "Build your weekly timetable, then print or share it.",
         link: { href: "/schedule", label: "Open Schedule" },
-        video: { file: "add-schedule", length: "1:01" },
+        video: { file: "add-schedule", length: "1:02" },
         steps: [
           "Open **Schedule** and check the **School year** and **Semester**.",
           "Fill in **Subject code**, **Section** and **Room**.",
@@ -98,7 +98,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         id: "print-qr",
         title: "Print QR codes",
         summary: "One card per student, for scanning and the student portal.",
-        video: { file: "attendance-and-qr", length: "1:47" },
+        video: { file: "attendance-and-qr", length: "1:49" },
         steps: [
           "Open the class, then choose **Attendance → Print QR** in the top menu.",
           "Choose the **Paper size**.",
@@ -110,7 +110,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         id: "scan-attendance",
         title: "Scan attendance",
         summary: "You scan each student's QR card.",
-        video: { file: "attendance-and-qr", length: "1:47", start: 32 },
+        video: { file: "attendance-and-qr", length: "1:49", start: 32 },
         steps: [
           "Open the class, then choose **Attendance → Scan** in the top menu.",
           "Keep **Attendance** selected, pick a status such as Present or Late, and check the **Date**.",
@@ -124,7 +124,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         id: "self-check-in",
         title: "Let students check in",
         summary: "Students mark themselves present from their phones.",
-        video: { file: "attendance-and-qr", length: "1:47", start: 17 },
+        video: { file: "attendance-and-qr", length: "1:49", start: 19 },
         steps: [
           "Open the class, then choose **Attendance → Self Check-In** in the top menu.",
           "Check the **Date** and click **Start session**.",
@@ -138,7 +138,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         id: "manual-attendance",
         title: "Mark attendance by hand",
         summary: "Record absences, fix mistakes, or do the whole class.",
-        video: { file: "attendance-and-qr", length: "1:47", start: 64 },
+        video: { file: "attendance-and-qr", length: "1:49", start: 65 },
         steps: [
           "Open the class, then choose **Attendance → Attendance** in the top menu.",
           "Pick the **Date**.",
@@ -146,6 +146,21 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
           "If everyone else was there, click **Mark remaining as Present**.",
           "To see all dates or click **Export CSV**, go to **Attendance → Records**.",
         ],
+      },
+      {
+        id: "attendance-integrity",
+        title: "Keep attendance honest",
+        summary: "Absence warnings, excuse letters, and a room code for self check-in.",
+        video: { file: "attendance-integrity", length: "0:48" },
+        steps: [
+          "Open the class. **Class Analytics** lists students under **Failure due to absences**: **FA** means they're over the limit, **1 more = FA** means one more absence puts them over.",
+          "Beside a **1 more = FA** student with an email, click **Remind** to send them a reminder. It never includes grades.",
+          "Students send excuse letters from **Attendance history** in the student portal (**Send excuse** beside an absence), with an optional photo or PDF.",
+          "Open **Attendance → Attendance**. Under **Excuse Letters**, read each one and click **Approve** (that day becomes Excused) or **Decline**.",
+          "For self check-in, tick **Require room code** before or after you click **Start session**. Students also enter the 6-digit code on your screen, which changes every 30 seconds.",
+          "Click **Show on projector** to show the code full screen. Students can also scan its QR.",
+        ],
+        tips: ["Students you scan yourself are never asked for the room code."],
       },
     ],
   },
@@ -157,7 +172,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         title: "Set up grading",
         summary: "Do this once per class, before entering scores.",
         link: { href: "/gradebook", label: "Open Gradebook" },
-        video: { file: "grading-setup", length: "1:08" },
+        video: { file: "grading-setup", length: "1:12" },
         steps: [
           "Open **Gradebook**, click **Open gradebook** on the class, then open the **Setup** tab.",
           "Choose the **Program type** and **Course type**. If **Use DHVSU percentages** appears, click it to fill in the standard weights.",
@@ -173,7 +188,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         title: "Add a quiz or activity",
         summary: "Record scores from paper or in-class work.",
         link: { href: "/gradebook", label: "Open Gradebook" },
-        video: { file: "gradebook-and-export", length: "1:47" },
+        video: { file: "gradebook-and-export", length: "1:43" },
         steps: [
           "Open the class's gradebook and choose a criterion under **Class Standing**, such as Quizzes.",
           "Type the title, **Max score** and **Period**, then click the **Add** button.",
@@ -188,7 +203,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         title: "Add a major exam (paper)",
         summary: "Enter scores, or check bubble sheets with your phone.",
         link: { href: "/gradebook", label: "Open Gradebook" },
-        video: { file: "answer-sheets-and-item-analysis", length: "1:54" },
+        video: { file: "answer-sheets-and-item-analysis", length: "1:50" },
         steps: [
           "Open the class's gradebook and choose **Major Exam**.",
           "Pick the exam, for example Midterm written.",
@@ -205,7 +220,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         title: "Add an online quiz or exam",
         summary: "Students answer it in the student portal.",
         link: { href: "/gradebook", label: "Open Gradebook" },
-        video: { file: "add-exam", length: "1:30", start: 20 },
+        video: { file: "add-exam", length: "1:32", start: 21 },
         steps: [
           "Open the class's gradebook and choose **Major Exam**, or the quiz, written or laboratory criterion under **Class Standing**.",
           "Scroll down to the **Online** section and type the title.",
@@ -240,7 +255,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         title: "Release grades and export",
         summary: "Students see a term grade only after you release it.",
         link: { href: "/gradebook", label: "Open Gradebook" },
-        video: { file: "gradebook-and-export", length: "1:47", start: 59 },
+        video: { file: "gradebook-and-export", length: "1:43", start: 62 },
         steps: [
           "Open the class's gradebook. It starts on **Overview**.",
           "Choose the term under **Show** and check the grades. Type any extra points in the **Adjustments** column.",
@@ -259,6 +274,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         id: "zoom",
         title: "Use Zoom for a class",
         summary: "Give students a Join Class button, and take attendance from who joined.",
+        video: { file: "zoom-classes", length: "0:48" },
         steps: [
           "Open the class. In the **Zoom** card, click **Connect Zoom** once and approve GAINS in Zoom (or connect from your **Profile**).",
           "Click **Create Zoom meeting** to make the class's meeting in your Zoom account, or **Paste a link** to use a meeting you already have.",
@@ -294,7 +310,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         id: "announcements",
         title: "Post to your students",
         summary: "Announcements, materials, lectures and assignments.",
-        video: { file: "messages-and-announcements", length: "1:03", start: 41 },
+        video: { file: "messages-and-announcements", length: "1:03", start: 43 },
         steps: [
           "Open the class, then choose **Classroom → Announcements** in the top menu.",
           "Type a title and your message, then click **Post announcement**. Students see it in the student portal.",
@@ -309,7 +325,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
         title: "Show students the portal",
         summary: "Where students check in, take exams and see grades.",
         link: { href: "/student", label: "Open student portal" },
-        video: { file: "attendance-and-qr", length: "1:47", start: 80 },
+        video: { file: "attendance-and-qr", length: "1:49", start: 82 },
         steps: [
           "Give students your GAINS web address with **/student** at the end.",
           "They scan their QR card, or tap **Type it instead** and enter their student number or code.",
