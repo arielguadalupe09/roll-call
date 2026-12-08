@@ -3,6 +3,8 @@ import { Lora, Inter } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "./_components/toast";
 import { ConfirmProvider } from "./_components/confirm-provider";
+import { getSchoolPalette } from "@/lib/school-palette";
+import { paletteCss, resolvePalette } from "@/lib/palettes";
 
 const lora = Lora({
   variable: "--font-display-src",
@@ -21,16 +23,24 @@ export const metadata: Metadata = {
   description: "QR attendance for the classroom.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // The school's palette (Admin -> Appearance) over the navy/gold defaults
+  // in globals.css. Empty for the default palette.
+  const schoolCss = paletteCss(resolvePalette(await getSchoolPalette()));
   return (
     <html
       lang="en"
       className={`${lora.variable} ${inter.variable} h-full antialiased`}
     >
+      {schoolCss && (
+        <head>
+          <style id="school-palette" dangerouslySetInnerHTML={{ __html: schoolCss }} />
+        </head>
+      )}
       <body className="h-full flex flex-col bg-paper text-ink font-sans">
         <ConfirmProvider>
           <ToastProvider>{children}</ToastProvider>

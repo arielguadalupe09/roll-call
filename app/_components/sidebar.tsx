@@ -106,6 +106,7 @@ export default function Sidebar({
   const isMessagesActive = pathname === "/messages";
   const isHelpActive = pathname === "/help";
   const isAdminActive = pathname === "/admin/teachers";
+  const isAppearanceActive = pathname === "/admin/appearance";
   const isAnyClassActive =
     extraActiveClassIds.size > 0 ? extraActiveClassIds.size > 0 : Boolean(activeClassSlug);
 
@@ -284,6 +285,14 @@ export default function Sidebar({
                 <SidebarIcon name="admin" />
                 Teacher Accounts
               </Link>
+              <Link
+                href="/admin/appearance"
+                onClick={closeMenu}
+                className={mobileNavClass(isAppearanceActive)}
+              >
+                <SidebarIcon name="palette" />
+                Appearance
+              </Link>
             </>
           )}
 
@@ -396,7 +405,10 @@ export default function Sidebar({
         </div>
 
         {isAdmin && (
-          <RailButton icon="admin" label="Teacher Accounts" href="/admin/teachers" active={isAdminActive} />
+          <>
+            <RailButton icon="admin" label="Teacher Accounts" href="/admin/teachers" active={isAdminActive} />
+            <RailButton icon="palette" label="Appearance" href="/admin/appearance" active={isAppearanceActive} />
+          </>
         )}
 
         <RailButton icon="help" label="Help" href="/help" active={isHelpActive} />

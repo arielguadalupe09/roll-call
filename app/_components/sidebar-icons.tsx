@@ -5,6 +5,7 @@ export type IconName =
   | "students"
   | "attendance"
   | "admin"
+  | "palette"
   | "class"
   | "classes"
   | "gradebook"
@@ -58,6 +59,17 @@ const ICON_PATHS: Record<IconName, React.ReactNode> = {
       d="M8 1.8l5 1.8v4c0 3.6-2.2 6-5 6.7-2.8-.7-5-3.1-5-6.7v-4l5-1.8z"
       strokeLinejoin="round"
     />
+  ),
+  palette: (
+    <>
+      <path
+        d="M8 2a6 6 0 0 0 0 12c.9 0 1.4-.6 1.4-1.3 0-.8-.6-1.1-.6-1.8 0-.7.6-1.2 1.3-1.2h1.3A2.6 2.6 0 0 0 14 7.1C14 4.3 11.3 2 8 2z"
+        strokeLinejoin="round"
+      />
+      <circle cx="5" cy="7.2" r=".7" />
+      <circle cx="7.4" cy="4.8" r=".7" />
+      <circle cx="10.4" cy="5.4" r=".7" />
+    </>
   ),
   class: (
     <path

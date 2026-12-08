@@ -72,6 +72,10 @@ Real Microsoft Excel is the ground truth (HyperFormula floors `(29/50)*100` to 5
 - **Offline attendance scans** (`lib/offline-scan-queue.ts`): the scanner caches the roster in localStorage and queues upserts that fail on network errors, flushing on `online`/every 20 s. Attendance mode only.
 - **Question bank** (`question_bank`, per teacher): "Save" per item in Item analysis → `/question-bank` (edit text/choices, copy as a numbered test with answer key). Not in the sidebar yet; reachable from Item analysis and Jarvis ("open question bank").
 
+## School color palette (migration 0053)
+
+Navy + gold is the default. An admin can switch the whole install (teacher app, student portal, printed cards) in **Admin → Appearance** (`app/(app)/admin/appearance`) to a preset or to the school's own main + accent color. `lib/palettes.ts` (client-safe) holds the presets and `derivePalette`, which works out every theme token from two colors and darkens text shades until they pass WCAG AA (tested in `lib/palettes.test.ts`). The choice is one row in `school_settings` (service role only), read through `lib/school-palette.ts` (`unstable_cache`, tag `school-palette`; `app/api/admin/palette` expires it). The root layout writes `paletteCss(...)` as `html:root{--navy:...}` over `globals.css`'s `:root` -- nothing for the default. **Never hardcode a brand hex in a component**: use the tokens, or a palette won't reach it. Without the migration everything falls back to navy/gold.
+
 ## Zoom (migrations 0050, 0051)
 
 `classes.zoom_join_url` / `zoom_meeting_id`. Teachers paste a link (works with no setup) or have GAINS create a recurring no-fixed-time meeting (type 3) in their own Zoom account. Two ways GAINS reaches Zoom (`lib/zoom.ts`, server-only):
