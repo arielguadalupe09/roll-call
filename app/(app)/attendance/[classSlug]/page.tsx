@@ -67,6 +67,16 @@ export default async function ManualAttendancePage({
   const gridKey = `${reviewedCount}-${attendanceRows.length}-${hash}`;
   // Only for a meeting GAINS created, and only when GAINS can reach the
   // teacher's Zoom (their Connect Zoom link, or the account app).
+  // Zoom classes that ended and are waiting for review (meeting ended webhook).
+  const { data: zoomDrafts } = classRow.zoom_meeting_id
+    ? await supabase
+        .from("zoom_attendance_drafts")
+        .select("date")
+        .eq("class_id", classId)
+        .eq("status", "pending")
+        .order("date", { ascending: false })
+    : { data: [] as { date: string }[] };
+  const pendingZoomDates = [...new Set(((zoomDrafts as { date: string }[] | null) ?? []).map((d) => d.date))];
   const canImportZoom =
     !!classRow.zoom_meeting_id &&
     (zoomAccountConfigured() || (await zoomConnectionEmail(classRow.teacher_id)).connected);
@@ -84,7 +94,7 @@ export default async function ManualAttendancePage({
 
         <ExcuseReview classId={classId} excuses={excuses} />
 
-        {canImportZoom && <ZoomAttendanceImport classId={classId} />}
+        {canImportZoom && <ZoomAttendanceImport classId={classId} pendingDates={pendingZoomDates} />}
 
         <ManualAttendanceClient
           key={gridKey}

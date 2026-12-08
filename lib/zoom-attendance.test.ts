@@ -64,3 +64,20 @@ describe("matchZoomAttendance", () => {
     expect(unmatched).toEqual([{ name: "Mark Lim", email: null, joinTime: START, reason: "ambiguous" }]);
   });
 });
+
+describe("left early", () => {
+  it("flags students connected for under half the class", () => {
+    const { matches } = matchZoomAttendance(
+      students,
+      [
+        { name: "Juan Dela Cruz", joinTime: "2026-12-07T01:00:00Z", leaveTime: "2026-12-07T02:30:00Z" },
+        { name: "Paolo Reyes", joinTime: "2026-12-07T01:02:00Z", leaveTime: "2026-12-07T01:20:00Z" },
+      ],
+      START,
+    );
+    const by = Object.fromEntries(matches.map((m) => [m.studentId, m]));
+    expect(by["1"].leftEarly).toBe(false);
+    expect(by["3"]).toMatchObject({ status: "present", leftEarly: true, minutes: 18 });
+    expect(by["4"].leftEarly).toBe(false);
+  });
+});

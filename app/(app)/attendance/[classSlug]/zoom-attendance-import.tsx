@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { todayLocalDate } from "@/lib/date";
@@ -27,10 +27,19 @@ const MATCHED_BY: Record<NonNullable<ZoomMatch["matchedBy"]>, string> = {
 // "Take attendance from Zoom": reads who joined the class's Zoom meeting on
 // a date (app/api/zoom/attendance), proposes Present / Late / Absent for
 // every student, and saves only what the teacher confirms (method "zoom").
-export default function ZoomAttendanceImport({ classId }: { classId: string }) {
+export default function ZoomAttendanceImport({
+  classId,
+  pendingDates = [],
+}: {
+  classId: string;
+  // Zoom classes that ended and haven't been reviewed (from the meeting
+  // ended webhook), newest first.
+  pendingDates?: string[];
+}) {
   const router = useRouter();
   const { showToast } = useToast();
-  const [date, setDate] = useState(todayLocalDate());
+  const [date, setDate] = useState(pendingDates[0] ?? todayLocalDate());
+  const [open, setOpen] = useState(false);
   const [grace, setGrace] = useState("15");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -40,14 +49,14 @@ export default function ZoomAttendanceImport({ classId }: { classId: string }) {
   );
   const [statuses, setStatuses] = useState<Record<string, AttendanceStatus>>({});
 
-  async function check() {
+  const check = useCallback(async (forDate: string) => {
     setLoading(true);
     setError(null);
     setResult(null);
     const res = await fetch("/api/zoom/attendance", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ classId, date, graceMinutes: Number(grace) || 0 }),
+      body: JSON.stringify({ classId, date: forDate, graceMinutes: Number(grace) || 0 }),
     });
     const data = await res.json().catch(() => ({}));
     setLoading(false);
@@ -57,7 +66,26 @@ export default function ZoomAttendanceImport({ classId }: { classId: string }) {
     }
     setResult(data);
     setStatuses(Object.fromEntries((data.matches as ZoomMatch[]).map((m) => [m.studentId, m.status])));
-  }
+  }, [classId, grace]);
+
+  // Arriving from a "ready to review" notification or the Zoom card
+  // (#zoom-attendance, ?zoomDate=YYYY-MM-DD): open, and check that date.
+  const autoChecked = useRef(false);
+  useEffect(() => {
+    if (autoChecked.current) return;
+    const url = new URL(window.location.href);
+    const wanted = url.searchParams.get("zoomDate");
+    if (url.hash !== "#zoom-attendance" && !wanted) return;
+    autoChecked.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time open from the URL
+    setOpen(true);
+    if (wanted && /^\d{4}-\d{2}-\d{2}$/.test(wanted)) {
+      setDate(wanted);
+      check(wanted);
+      url.searchParams.delete("zoomDate");
+      window.history.replaceState({}, "", url.toString());
+    }
+  }, [check]);
 
   async function save() {
     if (!result) return;
@@ -79,6 +107,12 @@ export default function ZoomAttendanceImport({ classId }: { classId: string }) {
       setError(upsertError.message);
       return;
     }
+    // This date's Zoom class is reviewed now (the webhook's draft, if any).
+    await createClient()
+      .from("zoom_attendance_drafts")
+      .update({ status: "reviewed" })
+      .eq("class_id", classId)
+      .eq("date", date);
     const present = result.matches.filter((m) => (statuses[m.studentId] ?? m.status) !== "absent").length;
     showToast(`Saved attendance for ${date}: ${present} of ${result.matches.length} joined`);
     setResult(null);
@@ -97,7 +131,35 @@ export default function ZoomAttendanceImport({ classId }: { classId: string }) {
 
   return (
     <div className="mt-6">
-      <CollapsibleSection title="Take attendance from Zoom" subtitle="Reads who joined this class's Zoom meeting">
+      <CollapsibleSection
+        id="zoom-attendance"
+        title="Take attendance from Zoom"
+        subtitle={
+          pendingDates.length
+            ? `${pendingDates.length} Zoom class${pendingDates.length === 1 ? "" : "es"} ready to review`
+            : "Reads who joined this class's Zoom meeting"
+        }
+        open={open}
+        onToggle={() => setOpen((v) => !v)}
+      >
+        {pendingDates.length > 0 && (
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted">Ready to review:</span>
+            {pendingDates.map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => {
+                  setDate(d);
+                  check(d);
+                }}
+                className="rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold text-warning-text hover:brightness-95"
+              >
+                {d}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-sm text-ink">
             Date
@@ -114,7 +176,7 @@ export default function ZoomAttendanceImport({ classId }: { classId: string }) {
               className="!w-24"
             />
           </label>
-          <Button onClick={check} disabled={loading}>
+          <Button onClick={() => check(date)} disabled={loading}>
             {loading ? "Reading Zoom..." : "Check Zoom"}
           </Button>
         </div>
@@ -125,7 +187,11 @@ export default function ZoomAttendanceImport({ classId }: { classId: string }) {
             <p className="text-sm text-muted">
               Class started {formatTime12h(result.meetingStart)}
               {result.sessions > 1 ? ` (${result.sessions} Zoom sessions that day)` : ""}. {counts.present} present,{" "}
-              {counts.late} late, {counts.absent} absent. Check the list, then save.
+              {counts.late} late, {counts.absent} absent
+              {result.matches.some((m) => m.leftEarly)
+                ? `, ${result.matches.filter((m) => m.leftEarly).length} left early`
+                : ""}
+              . Check the list, then save.
             </p>
             <div className="mt-3 max-h-[28rem] overflow-y-auto rounded-lg border border-line">
               <table className="w-full border-collapse text-sm">
@@ -152,6 +218,14 @@ export default function ZoomAttendanceImport({ classId }: { classId: string }) {
                       </td>
                       <td className="px-3 py-2 text-muted">
                         {m.joinTime ? `${formatTime12h(m.joinTime)} · ${m.minutes} min` : "—"}
+                        {m.leftEarly && (
+                          <span
+                            className="ml-2 rounded-full bg-danger/10 px-2 py-0.5 text-xs font-semibold text-danger"
+                            title="Connected for less than half the class"
+                          >
+                            Left early
+                          </span>
+                        )}
                       </td>
                       <td className="px-3 py-1.5">
                         <Select

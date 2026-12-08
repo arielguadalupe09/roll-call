@@ -60,6 +60,12 @@ export default async function ClassDetailPage({
   const sessionSeries = computeSessionSeries(studentRows, attendanceRows);
   const lowAttendance = lowAttendanceStudents(studentRows, attendanceRows);
   const zoomLinked = (await zoomConnectionEmail((classRow as ClassRow).teacher_id)).connected;
+  const { data: reminderRows } = await supabase
+    .from("fa_reminders")
+    .select("student_id, sent_at")
+    .eq("class_id", classId)
+    .neq("status", "failed")
+    .order("sent_at", { ascending: false });
   const absenceWarnings = absenceRisks(
     studentRows,
     attendanceRows,
@@ -101,11 +107,23 @@ export default async function ClassDetailPage({
           sessionSeries={sessionSeries}
           lowAttendance={lowAttendance}
           absenceWarnings={absenceWarnings}
+          reminders={Object.fromEntries(
+            absenceWarnings.map((w) => [
+              w.id,
+              {
+                hasEmail: !!studentRows.find((st) => st.id === w.id)?.email,
+                lastSent:
+                  ((reminderRows as { student_id: string; sent_at: string }[] | null) ?? []).find((r) => r.student_id === w.id)
+                    ?.sent_at ?? null,
+              },
+            ]),
+          )}
           classSlug={classSlug}
         />
 
         <ZoomCard
           classId={classId}
+          classSlug={classSlug}
           initialUrl={(classRow as ClassRow).zoom_join_url ?? null}
           initialMeetingId={(classRow as ClassRow).zoom_meeting_id ?? null}
           canCreate={zoomLinked || zoomAccountConfigured()}

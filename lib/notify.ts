@@ -52,6 +52,31 @@ export function renderGradeReleaseEmail({
   return { subject, body };
 }
 
+// "You're one absence from FA" reminder a teacher sends from the class
+// page. Like the grade email it carries no numbers: a mistyped address
+// shouldn't tell a stranger someone's attendance.
+export function renderFaReminderEmail({
+  studentName,
+  className,
+  portalUrl,
+}: {
+  studentName: string;
+  className: string;
+  portalUrl: string;
+}) {
+  const subject = `Attendance reminder: ${className}`;
+  const body = [
+    `Hello ${firstNameOf(studentName)},`,
+    "",
+    `Your teacher in ${className} is reminding you that you're close to the absence limit. One more absence could mean failure due to absences (FA).`,
+    "",
+    `Please attend your next classes. If you were absent for a valid reason, you can send an excuse letter in the student portal: ${portalUrl.replace(/\/$/, "")}/student`,
+    "",
+    "This is an automated message from GAINS. Please don't reply to this email.",
+  ].join("\n");
+  return { subject, body };
+}
+
 export function smtpConfigured(): boolean {
   return !!process.env.SMTP_HOST;
 }

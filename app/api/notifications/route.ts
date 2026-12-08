@@ -61,5 +61,30 @@ export async function GET() {
     ),
   );
 
-  return NextResponse.json({ insights: computeInsights(stats) });
+  // Zoom classes that ended and are waiting for review (meeting ended
+  // webhook, migration 0052), each leading to its Attendance page.
+  const { data: drafts } = classIds.length
+    ? await supabase
+        .from("zoom_attendance_drafts")
+        .select("class_id, date")
+        .in("class_id", classIds)
+        .eq("status", "pending")
+        .order("date", { ascending: false })
+        .limit(10)
+    : { data: [] as { class_id: string; date: string }[] };
+  const classById = new Map(classList.map((c) => [c.id, c]));
+  const zoomInsights = ((drafts as { class_id: string; date: string }[] | null) ?? []).flatMap((d) => {
+    const c = classById.get(d.class_id);
+    return c
+      ? [
+          {
+            severity: "warning" as const,
+            text: `Zoom attendance for ${c.name} (${d.date}) is ready to review`,
+            href: `/attendance/${c.slug}?zoomDate=${d.date}#zoom-attendance`,
+          },
+        ]
+      : [];
+  });
+
+  return NextResponse.json({ insights: [...zoomInsights, ...computeInsights(stats)] });
 }

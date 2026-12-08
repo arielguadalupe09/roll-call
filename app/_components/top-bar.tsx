@@ -55,7 +55,17 @@ function NotificationRow({
           insight.severity === "warning" ? "bg-danger" : "bg-success"
         }`}
       />
-      <p className={`min-w-0 flex-1 text-sm ${read ? "text-muted" : "font-medium text-ink"}`}>{insight.text}</p>
+      {insight.href ? (
+        <Link
+          href={insight.href}
+          onClick={onMarkRead}
+          className={`min-w-0 flex-1 text-sm underline-offset-2 hover:underline ${read ? "text-muted" : "font-medium text-ink"}`}
+        >
+          {insight.text}
+        </Link>
+      ) : (
+        <p className={`min-w-0 flex-1 text-sm ${read ? "text-muted" : "font-medium text-ink"}`}>{insight.text}</p>
+      )}
       <div className="flex shrink-0 items-center gap-1">
         {!read && (
           <button

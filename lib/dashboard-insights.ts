@@ -12,6 +12,8 @@ export type ClassStats = {
 export type Insight = {
   severity: "warning" | "info";
   text: string;
+  // Where the notification bell takes the teacher, when it leads somewhere.
+  href?: string;
 };
 
 export const LOW_ATTENDANCE_THRESHOLD = 0.75;

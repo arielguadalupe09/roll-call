@@ -2,6 +2,7 @@ import { LOW_ATTENDANCE_THRESHOLD, type ClassStats, type Insight } from "@/lib/d
 import { SessionTrendChart } from "../../session-trend-chart";
 import { StatusRing } from "@/app/_components/status-ring";
 import { formatMissed, type AbsenceRisk } from "@/lib/absence-risk";
+import FaRemindButton from "./fa-remind-button";
 
 export default function ClassAnalytics({
   stats,
@@ -9,8 +10,12 @@ export default function ClassAnalytics({
   sessionSeries,
   lowAttendance,
   absenceWarnings = [],
+  reminders = {},
   classSlug,
 }: {
+  // Per student: whether they have an email, and when they were last sent
+  // an FA reminder (fa_reminders, migration 0052).
+  reminders?: Record<string, { hasEmail: boolean; lastSent: string | null }>;
   // At or one absence from "Failure due to Absences" (lib/absence-risk.ts).
   absenceWarnings?: AbsenceRisk[];
   stats: ClassStats;
@@ -90,6 +95,14 @@ export default function ClassAnalytics({
                     >
                       {s.level === "fa" ? "FA" : "1 more = FA"}
                     </span>
+                    {s.level === "next" && (
+                      <FaRemindButton
+                        studentId={s.id}
+                        studentName={s.name}
+                        hasEmail={reminders[s.id]?.hasEmail ?? false}
+                        lastSent={reminders[s.id]?.lastSent ?? null}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>

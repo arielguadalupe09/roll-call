@@ -12,14 +12,24 @@ import { Input } from "@/app/_components/input";
 // they already use, or connect their Zoom account (lib/zoom.ts) and have
 // GAINS create a recurring meeting there. Only a meeting created by GAINS
 // can be read for attendance.
+// "851 8028 5976": the meeting number, from the id GAINS saved or the
+// link's /j/<number>, grouped the way Zoom shows it.
+function meetingNumber(url: string, meetingId: string | null): string | null {
+  const n = meetingId ?? url.match(/\/j\/(\d{9,11})/)?.[1] ?? null;
+  if (!n) return null;
+  return n.length === 11 ? `${n.slice(0, 3)} ${n.slice(3, 7)} ${n.slice(7)}` : n.replace(/(\d{3})(\d{3})(\d+)/, "$1 $2 $3");
+}
+
 export default function ZoomCard({
   classId,
   initialUrl,
   initialMeetingId,
   canCreate,
   connectHref,
+  classSlug,
 }: {
   classId: string;
+  classSlug: string;
   initialUrl: string | null;
   initialMeetingId: string | null;
   // GAINS can reach this teacher's Zoom (connected, or the account app).
@@ -36,6 +46,7 @@ export default function ZoomCard({
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showLink, setShowLink] = useState(false);
 
   async function saveLink(e: React.FormEvent) {
     e.preventDefault();
@@ -109,7 +120,23 @@ export default function ZoomCard({
               : "Add the class's Zoom link so students can join from their portal."}
           </p>
           {url && !editing && (
-            <a href={url} target="_blank" rel="noreferrer" className="mt-2 block truncate text-sm font-medium text-navy underline underline-offset-2">
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              {meetingNumber(url, meetingId) ? (
+                <span className="font-medium text-ink">Meeting ID {meetingNumber(url, meetingId)}</span>
+              ) : (
+                <span className="font-medium text-ink">Zoom link saved</span>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowLink((v) => !v)}
+                className="text-xs font-medium text-navy underline underline-offset-2"
+              >
+                {showLink ? "Hide link" : "Show link"}
+              </button>
+            </p>
+          )}
+          {url && !editing && showLink && (
+            <a href={url} target="_blank" rel="noreferrer" className="mt-1 block truncate text-xs text-muted underline underline-offset-2">
               {url}
             </a>
           )}
@@ -121,6 +148,11 @@ export default function ZoomCard({
                 <Button href={url} external target="_blank" size="sm">
                   Open Zoom
                 </Button>
+                {meetingId && canCreate && (
+                  <Button href={`/attendance/${classSlug}#zoom-attendance`} variant="secondary" size="sm">
+                    Take Attendance
+                  </Button>
+                )}
                 <Button variant="secondary" size="sm" onClick={copy}>
                   Copy link
                 </Button>

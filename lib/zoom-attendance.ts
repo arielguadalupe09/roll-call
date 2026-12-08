@@ -10,7 +10,9 @@ import type { AttendanceStatus } from "./types";
 //      whole surname + first given name), read as "First Last".
 // A display name that fits more than one student matches none (it is
 // listed for the teacher instead). Joining by the start time plus the
-// grace minutes is Present, later is Late, never joining is Absent.
+// grace minutes is Present, later is Late, never joining is Absent. Someone
+// connected for under half the class (start to the last person leaving)
+// is flagged leftEarly, without changing the status.
 // Nothing here is saved: the teacher reviews it first.
 
 export type ZoomParticipant = {
@@ -35,6 +37,9 @@ export type ZoomMatch = {
   joinTime: string | null;
   // Total minutes connected, rejoins added up.
   minutes: number;
+  // Connected for less than half the class: worth a look, the status is
+  // left for the teacher to decide.
+  leftEarly: boolean;
   participantName: string | null;
   matchedBy: "email" | "number" | "name" | null;
 };
@@ -123,15 +128,24 @@ export function matchZoomAttendance(
     }
   }
 
+  // How long the class ran: from its start to the last person leaving.
+  const lastLeave = participants.reduce((m, p) => {
+    const t = Date.parse(p.leaveTime ?? p.joinTime);
+    return Number.isFinite(t) && t > m ? t : m;
+  }, Date.parse(meetingStart));
+  const classMinutes = Math.max(0, (lastLeave - Date.parse(meetingStart)) / 60000);
+
   const matches: ZoomMatch[] = students.map((s) => {
     const hit = taken.get(s.id);
-    if (!hit) return { studentId: s.id, name: s.name, status: "absent", joinTime: null, minutes: 0, participantName: null, matchedBy: null };
+    if (!hit)
+      return { studentId: s.id, name: s.name, status: "absent", joinTime: null, minutes: 0, leftEarly: false, participantName: null, matchedBy: null };
     return {
       studentId: s.id,
       name: s.name,
       status: Date.parse(hit.person.joinTime) <= lateAfter ? "present" : "late",
       joinTime: hit.person.joinTime,
       minutes: Math.round(hit.person.minutes),
+      leftEarly: classMinutes >= 10 && hit.person.minutes < classMinutes / 2,
       participantName: hit.person.name,
       matchedBy: hit.by,
     };
