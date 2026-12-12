@@ -181,7 +181,7 @@ export default function AllAttendanceClient({
                   </StatusPill>
                 </TableCell>
                 <TableCell tabular className="text-muted">
-                  {formatTime12h(r.attendance.recorded_at, { seconds: true })}
+                  {formatTime12h(r.attendance.recorded_at)}
                 </TableCell>
                 <TableCell>
                   <StatusPill tone="neutral">{METHOD_LABEL[r.attendance.method]}</StatusPill>

@@ -9,6 +9,7 @@ import { TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/ap
 import { GradebookTable } from "@/app/_components/gradebook-table";
 import { StatusPill, type StatusTone } from "@/app/_components/status-pill";
 import { formatTime12h } from "@/lib/time-format";
+import { formatDateLabel } from "@/lib/date";
 
 const STATUS_LABEL: Record<AttendanceStatus, string> = {
   present: "P",
@@ -277,7 +278,7 @@ export default function RecordsClient({
               {dates.length === 0 && <option value="">No dates yet</option>}
               {dates.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {formatDateLabel(d, { weekday: true })}
                 </option>
               ))}
             </Select>
@@ -310,14 +311,18 @@ export default function RecordsClient({
                               {STATUS_LABEL[a.status]}
                             </StatusPill>
                             <span className="text-xs text-muted">
-                              {a.method === "scan"
-                                ? "Scanned"
-                                : a.method === "self"
-                                  ? "Self check-in"
-                                  : a.method === "zoom"
-                                    ? "From Zoom"
-                                    : "Manual entry"}{" "}
-                              at {formatTime12h(a.recorded_at, { seconds: true })}
+                              {/* An absence isn't a check-in, so it doesn't
+                                  read "From Zoom at 8:32 AM". */}
+                              {a.status === "absent"
+                                ? `Marked absent${a.method === "zoom" ? " (Zoom review)" : ""}`
+                                : a.method === "scan"
+                                  ? "Scanned"
+                                  : a.method === "self"
+                                    ? "Self check-in"
+                                    : a.method === "zoom"
+                                      ? "From Zoom"
+                                      : "Manual entry"}{" "}
+                              at {formatTime12h(a.recorded_at)}
                             </span>
                           </span>
                         ) : (

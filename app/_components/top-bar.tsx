@@ -8,6 +8,7 @@ import type { ClassRow } from "@/lib/types";
 import type { Insight } from "@/lib/dashboard-insights";
 import SidebarIcon from "./sidebar-icons";
 import SignOutButton from "./sign-out-button";
+import { LogoBadge, OPEN_MENU_EVENT } from "./sidebar";
 import { formatTime12h } from "@/lib/time-format";
 import { useNow } from "./use-now";
 import { createClient } from "@/lib/supabase/client";
@@ -265,7 +266,13 @@ export default function TopBar({
   const initial = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="relative flex h-14 items-center justify-end gap-3 bg-card px-4 sm:px-8">
+    // Phones: one navy row (logo, bell, profile, menu) -- the brand strip
+    // that used to sit above this bar is folded in here.
+    <div className="relative flex h-14 items-center justify-end gap-3 bg-navy px-4 sm:px-8 md:bg-card">
+      <div className="mr-auto flex items-center gap-2.5 md:hidden">
+        <LogoBadge size="h-8 w-8" />
+        <p className="text-lg font-semibold text-card">GAINS</p>
+      </div>
       {/* Absolutely centered on the top bar itself (not just the leftover
           space next to the cluster) -- the cluster below stays a normal
           flex child so this doesn't need a matching spacer to balance. */}
@@ -341,7 +348,7 @@ export default function TopBar({
           <button
             onClick={() => setBellOpen((v) => !v)}
             aria-label="Notifications"
-            className="relative flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-slate-light"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full text-card/80 hover:bg-card/10 md:text-muted md:hover:bg-slate-light"
           >
             <SidebarIcon name="bell" className="h-4 w-4" />
             {unreadCount > 0 && (
@@ -361,7 +368,7 @@ export default function TopBar({
             className="absolute right-0 top-full z-20 mt-2 w-80 rounded-xl border border-line bg-card p-3 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-gold">Notifications</p>
+              <p className="text-sm font-semibold text-warning-text">Notifications</p>
               {visibleInsights.length > 0 && (
                 <button
                   type="button"
@@ -407,12 +414,12 @@ export default function TopBar({
         <div ref={avatarRef} className="relative">
           <button
             onClick={() => setAvatarOpen((v) => !v)}
-            className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-slate-light"
+            className="flex items-center gap-2 rounded-full p-1 hover:bg-card/10 sm:pr-3 md:hover:bg-slate-light"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy text-sm font-semibold text-card">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-sm font-semibold text-navy md:bg-navy md:text-card">
               {initial}
             </span>
-            <span className="hidden max-w-[10rem] truncate text-sm font-medium text-ink sm:block">
+            <span className="hidden max-w-[10rem] truncate text-sm font-medium text-card sm:block md:text-ink">
               {displayName}
             </span>
           </button>
@@ -430,6 +437,16 @@ export default function TopBar({
             </div>
           )}
         </div>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event(OPEN_MENU_EVENT))}
+          aria-label="Open menu"
+          className="rounded-lg border border-card/30 p-2 text-card md:hidden"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </button>
       </div>
     </div>
   );

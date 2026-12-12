@@ -419,7 +419,7 @@ export default function ScheduleClient({
   }
 
   return (
-    <div className="mx-auto max-w-5xl rounded-lg border border-line bg-paper p-8">
+    <div className="mx-auto max-w-5xl rounded-lg border border-line bg-paper p-4 sm:p-8">
       <style>{`
         /* Explicit width > height already implies landscape — mixing in
            the "landscape" keyword too is invalid CSS and gets the whole
@@ -463,60 +463,6 @@ export default function ScheduleClient({
 
       {mode === "mine" && (
         <>
-          <div className="no-print mt-4 rounded-[14px] border border-line bg-card p-4">
-            <p className="text-sm font-semibold text-ink">
-              Share My Schedule (View-Only)
-            </p>
-            <p className="mt-1 text-sm text-muted">
-              Pick specific teachers who can view your schedule. They can
-              never edit or delete your entries.
-            </p>
-            <div className="mt-3 flex flex-wrap items-end gap-3">
-              <FormField label="Add teacher">
-                <Select
-                  value={addTeacherId}
-                  onChange={(e) => setAddTeacherId(e.target.value)}
-                  disabled={shareableTeachers.length === 0}
-                  className="min-w-[14rem]"
-                >
-                  <option value="">
-                    {shareableTeachers.length === 0
-                      ? "No other teacher accounts yet"
-                      : "Select a teacher…"}
-                  </option>
-                  {shareableTeachers.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.full_name || t.email}
-                    </option>
-                  ))}
-                </Select>
-              </FormField>
-              <Button type="button" variant="highlight" onClick={handleAddShare} disabled={!addTeacherId || savingShare}>
-                Share
-              </Button>
-            </div>
-            {sharedWithTeachers.length > 0 && (
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {sharedWithTeachers.map((t) => (
-                  <li
-                    key={t.id}
-                    className="flex items-center gap-2 rounded-lg border border-line bg-paper px-3 py-1.5 text-sm text-ink"
-                  >
-                    {t.full_name || t.email}
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      onClick={() => handleRemoveShare(t.id)}
-                      disabled={savingShare}
-                    >
-                      Remove
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
           <div className="no-print mt-4 flex flex-wrap gap-4">
             <FormField label="School year">
               <Input
@@ -541,7 +487,7 @@ export default function ScheduleClient({
             }`}
           >
             {editingId && (
-              <p className="w-full text-sm font-semibold text-gold">
+              <p className="w-full text-sm font-semibold text-warning-text">
                 Editing class. Save changes or cancel
               </p>
             )}
@@ -776,6 +722,63 @@ export default function ScheduleClient({
           <span>Generated {new Date().toLocaleDateString()}</span>
         </div>
       </div>
+
+      {/* Sharing is set up once, so it sits below the schedule itself. */}
+      {mode === "mine" && (
+        <div className="no-print mt-6 rounded-[14px] border border-line bg-card p-4">
+          <p className="text-sm font-semibold text-ink">
+            Share My Schedule (View-Only)
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            Pick specific teachers who can view your schedule. They can
+            never edit or delete your entries.
+          </p>
+          <div className="mt-3 flex flex-wrap items-end gap-3">
+            <FormField label="Add teacher">
+              <Select
+                value={addTeacherId}
+                onChange={(e) => setAddTeacherId(e.target.value)}
+                disabled={shareableTeachers.length === 0}
+                className="min-w-[14rem]"
+              >
+                <option value="">
+                  {shareableTeachers.length === 0
+                    ? "No other teacher accounts yet"
+                    : "Select a teacher…"}
+                </option>
+                {shareableTeachers.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.full_name || t.email}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+            <Button type="button" variant="highlight" onClick={handleAddShare} disabled={!addTeacherId || savingShare}>
+              Share
+            </Button>
+          </div>
+          {sharedWithTeachers.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {sharedWithTeachers.map((t) => (
+                <li
+                  key={t.id}
+                  className="flex items-center gap-2 rounded-lg border border-line bg-paper px-3 py-1.5 text-sm text-ink"
+                >
+                  {t.full_name || t.email}
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => handleRemoveShare(t.id)}
+                    disabled={savingShare}
+                  >
+                    Remove
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   );
 }

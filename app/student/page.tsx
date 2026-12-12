@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { formatDateLabel } from "@/lib/date";
 import { gradeDescriptive } from "@/lib/dhvsu-grade";
 import { getDeviceId } from "@/lib/device-id";
 import CollapsibleSection from "@/app/_components/collapsible-section";
@@ -97,7 +98,7 @@ function AssessmentSection({ title, entries }: { title: string; entries: Assessm
             <li key={i} className="flex items-center justify-between gap-3 text-sm text-ink">
               <span className="min-w-0 flex-1">
                 {e.title}
-                {e.date && <span className="ml-2 text-xs text-muted">{e.date}</span>}
+                {e.date && <span className="ml-2 text-xs text-muted">{formatDateLabel(e.date)}</span>}
               </span>
               <span className="whitespace-nowrap text-muted">
                 {e.score == null ? "Not yet graded" : `${e.score}/${e.maxScore}`}
@@ -476,7 +477,7 @@ export default function StudentProfilePage() {
             const canExcuse = entry.status === "absent" && excuse?.status !== "pending" && !!profile.classId;
             return (
               <li key={entry.date} className="flex items-center justify-between gap-2 border-t border-line/70 py-2 text-sm first:border-t-0">
-                <span>{entry.date}</span>
+                <span>{formatDateLabel(entry.date, { weekday: true })}</span>
                 <span className="flex items-center gap-2">
                   {excuse && <ExcuseBadge status={excuse.status} />}
                   {canExcuse && (
@@ -592,7 +593,7 @@ export default function StudentProfilePage() {
             return (
               <li key={entry.date} className="text-sm text-ink">
                 <div className="flex items-center justify-between gap-2">
-                  <span>{entry.date}</span>
+                  <span>{formatDateLabel(entry.date, { weekday: true })}</span>
                   <span className="flex items-center gap-2">
                     {excuse && <ExcuseBadge status={excuse.status} />}
                     {canExcuse && excuseDate !== entry.date && (

@@ -187,7 +187,7 @@ export default function LoginPage() {
               type="button"
               onClick={() => setPortal("teacher")}
               className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium transition ${
-                portal === "teacher" ? "bg-white text-gold shadow-sm" : "text-muted hover:text-ink"
+                portal === "teacher" ? "bg-white text-warning-text shadow-sm" : "text-muted hover:text-ink"
               }`}
             >
               Teacher
@@ -196,7 +196,7 @@ export default function LoginPage() {
               type="button"
               onClick={() => setPortal("student")}
               className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium transition ${
-                portal === "student" ? "bg-white text-gold shadow-sm" : "text-muted hover:text-ink"
+                portal === "student" ? "bg-white text-warning-text shadow-sm" : "text-muted hover:text-ink"
               }`}
             >
               Student
@@ -218,7 +218,7 @@ export default function LoginPage() {
           ) : (
             <>
           <div className="mt-6 flex flex-col items-center text-center">
-            <p className="text-sm text-gold">
+            <p className="text-sm font-medium text-warning-text">
               {mode === "signin" && "Sign in"}
               {mode === "signup" && "Create account"}
               {mode === "forgot" && "Reset password"}

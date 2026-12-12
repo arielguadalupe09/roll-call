@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   Assessment,
   AssessmentScore,
@@ -39,6 +39,8 @@ import AttendanceGapNotice, { type AttendanceGap } from "./attendance-gap-notice
 import { isDhvsuAttendance, resolveAttendanceRules } from "@/lib/attendance-rules";
 import { periodForDate } from "@/lib/record-card-data";
 import { useGradebookTab } from "@/app/_components/gradebook-tab-context";
+
+const TABLE_OPEN_KEY = "gains.gradebook.overviewTableOpen";
 
 const PERIOD_LABEL: Record<Period, string> = {
   prelim: "Prelim",
@@ -309,7 +311,19 @@ export default function OverviewTab({
   const [view, setView] = useState<Period | "all">("all");
   const [tableFilter, setTableFilter] = useState<"good" | "warning" | "critical" | "ungraded" | null>(null);
   const [sortByGrade, setSortByGrade] = useState(false);
-  const [tableOpen, setTableOpen] = useState(false);
+  // The grade table is what teachers open the Gradebook for, so it starts
+  // open; collapsing it is remembered on this device.
+  const [tableOpen, setTableOpen] = useState(true);
+  useEffect(() => {
+    // Reading localStorage (an external system) once on mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (localStorage.getItem(TABLE_OPEN_KEY) === "0") setTableOpen(false);
+  }, []);
+  const toggleTable = () =>
+    setTableOpen((o) => {
+      localStorage.setItem(TABLE_OPEN_KEY, o ? "0" : "1");
+      return !o;
+    });
   const shownPeriods = view === "all" ? periods : [view];
   const inView = useCallback((a: Assessment) => view === "all" || a.period === view, [view]);
   const byCategory = useCallback(
@@ -697,7 +711,7 @@ export default function OverviewTab({
             : `${students.length} students`
         }
         open={tableOpen}
-        onToggle={() => setTableOpen((o) => !o)}
+        onToggle={toggleTable}
         actions={
           tableFilter || sortByGrade ? (
             <button

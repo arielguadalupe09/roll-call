@@ -16,7 +16,7 @@ function submissionBadge(counts: { submitted: number; total: number } | undefine
   if (!counts || counts.total === 0) return null;
   const { submitted, total } = counts;
   const color =
-    submitted === total ? "bg-success/20 text-success-text" : submitted === 0 ? "bg-ink/10 text-muted" : "bg-gold/20 text-gold";
+    submitted === total ? "bg-success/20 text-success-text" : submitted === 0 ? "bg-ink/10 text-muted" : "bg-gold/20 text-warning-text";
   return (
     <span className={`rounded-lg px-2 py-0.5 font-mono text-xs font-semibold ${color}`}>
       {submitted}/{total} submitted

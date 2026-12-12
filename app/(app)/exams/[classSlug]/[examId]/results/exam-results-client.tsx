@@ -228,7 +228,7 @@ export default function ExamResultsClient({
                             setExpanded(isGradingExpanded ? null : { studentId: student.id, panel: "grading" })
                           }
                           className={`rounded-lg px-2 py-0.5 font-mono text-xs font-semibold ${
-                            attempt?.needs_grading ? "bg-gold/20 text-gold" : "bg-success/15 text-success-text"
+                            attempt?.needs_grading ? "bg-gold/20 text-warning-text" : "bg-success/15 text-success-text"
                           }`}
                         >
                           {attempt?.needs_grading ? "Needs grading" : "Graded"} {isGradingExpanded ? "▲" : "▼"}

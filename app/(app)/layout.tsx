@@ -35,19 +35,25 @@ export default async function AppShellLayout({
       <GradebookTabProvider>
         <div id="app-shell" className="flex h-full min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
           <Sidebar classes={classRows} email={user?.email ?? ""} isAdmin={isAdmin} />
-          <main id="app-main" className="ledger-page min-h-0 min-w-0 flex-1 overflow-y-auto pb-24">
-            {/* z-30: above page content that is itself positioned/sticky (e.g.
-                the gradebook Overview's pinned Student column), which would
-                otherwise paint over this bar while scrolling. */}
-            <div className="sticky top-0 z-30 bg-card">
+          {/* Bottom padding: phones clear the bottom nav plus the floating
+              assistant button above it, so the end of a page can scroll
+              out from under both. */}
+          <main id="app-main" className="ledger-page min-h-0 min-w-0 flex-1 overflow-y-auto pb-40 md:pb-28">
+            {/* z-[35]/z-30: above page content that is itself positioned/sticky
+                (e.g. the gradebook Overview's pinned Student column), which
+                would otherwise paint over these bars while scrolling; the top
+                bar sits above the class menu so its dropdowns cover it. */}
+            <div className="sticky top-0 z-[35] bg-card">
               <TopBar
                 classes={classRows}
                 email={user?.email ?? ""}
                 fullName={teacher?.full_name ?? null}
               />
-              <div className="flex min-h-12 items-center border-b border-line/60 px-4 pb-2 sm:px-8">
-                <ClassSubNav defaultClassSlug={classRows[0]?.slug ?? null} />
-              </div>
+            </div>
+            {/* Pinned under the top bar (h-14) on desktop; on phones it
+                scrolls away so only one header row stays on screen. */}
+            <div className="relative z-20 flex min-h-12 items-center border-b border-line/60 bg-card px-4 pb-2 pt-2 sm:px-8 md:sticky md:pt-0 md:top-14 md:z-30">
+              <ClassSubNav defaultClassSlug={classRows[0]?.slug ?? null} />
             </div>
             {children}
           </main>

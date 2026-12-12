@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { todayLocalDate } from "@/lib/date";
+import { formatDateLabel, todayLocalDate } from "@/lib/date";
 import type { Attendance, AttendanceStatus, Student } from "@/lib/types";
 import { useToast } from "@/app/_components/toast";
 import { useConfirm } from "@/app/_components/confirm-provider";
@@ -88,11 +88,11 @@ export default function ManualAttendanceClient({
     }
     const options = [...byDate.entries()].map(([d, c]) => ({
       value: d,
-      label: `${formatDate(d)} · ${STATUS_ORDER.filter((st) => c[st] > 0)
+      label: `${formatDateLabel(d)} · ${STATUS_ORDER.filter((st) => c[st] > 0)
         .map((st) => `${c[st]} ${STATUS_CONFIG[st].full.toLowerCase()}`)
         .join(", ")}`,
     }));
-    if (!byDate.has(date)) options.push({ value: date, label: `${formatDate(date)} · not taken yet` });
+    if (!byDate.has(date)) options.push({ value: date, label: `${formatDateLabel(date)} · nothing marked yet` });
     return options.sort((a, b) => b.value.localeCompare(a.value));
   }, [attendance, date]);
   const sessionCount = takenDates.filter((o) => o.value !== date || recordsForDate.length > 0).length;
@@ -133,7 +133,7 @@ export default function ManualAttendanceClient({
   async function clearDay() {
     if (recordsForDate.length === 0) return;
     const confirmed = await confirm(
-      `Delete all ${recordsForDate.length} attendance record(s) for ${date}? This cannot be undone.`,
+      `Delete all ${recordsForDate.length} attendance record(s) for ${formatDateLabel(date, { weekday: true })}? This cannot be undone.`,
       { danger: true, confirmLabel: "Delete" },
     );
     if (!confirmed) return;
@@ -200,7 +200,7 @@ export default function ManualAttendanceClient({
         </label>
         {date && (
           <MenuSelect
-            label={`Taken (${sessionCount})`}
+            label={`Dates (${sessionCount})`}
             value={date}
             options={takenDates}
             onChange={setDate}
@@ -235,7 +235,7 @@ export default function ManualAttendanceClient({
             onClick={clearDay}
             disabled={clearing || recordsForDate.length === 0}
           >
-            {clearing ? "Clearing…" : `Clear attendance for ${date}`}
+            {clearing ? "Clearing…" : `Clear attendance for ${formatDateLabel(date)}`}
           </Button>
         </div>
       </div>
@@ -285,16 +285,4 @@ export default function ManualAttendanceClient({
       </Table>
     </div>
   );
-}
-
-// "2026-12-05" -> "Sat, Dec 5, 2026", read as a local date (not UTC midnight).
-function formatDate(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  if (!y || !m || !d) return iso;
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
 }

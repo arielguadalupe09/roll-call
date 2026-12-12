@@ -15,6 +15,7 @@ import AcademicYearBadge from "./academic-year-badge";
 import DeleteClassButton from "../../delete-class-button";
 import { absenceRisks } from "@/lib/absence-risk";
 import ArchiveButton from "../../archive-button";
+import ClassActionsMenu from "./class-actions-menu";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { zoomAccountConfigured, zoomConnectionEmail, zoomOAuthConfigured } from "@/lib/zoom";
 import ZoomCard from "./zoom-card";
@@ -87,19 +88,21 @@ export default async function ClassDetailPage({
               initialSemester={(classRow as ClassRow).semester}
             />
           </div>
-          <div className="flex items-center gap-2">
+          <ClassActionsMenu>
             <ArchiveButton
               classId={classId}
               name={classRow.name}
               archived={(classRow as ClassRow).archived}
+              menuItem
             />
             <DeleteClassButton
               classId={classId}
               name={classRow.name}
               studentCount={studentRows.length}
               redirectTo="/dashboard"
+              menuItem
             />
-          </div>
+          </ClassActionsMenu>
         </div>
         <ClassAnalytics
           stats={stats}

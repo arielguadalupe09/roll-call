@@ -1,8 +1,48 @@
+import type { ReactNode } from "react";
 import { LOW_ATTENDANCE_THRESHOLD, type ClassStats, type Insight } from "@/lib/dashboard-insights";
 import { SessionTrendChart } from "../../session-trend-chart";
 import { StatusRing } from "@/app/_components/status-ring";
 import { formatMissed, type AbsenceRisk } from "@/lib/absence-risk";
 import FaRemindButton from "./fa-remind-button";
+
+const FA_SHOWN = 4;
+const LOW_SHOWN = 5;
+
+// The first `first` rows in full, the rest behind a native <details> toggle
+// (works in this server component, no client JS needed).
+function ShowFirst<T>({
+  items,
+  first,
+  render,
+  listClass,
+  ordered = false,
+}: {
+  items: T[];
+  first: number;
+  render: (item: T, index: number) => ReactNode;
+  listClass: string;
+  ordered?: boolean;
+}) {
+  const List = ordered ? "ol" : "ul";
+  // Folding away a single row saves nothing.
+  const shown = items.length > first + 1 ? first : items.length;
+  const rest = items.slice(shown);
+  return (
+    <>
+      <List className={listClass}>{items.slice(0, shown).map((item, i) => render(item, i))}</List>
+      {rest.length > 0 && (
+        <details className="group">
+          <summary className="mt-1 cursor-pointer list-none text-xs font-medium text-slate underline underline-offset-2 group-open:hidden">
+            Show {rest.length} more
+          </summary>
+          <List className={`${listClass} border-t border-line/70`} start={ordered ? shown + 1 : undefined}>
+            {rest.map((item, i) => render(item, shown + i))}
+          </List>
+        </details>
+      )}
+    </>
+  );
+}
 
 export default function ClassAnalytics({
   stats,
@@ -26,6 +66,9 @@ export default function ClassAnalytics({
   classSlug: string;
 }) {
   const trend = stats.weekTrend;
+  // One absence from FA first: those still have a Remind button and can be
+  // helped; students already at FA follow.
+  const faOrdered = [...absenceWarnings].sort((a, b) => (a.level === b.level ? 0 : a.level === "next" ? -1 : 1));
 
   const thresholdPct = Math.round(LOW_ATTENDANCE_THRESHOLD * 100);
 
@@ -34,7 +77,7 @@ export default function ClassAnalytics({
     // per-session chart in the middle, insights and who's below the
     // threshold on the right -- instead of stacking them into a tall card.
     <div className="mt-6 rounded-[14px] border border-line bg-card p-5">
-      <div className="grid gap-6 lg:grid-cols-[12rem_minmax(0,1fr)_16rem]">
+      <div className="grid gap-6 lg:grid-cols-[12rem_minmax(0,1fr)_19rem]">
         <div>
           <p className="text-lg font-semibold text-ink">Class Analytics</p>
           <div className="mt-4 flex items-center gap-3">
@@ -80,8 +123,11 @@ export default function ClassAnalytics({
                 <span>Failure due to absences</span>
                 <span>{absenceWarnings.length}</span>
               </p>
-              <ul className="mt-1.5 max-h-28 divide-y divide-line/70 overflow-y-auto pr-1 text-ink">
-                {absenceWarnings.map((s) => (
+              <ShowFirst
+                items={faOrdered}
+                first={FA_SHOWN}
+                listClass="mt-1.5 divide-y divide-line/70 text-ink"
+                render={(s) => (
                   <li
                     key={s.id}
                     className="flex items-center gap-2 py-1.5"
@@ -104,8 +150,8 @@ export default function ClassAnalytics({
                       />
                     )}
                   </li>
-                ))}
-              </ul>
+                )}
+              />
             </div>
           )}
           {lowAttendance.length > 0 ? (
@@ -114,10 +160,16 @@ export default function ClassAnalytics({
                 <span>Below {thresholdPct}% attendance</span>
                 <span>{lowAttendance.length}</span>
               </p>
-              {/* Numbered, name left and rate right; scrolls past ~6 names
-                  so a long list doesn't stretch the card. */}
-              <ol className="mt-1.5 max-h-40 divide-y divide-line/70 overflow-y-auto pr-1 text-ink">
-                {lowAttendance.map((s, i) => (
+              {/* Numbered, name left and rate right; past the first few names
+                  the rest fold behind "Show N more" so a long list doesn't
+                  stretch the card (a scroll box hid half a row on browsers
+                  with overlay scrollbars). */}
+              <ShowFirst
+                items={lowAttendance}
+                first={LOW_SHOWN}
+                ordered
+                listClass="mt-1.5 divide-y divide-line/70 text-ink"
+                render={(s, i) => (
                   <li key={s.id} className="flex items-center gap-2 py-1.5">
                     <span className="w-5 shrink-0 text-right text-xs tabular-nums text-muted">{i + 1}.</span>
                     <span className="min-w-0 flex-1 truncate" title={s.name}>
@@ -127,8 +179,8 @@ export default function ClassAnalytics({
                       {Math.round(s.rate * 100)}%
                     </span>
                   </li>
-                ))}
-              </ol>
+                )}
+              />
             </div>
           ) : (
             insights.length === 0 && <p className="text-muted">No students below {thresholdPct}% attendance.</p>

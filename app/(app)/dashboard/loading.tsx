@@ -77,7 +77,7 @@ export default function DashboardLoading() {
       </div>
 
       <div className="flex flex-col items-center gap-1 text-center">
-        <p className="text-sm text-gold">Loading</p>
+        <p className="text-sm text-warning-text">Loading</p>
         <p className="text-lg font-semibold text-ink">Getting Your Dashboard Ready</p>
       </div>
 

@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/app/_components/toast";
 import Button from "@/app/_components/button";
 import { Input } from "@/app/_components/input";
+
+export const MENU_ITEM_CLASS = "block w-full whitespace-nowrap px-3 py-2 text-left text-sm hover:bg-paper";
 
 // Permanently deletes a class. Everything under it (students, attendance,
 // scores, exams, sessions, grade releases...) goes with it through the
@@ -17,6 +20,7 @@ export default function DeleteClassButton({
   studentCount,
   redirectTo,
   className = "shrink-0 whitespace-nowrap",
+  menuItem = false,
 }: {
   classId: string;
   name: string;
@@ -25,6 +29,8 @@ export default function DeleteClassButton({
   // Where to go afterwards (the class page itself no longer exists).
   redirectTo?: string;
   className?: string;
+  // Render as a row in a "⋯" menu (ClassActionsMenu) instead of a button.
+  menuItem?: boolean;
 }) {
   const router = useRouter();
   const { showToast } = useToast();
@@ -58,10 +64,18 @@ export default function DeleteClassButton({
 
   return (
     <>
-      <Button variant="danger" size="sm" onClick={() => setOpen(true)} className={className}>
-        Delete
-      </Button>
-      {open && (
+      {menuItem ? (
+        <button type="button" role="menuitem" onClick={() => setOpen(true)} className={`${MENU_ITEM_CLASS} text-danger`}>
+          Delete class…
+        </button>
+      ) : (
+        <Button variant="danger" size="sm" onClick={() => setOpen(true)} className={className}>
+          Delete
+        </Button>
+      )}
+      {/* Portaled to <body> so it stays up when it was opened from a menu
+          that then closes (a hidden menu would hide it too). */}
+      {open && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
           role="dialog"
@@ -111,7 +125,8 @@ export default function DeleteClassButton({
               </Button>
             </div>
           </form>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

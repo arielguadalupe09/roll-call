@@ -9,7 +9,10 @@ import SidebarIcon, { type IconName } from "./sidebar-icons";
 import { useActiveClasses } from "./active-classes-context";
 import packageJson from "@/package.json";
 
-function LogoBadge({ size = "h-9 w-9" }: { size?: string }) {
+// Fired by the top bar's menu button on phones; the drawer lives here.
+export const OPEN_MENU_EVENT = "gains:open-menu";
+
+export function LogoBadge({ size = "h-9 w-9" }: { size?: string }) {
   return (
     <span className={`logo-shadow relative flex ${size} shrink-0`}>
       <Image
@@ -81,6 +84,11 @@ export default function Sidebar({
   isAdmin?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_MENU_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_MENU_EVENT, onOpen);
+  }, []);
   const [classesOpen, setClassesOpen] = useState(false);
   const classesRef = useRef<HTMLDivElement>(null);
   // The Classes rail button sits low on the screen, so a flyout anchored to
@@ -166,38 +174,9 @@ export default function Sidebar({
 
   return (
     <>
-      {/* Mobile top strip + slide-over drawer: kept text-labeled (unlike the
-          desktop rail below) since a narrow icon-only rail with hover
-          tooltips doesn't translate to a touch/mobile viewport. */}
-      <div className="flex items-center justify-between border-b border-line/20 bg-navy px-4 py-3 md:hidden">
-        <div className="flex items-center gap-2.5">
-          <LogoBadge size="h-8 w-8" />
-          <p className="text-lg font-semibold text-card">
-            GAINS
-          </p>
-        </div>
-        <button
-          onClick={() => setOpen(true)}
-          aria-label="Open menu"
-          className="rounded-lg border border-line/40 p-2 text-card"
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 20 20"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M3 5h14M3 10h14M3 15h14"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-      </div>
-
+      {/* Phones: the slide-over drawer below. Its menu button lives in the
+          top bar (one navy row with the bell and profile, instead of a
+          separate strip above it), which opens it via OPEN_MENU_EVENT. */}
       {open && (
         <div
           onClick={() => setOpen(false)}

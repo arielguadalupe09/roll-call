@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Button from "@/app/_components/button";
 import CollapsibleSection from "@/app/_components/collapsible-section";
+import { formatDateLabel } from "@/lib/date";
 
 export type ExcuseRow = {
   id: string;
@@ -79,7 +80,7 @@ export default function ExcuseReview({ classId, excuses }: { classId: string; ex
             <li key={e.id} className="flex flex-col gap-2 py-3 first:pt-0 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-ink">
-                  {e.studentName} <span className="font-mono font-normal text-muted">· {e.date}</span>
+                  {e.studentName} <span className="font-normal text-muted">· {formatDateLabel(e.date)}</span>
                 </p>
                 <p className="mt-0.5 whitespace-pre-wrap text-sm text-ink/80">{e.reason}</p>
                 {e.fileUrl && (
@@ -111,7 +112,7 @@ export default function ExcuseReview({ classId, excuses }: { classId: string; ex
               {reviewed.map((e) => (
                 <li key={e.id} className="flex justify-between gap-2 text-ink/80">
                   <span className="truncate">
-                    {e.studentName} · <span className="font-mono">{e.date}</span>
+                    {e.studentName} · {formatDateLabel(e.date)}
                   </span>
                   <span className={e.status === "approved" ? "text-success-text" : "text-danger"}>
                     {e.status === "approved" ? "Approved" : "Declined"}

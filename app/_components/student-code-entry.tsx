@@ -30,6 +30,10 @@ export default function StudentCodeEntry({
   const [codeMode, setCodeMode] = useState<CodeMode>("scan");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Set when the camera can't start (no camera, permission denied, an
+  // in-app browser): not an error the student caused, so it's a calm note
+  // over the typing form rather than a red banner over an empty viewfinder.
+  const [cameraNote, setCameraNote] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   // Set when the server flags a device mismatch as merely confirmable
   // (most likely a student's own phone lost its remembered id) rather than
@@ -105,7 +109,9 @@ export default function StudentCodeEntry({
           () => {},
         )
         .catch(() => {
-          if (!cancelled) setError("Could not start the camera.");
+          if (cancelled) return;
+          setCameraNote("The camera isn't available here, so type your student number instead.");
+          setCodeMode("type");
         });
 
       await startPromise;
@@ -150,6 +156,7 @@ export default function StudentCodeEntry({
           </div>
         ) : (
           <form onSubmit={submitCode} className="mt-4 flex flex-col gap-3">
+            {cameraNote && <p className="rounded-lg bg-slate-light px-3 py-2 text-sm text-ink">{cameraNote}</p>}
             <label className="flex flex-col gap-1">
               <span className="text-sm font-medium">Your student number or code</span>
               <Input
@@ -174,7 +181,10 @@ export default function StudentCodeEntry({
           variant="secondary"
           size="sm"
           className="mt-4"
-          onClick={() => setCodeMode(codeMode === "scan" ? "type" : "scan")}
+          onClick={() => {
+            setCameraNote(null);
+            setCodeMode(codeMode === "scan" ? "type" : "scan");
+          }}
         >
           {codeMode === "scan" ? "Type it instead" : "Scan your card instead"}
         </Button>
