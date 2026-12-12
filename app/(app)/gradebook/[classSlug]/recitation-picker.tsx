@@ -66,7 +66,7 @@ export default function RecitationPicker({
   const everyoneSkipped = skipped.size >= students.length;
 
   return (
-    <div className="mb-6 rounded-[14px] border border-line bg-card p-5">
+    <div className="mb-6 rounded-[14px] border border-line/70 bg-card shadow-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-lg font-semibold text-ink">Who&apos;s Next?</p>

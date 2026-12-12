@@ -232,7 +232,7 @@ export default function SetupTab({
         settings.
       </p>
 
-      <div className="mt-4 rounded-[14px] border border-line bg-card p-4">
+      <div className="mt-4 rounded-[14px] border border-line/70 bg-card shadow-card p-4">
         <p className="text-xs text-muted">Course information</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormField label="Program type">
@@ -272,7 +272,7 @@ export default function SetupTab({
         )}
       </div>
 
-      <div className="mt-4 rounded-[14px] border border-line bg-card p-4">
+      <div className="mt-4 rounded-[14px] border border-line/70 bg-card shadow-card p-4">
         <p className="text-xs text-muted">Grading system</p>
         <div className="mt-3 flex flex-wrap gap-4">
           {usePrelims && (
@@ -292,7 +292,7 @@ export default function SetupTab({
         </p>
       </div>
 
-      <div className="mt-4 rounded-[14px] border border-line bg-card p-4">
+      <div className="mt-4 rounded-[14px] border border-line/70 bg-card shadow-card p-4">
         <p className="text-xs text-muted">Criteria (each term)</p>
         <div className="mt-3 overflow-hidden rounded-lg border border-line">
           <table className="w-full text-sm">
@@ -373,7 +373,7 @@ export default function SetupTab({
         </p>
       </div>
 
-      <div className="mt-4 rounded-[14px] border border-line bg-card p-4">
+      <div className="mt-4 rounded-[14px] border border-line/70 bg-card shadow-card p-4">
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
@@ -390,7 +390,7 @@ export default function SetupTab({
         </p>
       </div>
 
-      <div className="mt-4 rounded-[14px] border border-line bg-card p-4">
+      <div className="mt-4 rounded-[14px] border border-line/70 bg-card shadow-card p-4">
         <p className="text-xs text-muted">
           Term cutoff{usePrelims ? "s" : ""}
         </p>
@@ -421,7 +421,7 @@ export default function SetupTab({
         </p>
       </div>
 
-      <div className="mt-4 rounded-[14px] border border-line bg-card p-4">
+      <div className="mt-4 rounded-[14px] border border-line/70 bg-card shadow-card p-4">
         <p className="text-xs text-muted">Attendance rules</p>
         <FormField label="Grade attendance by" className="mt-3 max-w-sm">
           <Select
@@ -525,7 +525,7 @@ export default function SetupTab({
         )}
       </div>
 
-      <div className="mt-4 rounded-[14px] border border-line bg-card p-4">
+      <div className="mt-4 rounded-[14px] border border-line/70 bg-card shadow-card p-4">
         <p className="text-xs text-muted">
           Record card layout
         </p>

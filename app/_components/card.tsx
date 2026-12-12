@@ -1,8 +1,8 @@
 import { titleCaseNode } from "@/lib/title-case";
 const VARIANT_CLASSES = {
-  default: "border border-line bg-card",
+  default: "border border-line/70 bg-card shadow-card",
   flat: "",
-  accent: "border border-line border-t-2 border-t-gold bg-card",
+  accent: "border border-line/70 border-t-2 border-t-gold bg-card shadow-card",
 } as const;
 
 type CardVariant = keyof typeof VARIANT_CLASSES;

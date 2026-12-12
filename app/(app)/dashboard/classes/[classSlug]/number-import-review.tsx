@@ -70,7 +70,7 @@ export default function NumberImportReview({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true">
-      <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col rounded-[14px] border border-line bg-card shadow-lg">
+      <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col rounded-[14px] border border-line/70 bg-card shadow-card shadow-lg">
         <div className="border-b border-line p-5">
           <p className="text-lg font-semibold text-ink">Check the Student Numbers</p>
           <p className="mt-1 text-sm text-muted">

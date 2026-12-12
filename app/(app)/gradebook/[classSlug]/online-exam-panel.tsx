@@ -180,7 +180,7 @@ export default function OnlineExamPanel({
       </p>
       <form
         onSubmit={handleAdd}
-        className="mt-3 flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4"
+        className="mt-3 flex flex-col gap-3 rounded-[14px] border border-line/70 bg-card shadow-card p-4"
       >
         <Input
           type="text"
@@ -279,7 +279,7 @@ export default function OnlineExamPanel({
         {exams.map((exam) => (
           <li
             key={exam.id}
-            className="rounded-[14px] border border-line bg-card p-4 transition hover:border-gold/60"
+            className="rounded-[14px] border border-line/70 bg-card shadow-card p-4 transition hover:border-gold/60"
           >
             <div className="flex items-start justify-between gap-4">
               <div>

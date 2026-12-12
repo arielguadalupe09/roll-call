@@ -30,7 +30,7 @@ export default function HelpPage() {
           Step-by-step guides with short videos. New here? Follow “Getting started” from top to bottom.
         </p>
 
-        <nav aria-label="Tutorials" className="mt-6 grid gap-6 rounded-[14px] bg-card p-5 sm:grid-cols-2 lg:grid-cols-4">
+        <nav aria-label="Tutorials" className="mt-6 grid gap-6 rounded-[14px] border border-line/70 bg-card p-5 shadow-card sm:grid-cols-2 lg:grid-cols-4">
           {TUTORIAL_GROUPS.map((group) => (
             <div key={group.title}>
               <p className="text-xs font-semibold text-muted">{titleCase(group.title)}</p>

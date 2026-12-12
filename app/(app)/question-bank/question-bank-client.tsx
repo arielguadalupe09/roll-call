@@ -93,7 +93,7 @@ export default function QuestionBankClient({ initialItems }: { initialItems: Ban
 
   if (items.length === 0) {
     return (
-      <div className="mt-8 rounded-[14px] border border-line bg-card p-6 text-sm text-muted">
+      <div className="mt-8 rounded-[14px] border border-line/70 bg-card shadow-card p-6 text-sm text-muted">
         Nothing saved yet. In Gradebook → Major Exam → Item analysis, open &quot;Detailed item analysis&quot; and
         press <span className="font-medium">Save</span> on the items worth keeping (the Retain ones are a good start).
       </div>
@@ -125,7 +125,7 @@ export default function QuestionBankClient({ initialItems }: { initialItems: Ban
 
       <ol className="mt-4 flex flex-col gap-3">
         {shown.map((it, idx) => (
-          <li key={it.id} className="rounded-[14px] border border-line bg-card p-4">
+          <li key={it.id} className="rounded-[14px] border border-line/70 bg-card shadow-card p-4">
             {editing === it.id && draft ? (
               <div className="flex flex-col gap-2">
                 <textarea

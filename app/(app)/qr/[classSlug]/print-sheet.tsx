@@ -70,7 +70,7 @@ export default function PrintSheet({
             </div>
             <QRCodeSVG value={s.student_number || s.code} size={128} />
             <div className="flex h-14 w-full items-center justify-center px-1">
-              <p className="line-clamp-2 font-display text-lg font-semibold text-black">
+              <p className="line-clamp-2 font-serif text-lg font-semibold text-black">
                 {s.name}
               </p>
             </div>

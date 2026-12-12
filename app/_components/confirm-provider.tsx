@@ -51,7 +51,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           role="alertdialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm rounded-[14px] border border-line bg-card p-5 shadow-lg">
+          <div className="w-full max-w-sm rounded-[14px] border border-line/70 bg-card shadow-card p-5 shadow-lg">
             {state.title && (
               <p className="text-lg font-semibold text-ink">{titleCase(state.title)}</p>
             )}

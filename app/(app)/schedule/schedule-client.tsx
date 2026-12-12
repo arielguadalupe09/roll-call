@@ -611,7 +611,7 @@ export default function ScheduleClient({
         <Button variant="highlight" onClick={() => window.print()}>Print</Button>
       </div>
 
-      <div id="schedule-print" ref={printRef} className="mt-6 rounded-[14px] border border-line bg-card p-4">
+      <div id="schedule-print" ref={printRef} className="mt-6 rounded-[14px] border border-line/70 bg-card shadow-card p-4">
         <div className="mb-3 flex items-center gap-3 border-b border-line pb-3">
           {logoUrl && (
             <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden">
@@ -725,7 +725,7 @@ export default function ScheduleClient({
 
       {/* Sharing is set up once, so it sits below the schedule itself. */}
       {mode === "mine" && (
-        <div className="no-print mt-6 rounded-[14px] border border-line bg-card p-4">
+        <div className="no-print mt-6 rounded-[14px] border border-line/70 bg-card shadow-card p-4">
           <p className="text-sm font-semibold text-ink">
             Share My Schedule (View-Only)
           </p>

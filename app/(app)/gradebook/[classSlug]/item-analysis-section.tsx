@@ -889,7 +889,7 @@ function Stat({
   tone?: "danger";
 }) {
   return (
-    <div className="rounded-[14px] border border-line bg-card px-3 py-2.5">
+    <div className="rounded-[14px] border border-line/70 bg-card shadow-card px-3 py-2.5">
       <p className="text-xs text-muted">{label}</p>
       <p className={`font-mono text-lg font-semibold ${tone === "danger" ? "text-danger" : "text-ink"}`}>
         {value}

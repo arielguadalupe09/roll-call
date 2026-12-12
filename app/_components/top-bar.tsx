@@ -111,7 +111,7 @@ function TopBarClock() {
   const timeLabel = formatTime12h(now, { seconds: true });
 
   return (
-    <p className="hidden shrink-0 whitespace-nowrap text-sm text-muted md:block">
+    <p className="hidden shrink-0 whitespace-nowrap text-sm text-muted min-[1400px]:block">
       {dateLabel} <span className="mx-1 text-line">|</span> {timeLabel}
     </p>
   );
@@ -157,10 +157,14 @@ export default function TopBar({
   classes,
   email,
   fullName,
+  nav,
 }: {
   classes: ClassRow[];
   email: string;
   fullName: string | null;
+  // The class menu, shown at the left of this bar from md up (one header
+  // row on desktop); phones get it as its own row below instead.
+  nav?: React.ReactNode;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -268,17 +272,17 @@ export default function TopBar({
   return (
     // Phones: one navy row (logo, bell, profile, menu) -- the brand strip
     // that used to sit above this bar is folded in here.
-    <div className="relative flex h-14 items-center justify-end gap-3 bg-navy px-4 sm:px-8 md:bg-card">
+    <div className="relative flex h-14 items-center justify-end gap-3 bg-navy px-4 sm:px-8 md:h-16 md:border-b md:border-line/60 md:bg-card">
       <div className="mr-auto flex items-center gap-2.5 md:hidden">
         <LogoBadge size="h-8 w-8" />
         <p className="text-lg font-semibold text-card">GAINS</p>
       </div>
-      {/* Absolutely centered on the top bar itself (not just the leftover
-          space next to the cluster) -- the cluster below stays a normal
-          flex child so this doesn't need a matching spacer to balance. */}
+      {nav && <div className="mr-auto hidden min-w-0 md:block">{nav}</div>}
+      {/* In the right-hand group with the bell and profile. Hidden at md
+          (the class menu needs the room on small laptops), back from lg. */}
       <div
         ref={searchRef}
-        className="absolute left-1/2 hidden w-full max-w-sm -translate-x-1/2 sm:block"
+        className="relative hidden w-56 sm:block md:hidden lg:block 2xl:w-72"
       >
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
           <SidebarIcon name="search" className="h-4 w-4" />
@@ -295,7 +299,7 @@ export default function TopBar({
             setSearchOpen(true);
             loadStudents();
           }}
-          placeholder="Search classes or students..."
+          placeholder="Search classes, students"
           className="w-full rounded-lg border border-transparent bg-paper py-2 pl-9 pr-3 text-sm text-ink outline-none focus:border-gold"
         />
         {searchOpen && q && hasMatches && (
@@ -342,7 +346,7 @@ export default function TopBar({
         )}
       </div>
 
-      <div className="relative flex flex-1 items-center justify-end gap-3 sm:flex-none">
+      <div className="relative flex items-center justify-end gap-3">
         <TopBarClock />
         <div ref={bellRef}>
           <button
@@ -414,12 +418,12 @@ export default function TopBar({
         <div ref={avatarRef} className="relative">
           <button
             onClick={() => setAvatarOpen((v) => !v)}
-            className="flex items-center gap-2 rounded-full p-1 hover:bg-card/10 sm:pr-3 md:hover:bg-slate-light"
+            className="flex items-center gap-2 rounded-full p-1 hover:bg-card/10 md:hover:bg-slate-light xl:pr-3"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-sm font-semibold text-navy md:bg-navy md:text-card">
               {initial}
             </span>
-            <span className="hidden max-w-[10rem] truncate text-sm font-medium text-card sm:block md:text-ink">
+            <span className="hidden max-w-[10rem] truncate text-sm font-medium text-ink xl:block">
               {displayName}
             </span>
           </button>

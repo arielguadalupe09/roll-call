@@ -65,7 +65,7 @@ export default function ArchivedClasses({ classes }: { classes: ClassRow[] }) {
                 {g.classes.map((c) => (
                   <li
                     key={c.id}
-                    className="flex flex-col gap-2 rounded-[14px] bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-2 rounded-[14px] border border-line/70 bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
                       <span className="text-lg font-semibold text-muted">{c.name}</span>

@@ -108,7 +108,7 @@ export default function ZoomCard({
   }
 
   return (
-    <section className="mt-6 rounded-[14px] border border-line bg-card p-5">
+    <section className="mt-6 rounded-[14px] border border-line/70 bg-card shadow-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold text-ink">Zoom</h2>

@@ -131,7 +131,7 @@ export function AttendanceTrendCard({
   const previous = weekly.at(-2);
 
   return (
-    <section className="rounded-[14px] bg-card p-5">
+    <section className="rounded-[14px] border border-line/70 bg-card p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold text-ink">Attendance Trend</h2>

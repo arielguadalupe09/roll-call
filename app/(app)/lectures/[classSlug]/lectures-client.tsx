@@ -264,7 +264,7 @@ export default function LecturesClient({
 
       <form
         onSubmit={handleSave}
-        className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4"
+        className="flex flex-col gap-3 rounded-[14px] border border-line/70 bg-card shadow-card p-4"
       >
         <Input
           type="text"
@@ -422,7 +422,7 @@ export default function LecturesClient({
 
       <ul className="mt-6 flex flex-col gap-3">
         {lectures.map((lecture) => (
-          <li key={lecture.id} className="rounded-[14px] border border-line bg-card p-4">
+          <li key={lecture.id} className="rounded-[14px] border border-line/70 bg-card shadow-card p-4">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-lg font-semibold text-ink">{lecture.title}</p>

@@ -173,7 +173,7 @@ export default function LoginPage() {
       <div className="ledger-page flex flex-1 items-center justify-center px-6 py-16">
         <div
           data-animate="form-card"
-          className="w-full max-w-sm rounded-[14px] border border-line bg-card p-8 shadow-lg"
+          className="w-full max-w-sm rounded-[14px] border border-line/70 bg-card shadow-card p-8 shadow-lg"
         >
           <div className="flex flex-col items-center text-center">
             <LogoBadge size="h-12 w-12" />

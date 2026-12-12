@@ -39,25 +39,29 @@ export function StatCard({
 }) {
   // A breakdown with clickable segments can't sit inside a link/button
   // (nested interactive elements), so then the segments are the targets
-  // and the card's own href/onClick is ignored.
+  // and the card's own href/onClick is ignored. The shell is a flex column
+  // so a <button> tile (which centers its content vertically) lines up with
+  // div/link tiles in the same grid row.
   const segmentsInteractive = figure.kind === "breakdown" && figure.segments.some((s) => s.onSelect);
   const interactive = !segmentsInteractive && (href != null || onClick != null);
-  const shellClass = `group block w-full rounded-[14px] bg-card p-4 text-left transition ${
-    interactive ? "cursor-pointer hover:bg-slate-light/50 focus-visible:outline-2 focus-visible:outline-slate" : ""
-  } ${active ? "outline-2 outline-slate" : ""} ${className}`;
+  const shellClass = `group flex w-full flex-col rounded-[14px] border border-line/70 bg-card p-5 text-left shadow-card transition ${
+    interactive
+      ? "cursor-pointer hover:-translate-y-px hover:border-line hover:shadow-md focus-visible:outline-2 focus-visible:outline-slate"
+      : ""
+  } ${active ? "border-slate/50 bg-slate-light/40" : ""} ${className}`;
 
   const content = (
     <>
       {/* Fixed height so the figures line up across a row of cards, with or
           without an icon. */}
       <div className="flex h-8 items-center justify-between gap-2">
-        <p className="text-sm text-muted ">{titleCase(label)}</p>
+        <p className="text-sm font-medium text-muted">{titleCase(label)}</p>
         {icon}
       </div>
       <div className="mt-3">
         {figure.kind === "number" && (
           <p
-            className={`text-3xl font-semibold ${figure.mono ? "font-mono" : "font-display"} ${
+            className={`text-3xl font-semibold tabular-nums tracking-tight ${figure.mono ? "font-mono" : "font-display"} ${
               figure.danger ? "text-danger" : "text-ink"
             }`}
           >
@@ -72,7 +76,7 @@ export function StatCard({
         )}
         {figure.kind === "breakdown" && (
           <>
-            <p className="font-display text-3xl font-semibold text-ink">
+            <p className="font-display text-3xl font-semibold tabular-nums tracking-tight text-ink">
               {figure.segments.reduce((sum, s) => sum + s.count, 0)}
             </p>
             <div className="mt-3">

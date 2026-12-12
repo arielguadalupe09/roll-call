@@ -171,7 +171,7 @@ export default function RecordCardAllClient({
       </div>
 
       {allData.length > 0 && (
-        <div className="no-print mx-auto mb-6 max-w-4xl rounded-[14px] border border-line bg-card p-4">
+        <div className="no-print mx-auto mb-6 max-w-4xl rounded-[14px] border border-line/70 bg-card shadow-card p-4">
           <div className="flex items-center justify-between">
             <p className="text-xs text-muted">
               Jump to a student

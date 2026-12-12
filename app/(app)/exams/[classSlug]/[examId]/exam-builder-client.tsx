@@ -313,7 +313,7 @@ export default function ExamBuilderClient({
 
   return (
     <div className="mt-6">
-      <div className="mb-6 flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4">
+      <div className="mb-6 flex flex-col gap-3 rounded-[14px] border border-line/70 bg-card shadow-card p-4">
         <div>
           <p className="font-medium text-ink">Upload questions</p>
           <p className="text-sm text-muted">
@@ -374,7 +374,7 @@ export default function ExamBuilderClient({
 
           <ul className="mt-4 flex flex-col gap-3">
             {previewQuestions.map((q, i) => (
-              <li key={i} className="rounded-[14px] border border-line bg-card p-4">
+              <li key={i} className="rounded-[14px] border border-line/70 bg-card shadow-card p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs text-muted">
@@ -413,7 +413,7 @@ export default function ExamBuilderClient({
 
       <form
         onSubmit={handleAdd}
-        className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4"
+        className="flex flex-col gap-3 rounded-[14px] border border-line/70 bg-card shadow-card p-4"
       >
         <Textarea
           placeholder="Question prompt"
@@ -524,7 +524,7 @@ export default function ExamBuilderClient({
 
       <ul className="mt-6 flex flex-col gap-3">
         {questions.map((q, i) => (
-          <li key={q.id} className="rounded-[14px] border border-line bg-card p-4">
+          <li key={q.id} className="rounded-[14px] border border-line/70 bg-card shadow-card p-4">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs text-muted">

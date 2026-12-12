@@ -320,7 +320,7 @@ export default function AssessmentRoster({
       </div>
       <form
         onSubmit={handleAdd}
-        className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4"
+        className="flex flex-col gap-3 rounded-[14px] border border-line/70 bg-card shadow-card p-4"
       >
         <Input
           type="text"

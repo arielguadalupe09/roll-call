@@ -4,10 +4,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { CardHeader } from "./card";
 
 const SHELL_CLASSES = {
-  default: "border border-line bg-card p-5",
+  default: "border border-line/70 bg-card p-5 shadow-card",
   flat: "p-4",
   // Flat white surface for sections sitting directly on the page background.
-  primary: "border border-line bg-card p-6",
+  primary: "border border-line/70 bg-card p-6 shadow-card",
 } as const;
 
 export default function CollapsibleSection({

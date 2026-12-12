@@ -46,7 +46,7 @@ export default function ReleaseSeenDialog({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[85dvh] w-full max-w-md flex-col rounded-[14px] border border-line bg-card shadow-lg"
+        className="flex max-h-[85dvh] w-full max-w-md flex-col rounded-[14px] border border-line/70 bg-card shadow-card shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="border-b border-line p-5">

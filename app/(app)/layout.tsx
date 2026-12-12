@@ -39,20 +39,22 @@ export default async function AppShellLayout({
               assistant button above it, so the end of a page can scroll
               out from under both. */}
           <main id="app-main" className="ledger-page min-h-0 min-w-0 flex-1 overflow-y-auto pb-40 md:pb-28">
-            {/* z-[35]/z-30: above page content that is itself positioned/sticky
+            {/* z-[35]: above page content that is itself positioned/sticky
                 (e.g. the gradebook Overview's pinned Student column), which
-                would otherwise paint over these bars while scrolling; the top
-                bar sits above the class menu so its dropdowns cover it. */}
+                would otherwise paint over this bar while scrolling, and above
+                the phone class-menu row so its dropdowns cover it. */}
             <div className="sticky top-0 z-[35] bg-card">
               <TopBar
                 classes={classRows}
                 email={user?.email ?? ""}
                 fullName={teacher?.full_name ?? null}
+                nav={<ClassSubNav defaultClassSlug={classRows[0]?.slug ?? null} />}
               />
             </div>
-            {/* Pinned under the top bar (h-14) on desktop; on phones it
-                scrolls away so only one header row stays on screen. */}
-            <div className="relative z-20 flex min-h-12 items-center border-b border-line/60 bg-card px-4 pb-2 pt-2 sm:px-8 md:sticky md:pt-0 md:top-14 md:z-30">
+            {/* Phones: the class menu gets its own row, which scrolls away so
+                only the navy bar stays on screen (from md it's in the top
+                bar itself). */}
+            <div className="relative z-20 flex min-h-12 items-center border-b border-line/60 bg-card px-4 py-2 sm:px-8 md:hidden">
               <ClassSubNav defaultClassSlug={classRows[0]?.slug ?? null} />
             </div>
             {children}

@@ -1307,7 +1307,7 @@ export default function StudentsManager({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm rounded-[14px] border border-line bg-card p-5 shadow-lg">
+          <div className="w-full max-w-sm rounded-[14px] border border-line/70 bg-card shadow-card p-5 shadow-lg">
             <p className="text-lg font-semibold text-ink">
               Transfer {transferIds.length} student{transferIds.length === 1 ? "" : "s"}
             </p>
@@ -1406,7 +1406,7 @@ function ImportMenu({ items, busyLabel }: { items: ImportItem[]; busyLabel: stri
       {open && (
         <div
           role="menu"
-          className="absolute left-0 z-20 mt-1.5 w-72 overflow-hidden rounded-[14px] border border-line bg-card py-1 shadow-lg"
+          className="absolute left-0 z-20 mt-1.5 w-72 overflow-hidden rounded-[14px] border border-line/70 bg-card shadow-card py-1 shadow-lg"
         >
           {items.map((item) => (
             <button

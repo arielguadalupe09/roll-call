@@ -138,7 +138,7 @@ export default function AppearanceClient({ saved }: { saved: SchoolPalette }) {
       </div>
 
       {palette === CUSTOM_PALETTE_ID && (
-        <section className="mt-6 rounded-[14px] border border-line bg-card p-5">
+        <section className="mt-6 rounded-[14px] border border-line/70 bg-card shadow-card p-5">
           <h2 className="text-lg font-semibold text-ink">Your school&apos;s colors</h2>
           <p className="mt-0.5 text-sm text-muted">
             The main color is used for the side menu, buttons and headings; the accent for highlights. GAINS works out

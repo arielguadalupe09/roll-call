@@ -48,7 +48,7 @@ function Header({
             )}
           </div>
           <div>
-            <p className="font-display text-lg font-bold uppercase leading-tight text-black">
+            <p className="font-serif text-lg font-bold uppercase leading-tight text-black">
               {teacher?.card_school_name || "School name not set"}
             </p>
             <p className="text-xs uppercase text-black/70">
@@ -76,7 +76,7 @@ function Header({
         </table>
       </div>
 
-      <p className="mt-3 text-center font-display text-xl font-bold uppercase text-black">
+      <p className="mt-3 text-center font-serif text-xl font-bold uppercase text-black">
         Student Individual Record Card
       </p>
 

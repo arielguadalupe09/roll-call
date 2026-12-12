@@ -30,7 +30,7 @@ function Header({
       <div className="flex items-start justify-between gap-3">
         <div className="text-left">
           <p className="text-xs text-black">Republic of the Philippines</p>
-          <p className="font-display text-xl font-bold uppercase text-black">
+          <p className="font-serif text-xl font-bold uppercase text-black">
             {teacher?.card_school_name || "School name not set"}
           </p>
           <p className="text-xs italic text-black/70">
@@ -78,7 +78,7 @@ function Footer() {
 function TitleBlock({ exam, classRow }: { exam: Exam; classRow: ClassRow }) {
   return (
     <div className="text-center">
-      <p className="font-display text-lg font-bold uppercase text-black">{exam.title}</p>
+      <p className="font-serif text-lg font-bold uppercase text-black">{exam.title}</p>
       {classRow.semester && <p className="text-sm text-black">{classRow.semester}</p>}
       {classRow.academic_year && <p className="text-sm text-black">A.Y. {classRow.academic_year}</p>}
     </div>

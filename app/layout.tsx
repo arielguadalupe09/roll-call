@@ -6,8 +6,9 @@ import { ConfirmProvider } from "./_components/confirm-provider";
 import { getSchoolPalette } from "@/lib/school-palette";
 import { paletteCss, resolvePalette } from "@/lib/palettes";
 
+// Printed documents only (font-serif); the app itself is all Inter.
 const lora = Lora({
-  variable: "--font-display-src",
+  variable: "--font-serif-src",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
 });

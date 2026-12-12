@@ -92,9 +92,17 @@
   --color-chart-warning: var(--chart-warning);
   --color-chart-critical: var(--chart-critical);
 
-  --font-display: var(--font-display-src);
+  /* On screen everything is Inter -- headings and headline figures included
+     (font-display), with tighter tracking below for a modern, neat look.
+     Lora survives only as font-serif, on the printed documents (record
+     cards, exam papers, QR cards) where a formal serif still reads right. */
+  --font-display: var(--font-sans-src);
+  --font-serif: var(--font-serif-src), Georgia, serif;
   --font-sans: var(--font-sans-src);
-  /* Down to two typefaces app-wide (Lora display + Inter sans) -- font-mono
+  /* Soft lift for white surfaces on the page background: a hairline
+     border plus this, instead of relying on fill alone. */
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  /* Down to two typefaces app-wide (Lora print serif + Inter sans) -- font-mono
      now aliases to the same sans font instead of loading IBM Plex Mono, so
      every existing font-mono className (34 files, mostly tabular numbers/
      codes) keeps working with zero per-file changes, just rendered in
@@ -104,6 +112,20 @@
 
 .ledger-page {
   background-color: var(--paper);
+}
+
+/* Inter's cleaner alternates (single-storey a, open digits) and tight
+   headings: the "modern, neat" pass. */
+body {
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display,
+h1,
+h2 {
+  letter-spacing: -0.02em;
 }
 
 .loupe {

@@ -101,7 +101,7 @@ export default async function ExamPreviewPage({
 
           <ol className="mt-8 flex flex-col gap-5">
             {questionList.map((q, i) => (
-              <li key={q.id} className="rounded-[14px] border border-line bg-card p-5">
+              <li key={q.id} className="rounded-[14px] border border-line/70 bg-card shadow-card p-5">
                 <p className="text-xs text-muted">
                   {i + 1}. {TYPE_LABEL[q.type]} · {q.points} pt{q.points === 1 ? "" : "s"}
                 </p>

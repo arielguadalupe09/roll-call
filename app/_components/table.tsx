@@ -15,7 +15,7 @@ export function Table({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`overflow-x-auto ${bordered ? "rounded-[14px] border border-line bg-card" : ""} ${className}`}>
+    <div className={`overflow-x-auto ${bordered ? "rounded-[14px] border border-line/70 bg-card shadow-card" : ""} ${className}`}>
       <table className="w-full border-collapse text-sm">{children}</table>
     </div>
   );

@@ -30,14 +30,14 @@ export type NavItem =
   | { kind: "group"; label: string; tools: NavGroupEntry[] };
 
 const FLAT_CLASS = "rounded-lg px-3 py-1.5 text-sm font-medium transition";
-// One highlight for the whole menu: selected, open and hovered items all use
-// the same navy fill.
-const FLAT_ACTIVE_CLASS = "bg-navy text-card";
-const FLAT_INACTIVE_CLASS = "text-muted hover:bg-navy hover:text-card";
+// One highlight for the whole menu: selected and open items share a soft
+// navy tint (hover a lighter one) rather than a solid navy block.
+const FLAT_ACTIVE_CLASS = "bg-navy/[0.07] text-navy font-semibold";
+const FLAT_INACTIVE_CLASS = "text-muted hover:bg-navy/[0.05] hover:text-ink";
 const DROPDOWN_ITEM_CLASS =
   "block w-full px-4 py-2 text-left text-sm transition";
-const DROPDOWN_ACTIVE_CLASS = "bg-navy font-semibold text-card";
-const DROPDOWN_INACTIVE_CLASS = "text-muted hover:bg-navy hover:text-card";
+const DROPDOWN_ACTIVE_CLASS = "bg-navy/[0.07] font-semibold text-navy";
+const DROPDOWN_INACTIVE_CLASS = "text-muted hover:bg-paper hover:text-ink";
 
 function ToolControl({ tool, variant }: { tool: NavTool; variant: "flat" | "dropdown" }) {
   const className =

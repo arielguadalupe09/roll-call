@@ -758,7 +758,7 @@ export default function ScanAnswerSheets({
         </div>
       )}
       {keyEditorOpen && !capture && (
-        <div className="flex flex-col gap-3 rounded-[14px] border border-line bg-card p-4">
+        <div className="flex flex-col gap-3 rounded-[14px] border border-line/70 bg-card shadow-card p-4">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <h2 className="text-lg font-semibold text-ink">Answer Key</h2>
             <span className="text-xs text-muted">
@@ -862,7 +862,7 @@ export default function ScanAnswerSheets({
       </div>
 
       {capture && (
-        <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-card p-4">
+        <div className="flex flex-col gap-4 rounded-[14px] border border-line/70 bg-card shadow-card p-4">
           <label className="flex flex-col gap-1 text-xs font-semibold text-ink">
             Sheet
             <Select
@@ -1028,7 +1028,7 @@ export default function ScanAnswerSheets({
 
 function Tile({ label, value, tone }: { label: string; value: string | number; tone: string }) {
   return (
-    <div className="rounded-[14px] border border-line bg-card px-2 py-2">
+    <div className="rounded-[14px] border border-line/70 bg-card shadow-card px-2 py-2">
       <p className="text-xs text-muted">{label}</p>
       <p className={`font-mono text-lg font-semibold ${tone}`}>{value}</p>
     </div>
