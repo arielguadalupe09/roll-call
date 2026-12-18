@@ -2,27 +2,27 @@ import { redirect } from "next/navigation";
 import { createClient, getUser, getTeacherRow } from "@/lib/supabase/server";
 import type { Attendance, ClassRow, GradingConfig, ScheduleEntry, Student } from "@/lib/types";
 import {
+  computeAttentionItems,
   computeClassStats,
   computeInsights,
   computeStatusMix,
   computeStudentActivityCounts,
   computeWeeklySeries,
   LOW_ATTENDANCE_THRESHOLD,
-  TREND_DROP_THRESHOLD,
   type ClassStats,
 } from "@/lib/dashboard-insights";
 import CollapsibleSection from "@/app/_components/collapsible-section";
-import CreateClassForm from "./create-class-form";
+import NewClassButton from "./new-class-button";
+import TodayCard from "./today-card";
 import ArchivedClasses from "./archived-classes";
 import ClassList from "./class-list";
-import { AttendanceByClassChart, AttendanceTrendCard, AttentionBreakdown, DeltaChip } from "./dashboard-charts";
+import { AttendanceByClassChart, AttendanceTrendCard, AttentionBreakdown } from "./dashboard-charts";
 import { StatCard } from "@/app/_components/stat-card";
 import { TileIcon } from "@/app/_components/tile-icon";
 import { InsightsPanel } from "./insights-panel";
 import { CalendarWidget } from "@/app/_components/calendar-widget";
 import { NextSessionWidget } from "@/app/_components/next-session-widget";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
-import { absenceRisks } from "@/lib/absence-risk";
 import PhoneToday, { type PhoneClass } from "./phone-today";
 
 const ICON_CLASSES = "M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1 1.3H12.5A1.5 1.5 0 0 1 14 5.8v5.7A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5v-7z";
@@ -128,7 +128,6 @@ export default async function DashboardPage() {
       configByClass.get(c.id) ?? null,
     ),
   );
-  const insights = computeInsights(stats);
 
   // Phone Today view: each class with its student count, plus the totals
   // for "Needs you" (students at FA, excuse letters waiting, classes with a
@@ -142,17 +141,26 @@ export default async function DashboardPage() {
     studentCount: (studentsByClass.get(c.id) ?? []).length,
     zoomJoinUrl: c.zoom_join_url ?? null,
   }));
-  const faTotal = classList.reduce(
-    (n, c) =>
-      n +
-      absenceRisks(
-        studentsByClass.get(c.id) ?? [],
-        attendanceByClass.get(c.id) ?? [],
-        configByClass.get(c.id)?.attendance_rules ?? null,
-      ).filter((r) => r.level === "fa").length,
-    0,
+  const pendingExcuses = (pendingExcuseRows as { class_id: string }[] | null) ?? [];
+  const excuseTotal = pendingExcuses.length;
+  const attentionItems = computeAttentionItems(
+    classList.map((c) => ({
+      classRow: c,
+      students: studentsByClass.get(c.id) ?? [],
+      attendance: attendanceByClass.get(c.id) ?? [],
+      rules: configByClass.get(c.id)?.attendance_rules ?? null,
+      pendingExcuses: pendingExcuses.filter((e) => e.class_id === c.id).length,
+    })),
   );
-  const excuseTotal = ((pendingExcuseRows as { class_id: string }[] | null) ?? []).length;
+  const faTotal = attentionItems.filter((i) => i.kind === "fa").length;
+  // The Needs attention tile: students by reason, plus excuse letters waiting.
+  const attentionBreakdown = [
+    { label: "At FA", count: faTotal },
+    { label: "1 more absence = FA", count: attentionItems.filter((i) => i.kind === "next").length },
+    { label: "Excuse letters waiting", count: excuseTotal },
+    { label: "Below 75% attendance", count: attentionItems.filter((i) => i.kind === "low").length },
+  ];
+  const attentionTotal = attentionBreakdown.reduce((n, b) => n + b.count, 0);
   const midtermReleased = new Set(((midtermReleaseRows as { class_id: string }[] | null) ?? []).map((r) => r.class_id));
   const unreleasedTotal = new Set(
     ((midtermExamRows as { class_id: string }[] | null) ?? [])
@@ -180,20 +188,9 @@ export default async function DashboardPage() {
   const studentActivity = computeStudentActivityCounts(classAttendance);
   const weeklySeries = computeWeeklySeries(classAttendance);
   const statusMix = computeStatusMix(classAttendance);
-  const latestWeek = weeklySeries.at(-1);
-  const priorWeek = weeklySeries.at(-2);
   const ratesWithData = stats.map((s) => s.attendanceRate).filter((r): r is number => r != null);
   const overallAttendanceRate =
     ratesWithData.length > 0 ? ratesWithData.reduce((a, b) => a + b, 0) / ratesWithData.length : null;
-  const classesNeedingAttention = new Set(
-    insights.filter((i) => i.severity === "warning").map((i) => i.text),
-  ).size;
-
-  const lowAttendanceClassCount = stats.filter((s) => s.lowAttendanceStudentCount > 0).length;
-  const droppedTrendClassCount = stats.filter(
-    (s) => s.weekTrend && s.weekTrend.previous - s.weekTrend.current > TREND_DROP_THRESHOLD,
-  ).length;
-  const ungradedClassCount = stats.filter((s) => !s.gradingConfigured).length;
 
   const sessionDates = ((monthSessions as { date: string }[] | null) ?? []).map((s) => s.date);
 
@@ -217,41 +214,46 @@ export default async function DashboardPage() {
               Create a class, then manage students, QR sheets, and attendance.
             </p>
           </div>
-          {/* The naming hint appears only while hovering or typing in the
-              box, floating over the page so nothing shifts. */}
-          <div className="group relative w-full sm:w-[26rem]">
-            <div className="rounded-[14px] border border-line/70 bg-card p-2 shadow-card">
-              <CreateClassForm
-                teacherId={user.id}
-                defaultUsePrelims={teacherRow?.default_use_prelims ?? false}
-                copyFrom={allClasses.map((c) => ({ id: c.id, name: c.name, subject: c.subject }))}
-              />
-            </div>
-            <p
-              role="tooltip"
-              className="pointer-events-none invisible absolute inset-x-0 top-full z-20 mt-2 rounded-lg bg-navy px-3 py-2 text-xs text-card/80 opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
-            >
-              Name it Program + Year + Section, e.g. <span className="font-semibold text-card">BS Info Tech 1A</span> or{" "}
-              <span className="font-semibold text-card">CWTS BSHM 1B</span>. You can set the subject on the class page after,
-              or copy a past class&apos;s subject and grading setup for a new semester.
-            </p>
-          </div>
+          <NewClassButton
+            teacherId={user.id}
+            defaultUsePrelims={teacherRow?.default_use_prelims ?? false}
+            copyFrom={allClasses.map((c) => ({ id: c.id, name: c.name, subject: c.subject }))}
+            defaultOpen={allClasses.length === 0}
+          />
         </div>
 
-        {/* Layout: four KPI tiles; then the trend (two thirds) beside the
+        {/* Today first: a slim banner with the class in session or next
+            (desktop; phones get PhoneToday above). */}
+        <div className="mt-8">
+          <TodayCard
+              entries={(scheduleEntries as ScheduleEntry[] | null) ?? []}
+              classes={phoneClasses}
+              classInfo={Object.fromEntries(
+                stats.map((st) => [
+                  st.classRow.id,
+                  {
+                    rate: st.attendanceRate,
+                    attention: attentionItems.filter((i) => i.kind !== "excuse" && i.classRow.id === st.classRow.id).length,
+                  },
+                ]),
+              )}
+          />
+        </div>
+
+        {/* Then four KPI tiles; the trend (two thirds) beside the
             calendar (one third), same height; then full-width sections. */}
-        <div className="mt-10 grid grid-cols-2 gap-6 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-6 lg:grid-cols-4">
           <StatCard
             href="#class-list"
             label="Classes"
             icon={<TileIcon path={ICON_CLASSES} tone="gold" />}
-            figure={{
-              kind: "breakdown",
-              segments: [
-                { tone: "success", count: classList.length, label: "Active" },
-                { tone: "neutral", count: archivedClasses.length, label: "Archived" },
-              ],
-            }}
+            figure={{ kind: "number", value: classList.length }}
+            footnote={
+              <p className="mt-3 text-xs text-muted">
+                Active this semester
+                {archivedClasses.length > 0 ? ` · ${archivedClasses.length} archived` : ""}
+              </p>
+            }
           />
           <StatCard
             href="/students"
@@ -273,32 +275,15 @@ export default async function DashboardPage() {
             figure={{
               kind: "ring",
               rate: overallAttendanceRate,
-              caption: `Average across ${ratesWithData.length > 0 ? classList.length : 0} class${
-                classList.length === 1 ? "" : "es"
-              }`,
+              caption: `Average across ${ratesWithData.length} class${ratesWithData.length === 1 ? "" : "es"}`,
             }}
-            footnote={
-              latestWeek && priorWeek ? (
-                <div className="mt-3">
-                  <DeltaChip previous={priorWeek.rate} current={latestWeek.rate} suffix=" this week" />
-                </div>
-              ) : undefined
-            }
           />
           <StatCard
             href="#insights"
             label="Needs attention"
             icon={<TileIcon path={ICON_ALERT} tone="danger" />}
-            figure={{ kind: "number", value: classesNeedingAttention, danger: classesNeedingAttention > 0 }}
-            footnote={
-              <AttentionBreakdown
-                items={[
-                  { label: "Low attendance", count: lowAttendanceClassCount },
-                  { label: "Attendance dropped", count: droppedTrendClassCount },
-                  { label: "Grading not set up", count: ungradedClassCount },
-                ]}
-              />
-            }
+            figure={{ kind: "number", value: attentionTotal, danger: attentionTotal > 0 }}
+            footnote={<AttentionBreakdown items={attentionBreakdown} />}
           />
         </div>
 
@@ -311,7 +296,7 @@ export default async function DashboardPage() {
               trend card. */}
           <div className="flex flex-col gap-6">
             <div className="flex-1">
-              <NextSessionWidget scheduleEntries={(scheduleEntries as ScheduleEntry[] | null) ?? []} />
+              <NextSessionWidget scheduleEntries={(scheduleEntries as ScheduleEntry[] | null) ?? []} skipFocus />
             </div>
             <CalendarWidget sessionDates={sessionDates} />
           </div>
@@ -349,7 +334,7 @@ export default async function DashboardPage() {
             <ClassList stats={stats} />
             {classList.length === 0 && (
               <p className="mt-3 text-muted">
-                No classes yet. Add your first one above.
+                No classes yet. Add your first one with New class, at the top.
               </p>
             )}
           </CollapsibleSection>

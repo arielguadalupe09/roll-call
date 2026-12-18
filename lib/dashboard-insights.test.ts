@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  computeAttentionItems,
   computeClassStats,
   computeInsights,
   computeStatusMix,
@@ -288,5 +289,39 @@ describe("computeStatusMix", () => {
       ],
     };
     expect(computeStatusMix([c])).toEqual({ present: 1, late: 1, excused: 1, absent: 3 });
+  });
+});
+
+describe("computeAttentionItems", () => {
+  // Ten class dates. a: 2 absences (FA at 20%); b: 1 absence + 1 late (the
+  // next absence reaches FA); c: 3 excused (70% attendance, no FA risk); d: all present.
+  const dates = Array.from({ length: 10 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`);
+  const status = (id: string, i: number): Attendance["status"] => {
+    if (id === "a" && i < 2) return "absent";
+    if (id === "b" && i === 0) return "absent";
+    if (id === "b" && i === 1) return "late";
+    if (id === "c" && i < 3) return "excused";
+    return "present";
+  };
+  const students = ["a", "b", "c", "d"].map(student);
+  const attendance = students.flatMap((s) =>
+    dates.map((date, i) => attendanceRow({ id: `${s.id}-${date}`, student_id: s.id, date, status: status(s.id, i) })),
+  );
+
+  it("lists FA, then one-more-absence, then excuse letters, then low attendance", () => {
+    const items = computeAttentionItems([
+      { classRow: classRow(), students, attendance, rules: null, pendingExcuses: 2 },
+    ]);
+    expect(items.map((i) => (i.kind === "excuse" ? `excuse:${i.count}` : `${i.kind}:${i.name}`))).toEqual([
+      "fa:a",
+      "next:b",
+      "excuse:2",
+      "low:c",
+    ]);
+  });
+
+  it("is empty when nobody needs anything", () => {
+    const fine = students.filter((s) => s.id === "d");
+    expect(computeAttentionItems([{ classRow: classRow(), students: fine, attendance, rules: null, pendingExcuses: 0 }])).toEqual([]);
   });
 });

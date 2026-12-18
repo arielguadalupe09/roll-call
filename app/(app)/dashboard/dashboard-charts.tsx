@@ -33,7 +33,7 @@ export function AttentionBreakdown({
 
   return (
     <ul className="mt-3 flex flex-col gap-1.5 text-xs text-muted">
-      {visible.slice(0, 3).map((i) => (
+      {visible.slice(0, 4).map((i) => (
         <li key={i.label} className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
           <span className="min-w-0 flex-1 truncate">{i.label}</span>

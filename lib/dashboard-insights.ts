@@ -1,4 +1,6 @@
 import type { Attendance, ClassRow, GradingConfig, Student } from "@/lib/types";
+import { absenceRisks } from "./absence-risk";
+import type { AttendanceRules } from "./attendance-rules";
 
 export type ClassStats = {
   classRow: ClassRow;
@@ -259,6 +261,51 @@ export function computeInsights(stats: ClassStats[]): Insight[] {
   }
 
   return insights;
+}
+
+// The Dashboard's "Needs attention" list: people and things to act on,
+// most urgent first -- students at the FA line, then one absence from it
+// (remindable), then excuse letters waiting, then students below the
+// low-attendance threshold who aren't already listed for FA.
+type AttentionClass = Pick<ClassRow, "id" | "name" | "slug">;
+export type AttentionItem =
+  | { kind: "fa" | "next"; studentId: string; name: string; classRow: AttentionClass; missed: number; classDates: number }
+  | { kind: "low"; studentId: string; name: string; classRow: AttentionClass; rate: number }
+  | { kind: "excuse"; classRow: AttentionClass; count: number };
+
+export function computeAttentionItems(
+  classes: {
+    classRow: AttentionClass;
+    students: Student[];
+    attendance: Attendance[];
+    rules: AttendanceRules | null;
+    pendingExcuses: number;
+  }[],
+): AttentionItem[] {
+  const fa: AttentionItem[] = [];
+  const next: AttentionItem[] = [];
+  const excuses: AttentionItem[] = [];
+  const low: Extract<AttentionItem, { kind: "low" }>[] = [];
+  for (const c of classes) {
+    const risks = absenceRisks(c.students, c.attendance, c.rules);
+    for (const r of risks) {
+      (r.level === "fa" ? fa : next).push({
+        kind: r.level,
+        studentId: r.id,
+        name: r.name,
+        classRow: c.classRow,
+        missed: r.missed,
+        classDates: r.classDates,
+      });
+    }
+    if (c.pendingExcuses > 0) excuses.push({ kind: "excuse", classRow: c.classRow, count: c.pendingExcuses });
+    const listed = new Set(risks.map((r) => r.id));
+    for (const s of lowAttendanceStudents(c.students, c.attendance)) {
+      if (!listed.has(s.id)) low.push({ kind: "low", studentId: s.id, name: s.name, classRow: c.classRow, rate: s.rate });
+    }
+  }
+  low.sort((a, b) => a.rate - b.rate || a.name.localeCompare(b.name));
+  return [...fa, ...next, ...excuses, ...low];
 }
 
 /** Monday of the week a "YYYY-MM-DD" date falls in, as "YYYY-MM-DD" (pure date math, no timezone). */

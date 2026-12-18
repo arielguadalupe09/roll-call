@@ -31,11 +31,16 @@ export default function CreateClassForm({
   teacherId,
   defaultUsePrelims = false,
   copyFrom = [],
+  onCreated,
+  autoFocus = false,
 }: {
   teacherId: string;
   defaultUsePrelims?: boolean;
   // The teacher's classes, newest first, for "Copy setup from".
   copyFrom?: Pick<ClassRow, "id" | "name" | "subject">[];
+  // Called once the class is saved (e.g. to close the popover it sits in).
+  onCreated?: () => void;
+  autoFocus?: boolean;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -102,6 +107,7 @@ export default function CreateClassForm({
     showToast(`"${name.trim()}" added${sourceClass ? `, with the setup of ${sourceClass.name}` : ""}`);
     setName("");
     setSourceId("");
+    onCreated?.();
     router.refresh();
   }
 
@@ -111,6 +117,7 @@ export default function CreateClassForm({
         type="text"
         placeholder="Class name, e.g. BS Info Tech 1A"
         aria-label="New class name"
+        autoFocus={autoFocus}
         value={name}
         onChange={(e) => setName(e.target.value)}
         className="min-w-0 flex-1 border-transparent! bg-paper!"
