@@ -15,7 +15,9 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
   },
   icons: {
-    apple: "/icons/apple-touch-icon.png",
+    // Tarsi, the mascot (drawn from app/_components/tarsi-art.tsx). New file
+    // names, so phones fetch it instead of a cached old icon.
+    apple: "/icons/tarsi-180.png",
   },
 };
 
