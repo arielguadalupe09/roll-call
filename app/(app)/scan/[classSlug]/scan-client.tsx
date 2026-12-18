@@ -9,6 +9,7 @@ import type { AttendanceStatus, ParticipationType } from "@/lib/types";
 import Button from "@/app/_components/button";
 import { Input } from "@/app/_components/input";
 import { formatTime12h } from "@/lib/time-format";
+import { TarsiFigure } from "@/app/_components/tarsi-art";
 import {
   enqueueScan,
   findInRoster,
@@ -26,7 +27,7 @@ type ScanMode = "attendance" | ParticipationType;
 
 type Stamp = { name: string; time: string; note?: string } | null;
 type PendingLog = { studentId: string; name: string } | null;
-type Toast = { kind: "error" | "info"; message: string } | null;
+type Toast = { kind: "error" | "info"; message: string; synced?: boolean } | null;
 
 const MODE_LABELS: Record<ScanMode, string> = {
   attendance: "Attendance",
@@ -132,7 +133,7 @@ export default function ScanClient({
     // Scans made while this upload ran stay queued for the next one.
     const now = parseQueue(window.localStorage.getItem(queueKey(classId)));
     saveQueue(now.filter((q) => !pending.some((p) => p.studentId === q.studentId && p.date === q.date && p.scannedAt === q.scannedAt)));
-    setToast({ kind: "info", message: `Uploaded ${pending.length} saved scan${pending.length === 1 ? "" : "s"}.` });
+    setToast({ kind: "info", message: `Uploaded ${pending.length} saved scan${pending.length === 1 ? "" : "s"}.`, synced: true });
   }
 
   useEffect(() => {
@@ -521,7 +522,8 @@ export default function ScanClient({
             </div>
           )}
           {stamp && (
-            <div className="stamp-in pointer-events-none absolute inset-0 flex flex-col items-center justify-center rounded-full bg-paper/95">
+            <div className="stamp-in pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-full bg-paper/95">
+              <TarsiFigure pose="checkin" className="h-20 w-[71px]" />
               <p className="rotate-[-6deg] border-4 border-danger px-4 py-2 text-center text-xl font-bold uppercase text-danger">
                 {stamp.name}
                 <span className="block font-mono text-xs font-normal">
@@ -551,12 +553,13 @@ export default function ScanClient({
         )}
         {toast && (
           <p
-            className={`mt-4 rounded-lg px-3 py-2 text-sm ${
+            className={`mt-4 flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${
               toast.kind === "error"
                 ? "bg-danger/30 text-card"
                 : "bg-success/30 text-card"
             }`}
           >
+            {toast.synced && <TarsiFigure pose="checkin" className="h-10 w-9 shrink-0" />}
             {toast.message}
           </p>
         )}

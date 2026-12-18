@@ -4,10 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { AttentionItem } from "@/lib/dashboard-insights";
 import { formatMissed } from "@/lib/absence-risk";
-import { TileIcon } from "@/app/_components/tile-icon";
+import { TarsiFigure } from "@/app/_components/tarsi-art";
 import FaRemindButton from "./classes/[classSlug]/fa-remind-button";
 
-const ICON_ALERT = "M8 2.5 14 13H2L8 2.5zM8 6.5v3M8 11.2v.1";
 const SHOWN = 3;
 
 type Reminders = Record<string, { hasEmail: boolean; lastSent: string | null }>;
@@ -32,7 +31,8 @@ export default function NeedsAttentionTile({ items, reminders }: { items: Attent
     <div className="relative flex w-full flex-col rounded-[14px] border border-line/70 bg-card p-5 shadow-card">
       <div className="flex h-8 items-center justify-between gap-2">
         <p className="text-sm font-medium text-muted">Needs Attention</p>
-        <TileIcon path={ICON_ALERT} tone="danger" />
+        {/* Tarsi's "Heads up" pose, or asleep when nobody is at risk. */}
+        <TarsiFigure pose={total > 0 ? "worried" : "sleep"} className="-my-3 h-14 w-[50px] shrink-0" />
       </div>
       <p
         className={`mt-3 font-display text-3xl font-semibold tabular-nums tracking-tight ${total > 0 ? "text-danger" : "text-ink"}`}
@@ -41,7 +41,7 @@ export default function NeedsAttentionTile({ items, reminders }: { items: Attent
       </p>
 
       {items.length === 0 ? (
-        <p className="mt-3 text-xs text-muted">No students near the absence limit.</p>
+        <p className="mt-3 text-xs text-muted">All caught up: no students near the absence limit.</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-1.5 text-xs">
           {items.slice(0, SHOWN).map((item) => (
@@ -84,9 +84,12 @@ export default function NeedsAttentionTile({ items, reminders }: { items: Attent
             className="flex max-h-[80vh] w-full max-w-xl flex-col rounded-[14px] bg-card shadow-lg"
           >
             <div className="flex items-center justify-between gap-3 border-b border-line/70 px-5 py-4">
-              <p className="font-display text-lg font-semibold text-ink">
-                Needs attention <span className="ml-1 text-sm font-medium text-danger">{total}</span>
-              </p>
+              <div className="flex items-center gap-3">
+                <TarsiFigure pose="worried" className="h-12 w-[43px] shrink-0" />
+                <p className="font-display text-lg font-semibold text-ink">
+                  Needs attention <span className="ml-1 text-sm font-medium text-danger">{total}</span>
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}

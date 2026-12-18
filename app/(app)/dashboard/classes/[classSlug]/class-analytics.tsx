@@ -4,6 +4,7 @@ import { SessionTrendChart } from "../../session-trend-chart";
 import { StatusRing } from "@/app/_components/status-ring";
 import { formatMissed, type AbsenceRisk } from "@/lib/absence-risk";
 import FaRemindButton from "./fa-remind-button";
+import { TarsiFigure } from "@/app/_components/tarsi-art";
 
 const FA_SHOWN = 4;
 const LOW_SHOWN = 5;
@@ -119,8 +120,11 @@ export default function ClassAnalytics({
           )}
           {absenceWarnings.length > 0 && (
             <div className="min-h-0">
-              <p className="flex items-baseline justify-between text-xs text-muted">
-                <span>Failure due to absences</span>
+              <p className="flex items-center justify-between text-xs text-muted">
+                <span className="flex items-center gap-1.5">
+                  <TarsiFigure pose="worried" className="h-9 w-8 shrink-0" />
+                  Failure due to absences
+                </span>
                 <span>{absenceWarnings.length}</span>
               </p>
               <ShowFirst

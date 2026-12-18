@@ -448,6 +448,19 @@ h2 {
     transform-origin: 120px 250px;
     animation: tarsi-snooze 4s ease-in-out infinite;
   }
+  .tarsi-figure .tarsi-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tarsi-pop 0.45s 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+  .tarsi-grades .tarsi-raise {
+    transform-box: view-box;
+    transform-origin: 158px 174px;
+    animation: tarsi-raise 2.4s 0.4s ease-in-out infinite;
+  }
+  .tarsi-grades .tarsi-confetti {
+    animation: tarsi-z 2.4s ease-in-out infinite;
+  }
   .tarsi-sleep .tarsi-z {
     animation: tarsi-z 4s ease-in-out infinite;
   }
@@ -599,6 +612,27 @@ h2 {
   }
   50% {
     transform: rotate(-7deg);
+  }
+}
+
+@keyframes tarsi-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes tarsi-raise {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(-6deg);
   }
 }
 

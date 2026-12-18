@@ -38,12 +38,12 @@ export async function POST(request: NextRequest) {
   const { data: cls } = await supabase.from("classes").select("name, subject").eq("id", s.class_id).maybeSingle();
   const c = cls as Pick<ClassRow, "name" | "subject"> | null;
   const className = c?.subject ? `${c.subject} (${c.name})` : (c?.name ?? "your class");
-  const { subject, body: text } = renderFaReminderEmail({
+  const { subject, body: text, html } = renderFaReminderEmail({
     studentName: s.name,
     className,
     portalUrl: process.env.APP_URL || request.nextUrl.origin,
   });
-  const result = await deliver(s.email, subject, text);
+  const result = await deliver(s.email, subject, text, html);
   const { data: row } = await supabase
     .from("fa_reminders")
     .insert({ class_id: s.class_id, student_id: s.id, status: result.status })

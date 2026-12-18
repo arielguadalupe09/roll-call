@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstNameOf, normalizeEmail, renderGradeReleaseEmail } from "./notify";
+import { firstNameOf, normalizeEmail, renderFaReminderEmail, renderGradeReleaseEmail } from "./notify";
 
 describe("normalizeEmail", () => {
   it("trims and lowercases a valid address", () => {
@@ -41,5 +41,29 @@ describe("renderGradeReleaseEmail", () => {
     expect(body).toContain("Hello Juan,");
     expect(body).toContain("https://gains.example.com/student");
     expect(body).not.toMatch(/\d+\.\d\d/);
+  });
+});
+
+describe("renderFaReminderEmail", () => {
+  const email = renderFaReminderEmail({
+    studentName: "Cruz, Juan <b>P.",
+    className: "BSIT 2A & co",
+    portalUrl: "https://gains.example/",
+  });
+
+  it("has an HTML version with Tarsi and the portal link", () => {
+    expect(email.html).toContain('src="https://gains.example/tarsi/heads-up.png"');
+    expect(email.html).toContain('href="https://gains.example/student"');
+  });
+
+  it("escapes names in the HTML", () => {
+    expect(email.html).toContain("BSIT 2A &amp; co");
+    expect(email.html).not.toContain("<b>P.");
+  });
+
+  it("carries no numbers about the student, in either version", () => {
+    for (const text of [email.body, email.html.replace(/<[^>]+>/g, "")]) {
+      expect(text).not.toMatch(/\d+\s*(absences?|%)/i);
+    }
   });
 });

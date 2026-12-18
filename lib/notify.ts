@@ -65,16 +65,36 @@ export function renderFaReminderEmail({
   portalUrl: string;
 }) {
   const subject = `Attendance reminder: ${className}`;
+  const base = portalUrl.replace(/\/$/, "");
+  const greeting = `Hello ${firstNameOf(studentName)},`;
+  const reminder = `Your teacher in ${className} is reminding you that you're close to the absence limit. One more absence could mean failure due to absences (FA).`;
+  const footer = "This is an automated message from GAINS. Please don't reply to this email.";
   const body = [
-    `Hello ${firstNameOf(studentName)},`,
+    greeting,
     "",
-    `Your teacher in ${className} is reminding you that you're close to the absence limit. One more absence could mean failure due to absences (FA).`,
+    reminder,
     "",
-    `Please attend your next classes. If you were absent for a valid reason, you can send an excuse letter in the student portal: ${portalUrl.replace(/\/$/, "")}/student`,
+    `Please attend your next classes. If you were absent for a valid reason, you can send an excuse letter in the student portal: ${base}/student`,
     "",
-    "This is an automated message from GAINS. Please don't reply to this email.",
+    footer,
   ].join("\n");
-  return { subject, body };
+  // Same words, with Tarsi's "Heads up" pose on top (public/tarsi/heads-up.png).
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f5f6f8;font-family:Arial,Helvetica,sans-serif;color:#1c2333">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:14px;padding:28px">
+<tr><td align="center"><img src="${escapeHtml(base)}/tarsi/heads-up.png" width="110" height="124" alt="Tarsi, the GAINS mascot, looking worried" style="display:block;border:0"></td></tr>
+<tr><td style="padding-top:16px;font-size:16px;line-height:1.5">
+<p style="margin:0 0 12px">${escapeHtml(greeting)}</p>
+<p style="margin:0 0 12px">${escapeHtml(reminder)}</p>
+<p style="margin:0 0 20px">Please attend your next classes. If you were absent for a valid reason, you can send an excuse letter in the student portal.</p>
+<p style="margin:0 0 20px"><a href="${escapeHtml(base)}/student" style="display:inline-block;background:#14213d;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Open the student portal</a></p>
+<p style="margin:0;font-size:12px;color:#5b6472">${escapeHtml(footer)}</p>
+</td></tr></table></td></tr></table></body></html>`;
+  return { subject, body, html };
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
 export function smtpConfigured(): boolean {
@@ -104,7 +124,7 @@ function getTransporter(): Transporter {
 
 export type DeliveryResult = { status: "sent" | "logged" | "failed"; error?: string };
 
-export async function deliver(recipient: string, subject: string, body: string): Promise<DeliveryResult> {
+export async function deliver(recipient: string, subject: string, body: string, html?: string): Promise<DeliveryResult> {
   if (!smtpConfigured()) {
     console.log(`\n[email] To: ${recipient}\n[email] Subject: ${subject}\n${body}\n`);
     return { status: "logged" };
@@ -115,6 +135,7 @@ export async function deliver(recipient: string, subject: string, body: string):
       to: recipient,
       subject,
       text: body,
+      ...(html ? { html } : {}),
     });
     return { status: "sent" };
   } catch (err) {

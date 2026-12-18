@@ -1,6 +1,7 @@
 "use client";
 
 import { TarsiSays } from "@/app/_components/tarsi";
+import { TarsiFigure } from "@/app/_components/tarsi-art";
 import EmptyState from "@/app/_components/empty-state";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { formatDateLabel } from "@/lib/date";
@@ -638,10 +639,13 @@ export default function StudentProfilePage() {
           <main className="mx-auto w-full max-w-xl flex-1 px-4 py-10 sm:px-8">
             {rememberedProfile && (
               <div className="ledger-page mb-4 flex flex-col gap-3 rounded-lg border border-line p-6 text-ink sm:flex-row sm:items-center sm:justify-between">
-                <div>
+                <div className="flex items-center gap-3">
+                  <TarsiFigure pose="hello" className="h-20 w-[71px] shrink-0" />
+                  <div>
                   <p className="text-sm text-muted">Welcome back,</p>
                   <p className="text-lg font-semibold">{rememberedProfile.studentName}</p>
                   <p className="text-sm text-muted">{rememberedProfile.className}</p>
+                  </div>
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <Button onClick={continueAsRemembered}>Continue</Button>
@@ -762,11 +766,7 @@ export default function StudentProfilePage() {
             )}
             {(profile.checkedInClassNames?.length ?? 0) > 0 || profile.justCheckedIn ? (
               <div role="status" className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-[0_6px_20px_rgba(20,33,61,0.08)]">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success/10 text-success-text">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                    <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
+                <TarsiFigure pose="checkin" className="h-20 w-[71px] shrink-0" />
                 <div className="min-w-0">
                   <p className="font-semibold text-success-text">You&apos;re checked in</p>
                   <p className="text-sm text-muted">
@@ -811,6 +811,8 @@ export default function StudentProfilePage() {
                   role="status"
                   className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-gold/50 bg-gold-soft px-4 py-3"
                 >
+                  <div className="flex items-center gap-3">
+                  <TarsiFigure pose="grades" className="h-20 w-[71px] shrink-0" />
                   <div>
                     <p className="text-sm font-semibold text-ink">
                       Your {NOTICE_PERIOD[n.period]} grade is out
@@ -828,6 +830,7 @@ export default function StudentProfilePage() {
                         </>
                       )}
                     </p>
+                  </div>
                   </div>
                   <Button size="sm" variant="secondary" onClick={() => setTab("grades")}>
                     View grades
