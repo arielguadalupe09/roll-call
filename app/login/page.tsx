@@ -10,7 +10,7 @@ import StudentCodeEntry from "@/app/_components/student-code-entry";
 import { STUDENT_CODE_KEY, STUDENT_CODE_CONFIRMED_KEY } from "@/lib/student-profile";
 import Button from "@/app/_components/button";
 import { Input } from "@/app/_components/input";
-import { TarsiOnBamboo } from "@/app/_components/tarsi";
+import { TarsiOnBamboo, TarsiSays } from "@/app/_components/tarsi";
 
 const FEATURES = [
   "Track attendance via QR scan or self check-in",
@@ -135,7 +135,7 @@ export default function LoginPage() {
 
   return (
     <main ref={rootRef} className="flex min-h-full shrink-0 grow flex-col md:flex-row">
-      <div className="relative flex flex-col justify-center overflow-hidden bg-navy px-8 py-16 sm:px-14 md:w-1/2 md:py-0 xl:pl-[240px]">
+      <div className="relative flex flex-col justify-center overflow-hidden bg-navy px-8 py-16 sm:px-14 md:w-1/2 md:py-0 xl:pl-[max(240px,calc(24.5vh+40px))]">
         <TarsiOnBamboo className="pointer-events-none absolute inset-y-0 left-0 hidden h-full xl:block" />
         <div className="relative">
           <div data-animate="left-item">
@@ -169,6 +169,14 @@ export default function LoginPage() {
               </li>
             ))}
           </ul>
+
+          {/* Smaller screens: the bamboo Tarsi is hidden, so Tarsi says hello here. */}
+          <TarsiSays className="mt-8 max-w-sm xl:hidden">
+            <p className="font-bold">Hi! I&apos;m Tarsi.</p>
+            <p className="mt-0.5 text-xs leading-snug text-ink/75">
+              I can help you find your way around GAINS: attendance, grades and more.
+            </p>
+          </TarsiSays>
         </div>
       </div>
 
