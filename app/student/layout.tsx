@@ -14,11 +14,9 @@ export const metadata: Metadata = {
     title: "GAINS",
     statusBarStyle: "black-translucent",
   },
-  icons: {
-    // Tarsi, the mascot (drawn from app/_components/tarsi-art.tsx). New file
-    // names, so phones fetch it instead of a cached old icon.
-    apple: "/icons/tarsi-180.png",
-  },
+  // The home-screen icons are Tarsi: the manifest's tarsi-*.png, and the
+  // site-wide app/apple-icon.png for iPhone (setting `icons` here would hide
+  // the site's file-based icons on this route).
 };
 
 export const viewport: Viewport = {

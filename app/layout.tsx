@@ -22,6 +22,12 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "GAINS",
   description: "QR attendance for the classroom.",
+  // The teacher app's install / home-screen icon is Tarsi, the mascot: the
+  // icons are files (app/icon.png, apple-icon.png, favicon.ico; setting
+  // `icons` here would hide them). The student portal sets its own manifest
+  // in app/student/layout.tsx.
+  manifest: "/teacher-manifest.webmanifest",
+  appleWebApp: { capable: true, title: "GAINS" },
 };
 
 export default async function RootLayout({

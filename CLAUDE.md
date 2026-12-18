@@ -105,7 +105,7 @@ In their place, `app/(app)/dashboard/classes/[classId]/class-analytics.tsx` give
 
 ### Jarvis assistant (shown to teachers as "Tarsi")
 
-The assistant is presented as **Tarsi**, the GAINS mascot (a Philippine tarsier; drawing in `app/_components/tarsi-art.tsx`, interactive versions in `tarsi.tsx`): name, avatar, greeting and the LLM system prompt all say Tarsi, and the wake word accepts "tarsi" or the old "jarvis". Internal identifiers (`jarvis-assistant.tsx`, `/api/jarvis`, `lib/jarvis-*.ts`) keep the old name, as with Roll Call.
+The assistant is presented as **Tarsi**, the GAINS mascot (a Philippine tarsier; drawing in `app/_components/tarsi-art.tsx`, interactive versions in `tarsi.tsx`): name, avatar, greeting and the LLM system prompt all say Tarsi, and the wake word accepts "tarsi" or the old "jarvis". Internal identifiers (`jarvis-assistant.tsx`, `/api/jarvis`, `lib/jarvis-*.ts`) keep the old name, as with Roll Call. Tarsi is also the app icon: `app/icon.png`, `apple-icon.png` and `favicon.ico` (file-based; don't set `icons` in a layout's metadata, it hides them), plus `public/icons/tarsi-*.png` in both manifests (`teacher-manifest.webmanifest` at the root, `checkin-manifest.webmanifest` for /student).
 
 `app/_components/jarvis-assistant.tsx` is a floating chat widget (mounted in `app/(app)/layout.tsx`, so it's on every authenticated page) for navigating the app and asking about class data — "open dashboard", "start a session for `<class>`", "how's this class doing", "who's below attendance", "what have you learned". It's rule-based, not a model:
 
