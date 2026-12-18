@@ -43,7 +43,15 @@ describe("parseVoiceCommand", () => {
     });
   });
 
-  it("strips a jarvis wake word", () => {
+  it("strips a tarsi wake word", () => {
+    expect(parseVoiceCommand("hey tarsi, open dashboard", { classes })).toEqual({
+      type: "navigate",
+      path: "/dashboard",
+      label: "Dashboard",
+    });
+  });
+
+  it("still strips the old jarvis wake word", () => {
     expect(parseVoiceCommand("hey jarvis, open dashboard", { classes })).toEqual({
       type: "navigate",
       path: "/dashboard",
@@ -126,6 +134,7 @@ describe("parseVoiceCommand", () => {
 
   it("recognizes a request to forget learned aliases", () => {
     expect(parseVoiceCommand("forget everything", { classes })).toEqual({ type: "reset-memory" });
+    expect(parseVoiceCommand("reset tarsi", { classes })).toEqual({ type: "reset-memory" });
     expect(parseVoiceCommand("reset jarvis", { classes })).toEqual({ type: "reset-memory" });
   });
 });

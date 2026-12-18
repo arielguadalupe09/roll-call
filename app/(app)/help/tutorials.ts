@@ -33,7 +33,7 @@ export const TUTORIAL_GROUPS: TutorialGroup[] = [
           "Open **Insights** to see which classes have students below 75% attendance.",
           "Open a class from **Classes** in the side menu to see its own attendance and who is falling behind.",
         ],
-        tips: ["You can also ask Jarvis, the gold button at the bottom right."],
+        tips: ["You can also ask Tarsi, the button with the tarsier at the bottom right."],
       },
       {
         id: "add-class",

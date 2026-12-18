@@ -94,7 +94,7 @@ export function TarsiHead({
   );
 }
 
-/** Head only: the avatar (Jarvis button and chat header). Decorative. */
+/** Head only: the avatar (the assistant's button and chat header). Decorative. */
 export function TarsiMark({ className = "", eyes = "open" }: { className?: string; eyes?: "open" | "closed" }) {
   return (
     <svg viewBox="30 6 180 180" aria-hidden="true" className={`tarsi tarsi-mark ${className}`}>

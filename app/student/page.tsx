@@ -1,5 +1,6 @@
 "use client";
 
+import { TarsiSays } from "@/app/_components/tarsi";
 import EmptyState from "@/app/_components/empty-state";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { formatDateLabel } from "@/lib/date";
@@ -650,6 +651,15 @@ export default function StudentProfilePage() {
                 </div>
               </div>
             )}
+            {!rememberedProfile && (
+              <TarsiSays className="mb-5">
+                <p className="font-bold">Hi! I&apos;m Tarsi.</p>
+                <p className="mt-0.5 text-xs leading-snug text-ink/75">
+                  Scan your card or type your student number, and I&apos;ll find your classes,
+                  grades and announcements.
+                </p>
+              </TarsiSays>
+            )}
             <StudentCodeEntry
               roomCode={urlRoomCode}
               prompt="Scan the QR code on your personal card, or type your student number below. If your teacher has a session open, this also checks you in."
@@ -770,9 +780,14 @@ export default function StudentProfilePage() {
               </div>
             ) : (
               // Shown instead when no check-in session is running.
-              <div className="rounded-2xl bg-card p-4 text-sm font-medium text-ink shadow-[0_6px_20px_rgba(20,33,61,0.08)]">
-                Welcome to the GAINS student portal{welcomeName(profile.studentName)}!
-              </div>
+              <TarsiSays avatar="mark">
+                <p className="font-semibold">
+                  Welcome to the GAINS student portal{welcomeName(profile.studentName)}!
+                </p>
+                <p className="mt-0.5 text-xs leading-snug text-ink/75">
+                  I&apos;m Tarsi. Your attendance, grades and class news are all here.
+                </p>
+              </TarsiSays>
             )}
             {profile.zoomJoinUrl && (
               <a

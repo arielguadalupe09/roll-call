@@ -103,7 +103,9 @@ In their place, `app/(app)/dashboard/classes/[classId]/class-analytics.tsx` give
 - `lib/dashboard-insights.ts` is the single source of truth for this logic — `computeClassStats`/`computeInsights` (shared with the dashboard's aggregate view) plus `computeSessionSeries`/`lowAttendanceStudentNames` (added for the per-class panel). Extend these rather than duplicating logic in a component.
 - Data (`students`/`attendance`/`grading_configs`) is fetched server-side in `classes/[classId]/page.tsx`, same pattern as `dashboard/page.tsx` — no client component needed for this panel.
 
-### Jarvis assistant
+### Jarvis assistant (shown to teachers as "Tarsi")
+
+The assistant is presented as **Tarsi**, the GAINS mascot (a Philippine tarsier; drawing in `app/_components/tarsi-art.tsx`, interactive versions in `tarsi.tsx`): name, avatar, greeting and the LLM system prompt all say Tarsi, and the wake word accepts "tarsi" or the old "jarvis". Internal identifiers (`jarvis-assistant.tsx`, `/api/jarvis`, `lib/jarvis-*.ts`) keep the old name, as with Roll Call.
 
 `app/_components/jarvis-assistant.tsx` is a floating chat widget (mounted in `app/(app)/layout.tsx`, so it's on every authenticated page) for navigating the app and asking about class data — "open dashboard", "start a session for `<class>`", "how's this class doing", "who's below attendance", "what have you learned". It's rule-based, not a model:
 

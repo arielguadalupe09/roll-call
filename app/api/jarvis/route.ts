@@ -20,7 +20,7 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
-    return NextResponse.json({ error: "Jarvis AI isn't configured." }, { status: 503 });
+    return NextResponse.json({ error: "Tarsi AI isn't configured." }, { status: 503 });
   }
 
   let body: { message?: unknown; context?: unknown };

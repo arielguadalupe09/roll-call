@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { CREAM, FUR, OUTLINE, TarsiHead } from "./tarsi-art";
+import { CREAM, FUR, OUTLINE, TarsiFigure, TarsiHead, TarsiMark } from "./tarsi-art";
 
 // Tarsi climbing a bamboo stalk, with eyes that follow the pointer (the
 // login page's navy panel). The drawing of the head is shared with the
@@ -90,16 +90,35 @@ function bubblePath([a, b, c, d, e, f]: number[]) {
   ].join(" ");
 }
 
-function SketchBubble() {
+// The same bubble with its tail on the left, for Tarsi standing beside it.
+function bubblePathLeft([a, b, c, d, e, f]: number[]) {
+  return [
+    `M${22 + a} ${5 + b}`,
+    `Q${110 + c} ${2 + b} ${184 + d} ${5 + a}`,
+    `Q${197 + e} ${6} ${196 + d} ${20 + c}`,
+    `L${195 + f} ${90 + e}`,
+    `Q${196 + c} ${105 + f} ${182 + b} ${105 + a}`,
+    `L${24 + f} ${104 + e}`,
+    `Q${11 + d} ${104 + a} ${11 + c} ${92 + b}`,
+    `L${11 + e} ${68 + d}`,
+    `L${-5 + a} ${76 + f}`,
+    `L${11 + b} ${52 + c}`,
+    `L${11 + e} ${20 + f}`,
+    `Q${11 + b} ${5 + d} ${22 + a} ${5 + b}`,
+    "Z",
+  ].join(" ");
+}
+
+export function SketchBubble({ tail = "down" }: { tail?: "down" | "left" }) {
   return (
     <svg
-      viewBox="0 0 200 130"
+      viewBox={tail === "down" ? "0 0 200 130" : "0 0 200 110"}
       preserveAspectRatio="none"
       aria-hidden="true"
       className="absolute inset-0 h-full w-full overflow-visible"
     >
       {BUBBLE_JITTER.map((jitter, i) => {
-        const d = bubblePath(jitter);
+        const d = tail === "down" ? bubblePath(jitter) : bubblePathLeft(jitter);
         return (
           <g key={i} className={`tarsi-boil tarsi-boil-${i}`}>
             <path
@@ -124,6 +143,36 @@ function SketchBubble() {
         );
       })}
     </svg>
+  );
+}
+
+/** Tarsi saying something: Tarsi on the left, a hand-drawn speech bubble
+ *  on the right. figure = whole Tarsi waving; mark = just its head. */
+export function TarsiSays({
+  children,
+  avatar = "figure",
+  className = "",
+}: {
+  children: React.ReactNode;
+  avatar?: "figure" | "mark";
+  className?: string;
+}) {
+  return (
+    <div className={`flex items-center gap-1 ${className}`}>
+      {avatar === "figure" ? (
+        <TarsiFigure pose="hello" className="h-24 w-[85px] shrink-0" />
+      ) : (
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold-soft">
+          <TarsiMark className="h-12 w-12" />
+        </span>
+      )}
+      <div className="tarsi-bubble min-w-0 flex-1">
+        <div className="relative py-3 pl-6 pr-4 text-sm text-ink">
+          <SketchBubble tail="left" />
+          <div className="relative">{children}</div>
+        </div>
+      </div>
+    </div>
   );
 }
 

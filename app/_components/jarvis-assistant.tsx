@@ -24,7 +24,7 @@ type ChatMessage = { id: string; role: "user" | "assistant"; text: string };
 const WELCOME_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  text: 'Hi! Ask me about your classes, or type a command like "open dashboard".',
+  text: 'Hi! I\'m Tarsi. Ask me about your classes, or type a command like "open dashboard".',
 };
 
 export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
@@ -267,13 +267,13 @@ export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
                 <TarsiMark className="h-8 w-8" />
               </span>
               <div>
-                <p className="text-sm font-semibold text-card">Jarvis</p>
+                <p className="text-sm font-semibold text-card">Tarsi</p>
                 <p className="text-[11px] text-card/70">Commands &amp; class analytics</p>
               </div>
             </div>
             <button
               onClick={() => setOpen(false)}
-              aria-label="Close Jarvis"
+              aria-label="Close Tarsi"
               className="text-card/70 transition hover:text-card"
             >
               <CloseIcon className="h-4 w-4" />
@@ -345,8 +345,8 @@ export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
       )}
       <button
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? "Close Jarvis" : "Chat with Jarvis"}
-        title={open ? "Close Jarvis" : "Chat with Jarvis"}
+        aria-label={open ? "Close Tarsi" : "Chat with Tarsi"}
+        title={open ? "Close Tarsi" : "Chat with Tarsi"}
         className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-gold bg-gold-soft text-navy shadow-lg transition hover:scale-105"
       >
         {open ? <CloseIcon className="h-6 w-6" /> : <TarsiMark className="h-12 w-12" />}

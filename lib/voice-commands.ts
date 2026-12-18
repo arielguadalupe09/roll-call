@@ -202,7 +202,7 @@ const STATIC_ROUTES: { path: string; label: string; pattern: RegExp }[] = [
   { path: "/profile", label: "Profile", pattern: /\bprofile\b/ },
 ];
 
-const WAKE_WORD_PATTERN = /^(?:hey |ok )?jarvis[, ]*/;
+const WAKE_WORD_PATTERN = /^(?:hey |ok )?(?:tarsi|jarvis)[, ]*/;
 
 const ANALYTICS_PATTERNS: { question: AnalyticsQuestion; pattern: RegExp }[] = [
   {
@@ -221,7 +221,7 @@ export function parseVoiceCommand(rawTranscript: string, context: VoiceContext):
   const t = normalize(transcript).replace(WAKE_WORD_PATTERN, "").replace(/^please /, "").trim();
   if (!t) return { type: "unrecognized", transcript };
 
-  if (/\bforget everything\b/.test(t) || /\bclear (?:your )?memory\b/.test(t) || /\breset jarvis\b/.test(t)) {
+  if (/\bforget everything\b/.test(t) || /\bclear (?:your )?memory\b/.test(t) || /\breset (?:tarsi|jarvis)\b/.test(t)) {
     return { type: "reset-memory" };
   }
 
