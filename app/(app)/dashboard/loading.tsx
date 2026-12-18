@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import gsap from "gsap";
+import { TarsiMark } from "@/app/_components/tarsi-art";
 
 export default function DashboardLoading() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -13,7 +13,7 @@ export default function DashboardLoading() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.to("[data-animate='spin']", {
         rotate: 360,
-        duration: 1.4,
+        duration: 2.6,
         ease: "none",
         repeat: -1,
         transformOrigin: "50% 50%",
@@ -65,14 +65,8 @@ export default function DashboardLoading() {
             strokeDasharray="55 165"
           />
         </svg>
-        <div data-animate="breathe" className="relative h-10 w-10">
-          <Image
-            src="/logo-icon.png"
-            alt="GAINS"
-            width={512}
-            height={512}
-            className="h-full w-full object-contain"
-          />
+        <div data-animate="breathe" className="relative h-12 w-12">
+          <TarsiMark className="h-full w-full" />
         </div>
       </div>
 
