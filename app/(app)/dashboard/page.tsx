@@ -16,7 +16,8 @@ import NewClassButton from "./new-class-button";
 import TodayCard from "./today-card";
 import ArchivedClasses from "./archived-classes";
 import ClassList from "./class-list";
-import { AttendanceByClassChart, AttendanceTrendCard, AttentionBreakdown } from "./dashboard-charts";
+import { AttendanceByClassChart, AttendanceTrendCard } from "./dashboard-charts";
+import NeedsAttentionTile from "./needs-attention-tile";
 import { StatCard } from "@/app/_components/stat-card";
 import { TileIcon } from "@/app/_components/tile-icon";
 import { InsightsPanel } from "./insights-panel";
@@ -27,7 +28,6 @@ import PhoneToday, { type PhoneClass } from "./phone-today";
 
 const ICON_CLASSES = "M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1 1.3H12.5A1.5 1.5 0 0 1 14 5.8v5.7A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5v-7z";
 const ICON_STUDENTS = "M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM10.5 7a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4zM2 13c0-2 1.6-3.5 3.5-3.5S9 11 9 13M9.3 9.7c1.6.1 2.7 1.6 2.7 3.3";
-const ICON_ALERT = "M8 2.5 14 13H2L8 2.5zM8 6.5v3M8 11.2v.1";
 const ICON_ATTENDANCE = "M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12zM5.5 8.2l1.8 1.8 3.2-3.6";
 
 export default async function DashboardPage() {
@@ -66,6 +66,7 @@ export default async function DashboardPage() {
     { data: pendingExcuseRows },
     { data: midtermExamRows },
     { data: midtermReleaseRows },
+    { data: reminderRows },
   ] = await Promise.all([
     classIds.length
       ? fetchAllRows((f, t) => supabase.from("students").select("*").in("class_id", classIds).order("id").range(f, t))
@@ -100,6 +101,15 @@ export default async function DashboardPage() {
           .eq("period", "midterm")
           .is("student_id", null)
       : Promise.resolve({ data: [] as { class_id: string }[] }),
+    // Last FA reminder per student, for Needs attention's Remind buttons.
+    classIds.length
+      ? supabase
+          .from("fa_reminders")
+          .select("student_id, sent_at")
+          .in("class_id", classIds)
+          .neq("status", "failed")
+          .order("sent_at", { ascending: false })
+      : Promise.resolve({ data: [] as { student_id: string; sent_at: string }[] }),
   ]);
 
   const studentsByClass = new Map<string, Student[]>();
@@ -145,7 +155,8 @@ export default async function DashboardPage() {
   const excuseTotal = pendingExcuses.length;
   const attentionItems = computeAttentionItems(
     classList.map((c) => ({
-      classRow: c,
+      // Only what the client tile needs, not the whole class row.
+      classRow: { id: c.id, name: c.name, slug: c.slug },
       students: studentsByClass.get(c.id) ?? [],
       attendance: attendanceByClass.get(c.id) ?? [],
       rules: configByClass.get(c.id)?.attendance_rules ?? null,
@@ -153,14 +164,19 @@ export default async function DashboardPage() {
     })),
   );
   const faTotal = attentionItems.filter((i) => i.kind === "fa").length;
-  // The Needs attention tile: students by reason, plus excuse letters waiting.
-  const attentionBreakdown = [
-    { label: "At FA", count: faTotal },
-    { label: "1 more absence = FA", count: attentionItems.filter((i) => i.kind === "next").length },
-    { label: "Excuse letters waiting", count: excuseTotal },
-    { label: "Below 75% attendance", count: attentionItems.filter((i) => i.kind === "low").length },
-  ];
-  const attentionTotal = attentionBreakdown.reduce((n, b) => n + b.count, 0);
+  // Newest reminder first, so the first one seen per student is the latest.
+  const lastReminder = new Map<string, string>();
+  for (const r of (reminderRows as { student_id: string; sent_at: string }[] | null) ?? []) {
+    if (!lastReminder.has(r.student_id)) lastReminder.set(r.student_id, r.sent_at);
+  }
+  // Only the students the tile can remind (one absence from FA).
+  const reminders = Object.fromEntries(
+    attentionItems.flatMap((i) => {
+      if (i.kind !== "next") return [];
+      const s = (studentsByClass.get(i.classRow.id) ?? []).find((st) => st.id === i.studentId);
+      return [[i.studentId, { hasEmail: Boolean(s?.email?.trim()), lastSent: lastReminder.get(i.studentId) ?? null }]];
+    }),
+  );
   const midtermReleased = new Set(((midtermReleaseRows as { class_id: string }[] | null) ?? []).map((r) => r.class_id));
   const unreleasedTotal = new Set(
     ((midtermExamRows as { class_id: string }[] | null) ?? [])
@@ -278,13 +294,7 @@ export default async function DashboardPage() {
               caption: `Average across ${ratesWithData.length} class${ratesWithData.length === 1 ? "" : "es"}`,
             }}
           />
-          <StatCard
-            href="#insights"
-            label="Needs attention"
-            icon={<TileIcon path={ICON_ALERT} tone="danger" />}
-            figure={{ kind: "number", value: attentionTotal, danger: attentionTotal > 0 }}
-            footnote={<AttentionBreakdown items={attentionBreakdown} />}
-          />
+          <NeedsAttentionTile items={attentionItems} reminders={reminders} />
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">

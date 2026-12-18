@@ -20,30 +20,6 @@ const HBAR_FILL: Record<Tier, string> = {
   critical: "bg-chart-critical",
 };
 
-/** Reason counts for the "Needs attention" KPI tile, styled like the breakdown legends. */
-export function AttentionBreakdown({
-  items,
-}: {
-  items: { label: string; count: number }[];
-}) {
-  const visible = items.filter((i) => i.count > 0);
-  if (visible.length === 0) {
-    return <p className="mt-3 text-xs text-muted">All classes look healthy.</p>;
-  }
-
-  return (
-    <ul className="mt-3 flex flex-col gap-1.5 text-xs text-muted">
-      {visible.slice(0, 4).map((i) => (
-        <li key={i.label} className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
-          <span className="min-w-0 flex-1 truncate">{i.label}</span>
-          <span className="font-mono font-medium tabular-nums text-ink">{i.count}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** Up/down change in percentage points, with an arrow so it isn't color-only. */
 export function DeltaChip({ previous, current, suffix }: { previous: number; current: number; suffix?: string }) {
   const pts = Math.round(current * 100) - Math.round(previous * 100);
