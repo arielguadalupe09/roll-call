@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { AttentionItem } from "@/lib/dashboard-insights";
 import { formatMissed } from "@/lib/absence-risk";
 import { TileIcon } from "@/app/_components/tile-icon";
@@ -14,29 +14,22 @@ type Reminders = Record<string, { hasEmail: boolean; lastSent: string | null }>;
 
 // The Dashboard's Needs attention KPI tile: the count, the first few
 // students by name (most urgent first, from computeAttentionItems), and
-// "View all" opening the whole list with each student's class and the
-// Remind / Review actions. Same shell as StatCard so the KPI row lines up.
+// "View all" opening the whole list (a centered window, so it never covers
+// the cards below half-way) with each student's class and the Remind /
+// Review actions. Same shell as StatCard so the KPI row lines up.
 export default function NeedsAttentionTile({ items, reminders }: { items: AttentionItem[]; reminders: Reminders }) {
   const [open, setOpen] = useState(false);
-  const boxRef = useRef<HTMLDivElement>(null);
   const total = items.reduce((n, i) => n + (i.kind === "excuse" ? i.count : 1), 0);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    const onDown = (e: MouseEvent) => {
-      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
-    };
     document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onDown);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onDown);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
   return (
-    <div ref={boxRef} className="relative flex w-full flex-col rounded-[14px] border border-line/70 bg-card p-5 shadow-card">
+    <div className="relative flex w-full flex-col rounded-[14px] border border-line/70 bg-card p-5 shadow-card">
       <div className="flex h-8 items-center justify-between gap-2">
         <p className="text-sm font-medium text-muted">Needs Attention</p>
         <TileIcon path={ICON_ALERT} tone="danger" />
@@ -70,8 +63,8 @@ export default function NeedsAttentionTile({ items, reminders }: { items: Attent
       {items.length > SHOWN && (
         <button
           type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
+          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
           className="mt-2 self-start text-xs font-semibold text-navy underline underline-offset-2"
         >
           View all {total}
@@ -79,17 +72,41 @@ export default function NeedsAttentionTile({ items, reminders }: { items: Attent
       )}
 
       {open && (
+        // z-40: under the toast (z-50), so "Reminder sent" shows on top.
         <div
-          role="dialog"
-          aria-label="Students who need attention"
-          className="absolute right-0 top-full z-30 mt-2 flex max-h-[26rem] w-[min(24rem,calc(100vw-2rem))] flex-col rounded-[14px] border border-line/70 bg-card shadow-lg"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-ink/40 p-4"
+          onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}
         >
-          <p className="border-b border-line/70 px-4 py-3 text-sm font-semibold text-ink">Needs attention</p>
-          <ul className="divide-y divide-line/70 overflow-y-auto px-4">
-            {items.map((item) => (
-              <Row key={key(item)} item={item} reminder={item.kind === "next" ? reminders[item.studentId] : undefined} />
-            ))}
-          </ul>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Students who need attention"
+            className="flex max-h-[80vh] w-full max-w-xl flex-col rounded-[14px] bg-card shadow-lg"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-line/70 px-5 py-4">
+              <p className="font-display text-lg font-semibold text-ink">
+                Needs attention <span className="ml-1 text-sm font-medium text-danger">{total}</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close"
+                autoFocus
+                className="rounded-md px-2 text-xl leading-none text-muted hover:bg-paper hover:text-ink"
+              >
+                ×
+              </button>
+            </div>
+            <ul className="divide-y divide-line/70 overflow-y-auto px-5">
+              {items.map((item) => (
+                <Row key={key(item)} item={item} reminder={item.kind === "next" ? reminders[item.studentId] : undefined} />
+              ))}
+            </ul>
+            <p className="border-t border-line/70 px-5 py-3 text-xs text-muted">
+              Remind emails the student that they&apos;re close to the absence limit (no numbers or grades), at most once
+              a week. With no email on file, it asks for one first.
+            </p>
+          </div>
         </div>
       )}
     </div>
