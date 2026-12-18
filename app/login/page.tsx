@@ -10,7 +10,7 @@ import StudentCodeEntry from "@/app/_components/student-code-entry";
 import { STUDENT_CODE_KEY, STUDENT_CODE_CONFIRMED_KEY } from "@/lib/student-profile";
 import Button from "@/app/_components/button";
 import { Input } from "@/app/_components/input";
-import Tarsi, { type TarsiMood } from "@/app/_components/tarsi";
+import Tarsi, { TarsiOnBamboo, type TarsiMood } from "@/app/_components/tarsi";
 
 const FEATURES = [
   "Track attendance via QR scan or self check-in",
@@ -154,6 +154,7 @@ export default function LoginPage() {
   return (
     <main ref={rootRef} className="flex min-h-full shrink-0 grow flex-col md:flex-row">
       <div className="relative flex flex-col justify-center overflow-hidden bg-navy px-8 py-16 sm:px-14 md:w-1/2 md:py-0">
+        <TarsiOnBamboo className="pointer-events-none absolute inset-y-0 right-4 hidden h-full xl:block" />
         <div className="relative">
           <div data-animate="left-item">
             <LogoBadge />

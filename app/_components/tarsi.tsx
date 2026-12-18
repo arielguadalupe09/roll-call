@@ -41,6 +41,44 @@ function Hand({ cx, side }: { cx: number; side: "l" | "r" }) {
   );
 }
 
+/** Moves the pupils (via `look`) toward the pointer. `anchorY` is where
+ *  the eyes sit in `targetRef`'s box, 0 = top, 1 = bottom. */
+function usePointerLook(
+  targetRef: React.RefObject<Element | null>,
+  look: (dx: number, dy: number) => void,
+  paused: () => boolean,
+  anchorY: number,
+) {
+  const lookRef = useRef(look);
+  const pausedRef = useRef(paused);
+  useEffect(() => {
+    lookRef.current = look;
+    pausedRef.current = paused;
+  });
+  useEffect(() => {
+    let frame = 0;
+    function onMove(e: PointerEvent) {
+      if (pausedRef.current()) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const el = targetRef.current;
+        if (!el) return;
+        const box = el.getBoundingClientRect();
+        const x = e.clientX - (box.left + box.width / 2);
+        const y = e.clientY - (box.top + box.height * anchorY);
+        const dist = Math.hypot(x, y) || 1;
+        const reach = Math.min(1, dist / 240) * MAX_LOOK;
+        lookRef.current((x / dist) * reach, (y / dist) * reach);
+      });
+    }
+    window.addEventListener("pointermove", onMove);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, [targetRef, anchorY]);
+}
+
 export default function Tarsi({ mood = "idle", progress = 0, className = "" }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const pupilsRef = useRef<SVGGElement>(null);
@@ -61,28 +99,7 @@ export default function Tarsi({ mood = "idle", progress = 0, className = "" }: P
   }, [mood, progress]);
 
   // Otherwise the eyes follow the pointer.
-  useEffect(() => {
-    let frame = 0;
-    function onMove(e: PointerEvent) {
-      if (moodRef.current === "watching") return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const svg = svgRef.current;
-        if (!svg) return;
-        const box = svg.getBoundingClientRect();
-        const x = e.clientX - (box.left + box.width / 2);
-        const y = e.clientY - (box.top + box.height * 0.55);
-        const dist = Math.hypot(x, y) || 1;
-        const reach = Math.min(1, dist / 240) * MAX_LOOK;
-        look((x / dist) * reach, (y / dist) * reach);
-      });
-    }
-    window.addEventListener("pointermove", onMove);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", onMove);
-    };
-  }, []);
+  usePointerLook(svgRef, look, () => moodRef.current === "watching", 0.55);
 
   return (
     <svg
@@ -96,6 +113,96 @@ export default function Tarsi({ mood = "idle", progress = 0, className = "" }: P
 
       <Hand cx={72} side="l" />
       <Hand cx={168} side="r" />
+    </svg>
+  );
+}
+
+const BAMBOO = "#6f9a4b";
+const BAMBOO_LIGHT = "#8fbd66";
+const BAMBOO_DARK = "#4f7434";
+const LEAF = "#7fae55";
+
+function Leaf({ d, className = "" }: { d: string; className?: string }) {
+  return <path className={`tarsi-leaf ${className}`} d={d} fill={LEAF} stroke={BAMBOO_DARK} strokeWidth={1.5} />;
+}
+
+/** Tarsi clinging to a bamboo stalk that sways: decoration for the navy
+ *  side of the login page. The stalk runs the full height of the drawing. */
+export function TarsiOnBamboo({ className = "" }: { className?: string }) {
+  const headRef = useRef<SVGGElement>(null);
+  const pupilsRef = useRef<SVGGElement>(null);
+  usePointerLook(
+    headRef,
+    (dx, dy) => pupilsRef.current?.setAttribute("transform", `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`),
+    () => false,
+    0.55,
+  );
+
+  return (
+    <svg viewBox="0 0 220 900" aria-hidden="true" className={`tarsi tarsi-bamboo ${className}`}>
+      <g className="tarsi-stalk">
+        <rect x={40} y={-20} width={26} height={940} fill={BAMBOO} />
+        <rect x={45} y={-20} width={6} height={940} fill={BAMBOO_LIGHT} opacity={0.7} />
+        {[120, 270, 420, 570, 720, 870].map((y) => (
+          <rect key={y} x={37} y={y} width={32} height={7} rx={3} fill={BAMBOO_DARK} />
+        ))}
+        <Leaf d="M40 123 Q12 112 2 78 Q30 88 40 123 Z" />
+        <Leaf className="tarsi-leaf-2" d="M40 128 Q14 138 0 168 Q30 162 40 128 Z" />
+        <Leaf d="M66 273 Q96 256 108 224 Q76 236 66 273 Z" />
+        <Leaf className="tarsi-leaf-2" d="M40 573 Q10 562 0 528 Q30 538 40 573 Z" />
+        <Leaf d="M66 723 Q98 712 110 680 Q78 690 66 723 Z" />
+        <Leaf className="tarsi-leaf-2" d="M40 726 Q14 740 4 770 Q32 762 40 726 Z" />
+
+        <g className="tarsi-climber">
+          <path
+            className="tarsi-tail"
+            d="M152 500 C 174 560 156 620 168 690 C 173 720 164 742 170 762"
+            fill="none"
+            stroke={OUTLINE}
+            strokeWidth={10}
+            strokeLinecap="round"
+          />
+          <path
+            className="tarsi-tail"
+            d="M152 500 C 174 560 156 620 168 690 C 173 720 164 742 170 762"
+            fill="none"
+            stroke={FUR}
+            strokeWidth={4.5}
+            strokeLinecap="round"
+          />
+          <ellipse className="tarsi-tail" cx={170} cy={772} rx={9} ry={14} fill={FUR} stroke={OUTLINE} strokeWidth={3} />
+
+          <ellipse cx={144} cy={522} rx={18} ry={26} transform="rotate(-25 144 522)" fill={FUR} stroke={OUTLINE} strokeWidth={3} />
+          <ellipse cx={130} cy={466} rx={40} ry={52} fill={FUR} stroke={OUTLINE} strokeWidth={3.5} />
+          <ellipse cx={128} cy={476} rx={24} ry={34} fill={CREAM} />
+          <ellipse cx={98} cy={514} rx={22} ry={13} transform="rotate(-18 98 514)" fill={FUR} stroke={OUTLINE} strokeWidth={3} />
+          <ellipse cx={66} cy={536} rx={16} ry={9} fill={FUR} stroke={OUTLINE} strokeWidth={3} />
+          {[
+            [50, 532],
+            [54, 542],
+            [64, 546],
+          ].map(([cx, cy]) => (
+            <circle key={`${cx},${cy}`} cx={cx} cy={cy} r={5} fill={CREAM} stroke={OUTLINE} strokeWidth={2} />
+          ))}
+
+          <g ref={headRef} className="tarsi-tilt" transform="translate(38 296) scale(0.8)">
+            <TarsiHead pupilsRef={pupilsRef} />
+          </g>
+
+          {[
+            { d: "M102 446 Q86 438 68 430", paws: [[60, 422], [54, 431], [61, 439]] },
+            { d: "M98 482 Q84 478 68 474", paws: [[60, 466], [54, 475], [61, 483]] },
+          ].map(({ d, paws }) => (
+            <g key={d}>
+              <path d={d} fill="none" stroke={OUTLINE} strokeWidth={11} strokeLinecap="round" />
+              <path d={d} fill="none" stroke={FUR} strokeWidth={6} strokeLinecap="round" />
+              {paws.map(([cx, cy]) => (
+                <circle key={`${cx},${cy}`} cx={cx} cy={cy} r={5} fill={CREAM} stroke={OUTLINE} strokeWidth={2} />
+              ))}
+            </g>
+          ))}
+        </g>
+      </g>
     </svg>
   );
 }

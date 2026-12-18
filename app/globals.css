@@ -487,6 +487,99 @@ h2 {
   }
 }
 
+/* Tarsi on the bamboo (login page, navy side). */
+@media (prefers-reduced-motion: no-preference) {
+  .tarsi-bamboo {
+    animation: none;
+  }
+  .tarsi-bamboo .tarsi-stalk {
+    transform-box: view-box;
+    transform-origin: 53px 900px;
+    animation: tarsi-stalk-sway 6s ease-in-out infinite;
+  }
+  .tarsi-bamboo .tarsi-climber {
+    animation: tarsi-climb 6s ease-in-out infinite;
+  }
+  .tarsi-bamboo .tarsi-tilt .tarsi-head {
+    transform-box: fill-box;
+    transform-origin: 50% 90%;
+    animation: tarsi-tilt 7s ease-in-out infinite;
+  }
+  .tarsi-bamboo .tarsi-tail {
+    transform-box: view-box;
+    transform-origin: 152px 500px;
+    animation: tarsi-tail 3.2s ease-in-out infinite;
+  }
+  .tarsi-bamboo .tarsi-leaf {
+    transform-box: fill-box;
+    transform-origin: 100% 100%;
+    animation: tarsi-leaf 4s ease-in-out infinite;
+  }
+  .tarsi-bamboo .tarsi-leaf-2 {
+    transform-origin: 100% 0%;
+    animation-delay: 1.3s;
+  }
+}
+
+@keyframes tarsi-stalk-sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+
+@keyframes tarsi-climb {
+  0%,
+  40%,
+  100% {
+    transform: translateY(0);
+  }
+  55% {
+    transform: translateY(-14px);
+  }
+  70% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes tarsi-tilt {
+  0%,
+  35%,
+  100% {
+    transform: rotate(0);
+  }
+  45%,
+  65% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes tarsi-tail {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes tarsi-leaf {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(-7deg);
+  }
+}
+
 @keyframes tarsi-wave-arm {
   0%,
   100% {
