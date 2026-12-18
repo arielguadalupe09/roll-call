@@ -10,7 +10,7 @@ import StudentCodeEntry from "@/app/_components/student-code-entry";
 import { STUDENT_CODE_KEY, STUDENT_CODE_CONFIRMED_KEY } from "@/lib/student-profile";
 import Button from "@/app/_components/button";
 import { Input } from "@/app/_components/input";
-import Tarsi, { TarsiOnBamboo, type TarsiMood } from "@/app/_components/tarsi";
+import { TarsiOnBamboo } from "@/app/_components/tarsi";
 
 const FEATURES = [
   "Track attendance via QR scan or self check-in",
@@ -48,24 +48,6 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [resetSent, setResetSent] = useState(false);
-  const [focused, setFocused] = useState<"email" | "password" | null>(null);
-
-  // Tarsi watches the email go in and covers its eyes for the password
-  // (peeking when the password is shown).
-  const tarsiMood: TarsiMood =
-    portal !== "teacher"
-      ? "idle"
-      : focused === "password"
-        ? showPassword
-          ? "peek"
-          : "shy"
-        : focused === "email"
-          ? "watching"
-          : "idle";
-  const emailFocus = {
-    onFocus: () => setFocused("email"),
-    onBlur: () => setFocused(null),
-  };
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -153,8 +135,8 @@ export default function LoginPage() {
 
   return (
     <main ref={rootRef} className="flex min-h-full shrink-0 grow flex-col md:flex-row">
-      <div className="relative flex flex-col justify-center overflow-hidden bg-navy px-8 py-16 sm:px-14 md:w-1/2 md:py-0">
-        <TarsiOnBamboo className="pointer-events-none absolute inset-y-0 right-4 hidden h-full xl:block" />
+      <div className="relative flex flex-col justify-center overflow-hidden bg-navy px-8 py-16 sm:px-14 md:w-1/2 md:py-0 xl:pl-[240px]">
+        <TarsiOnBamboo className="pointer-events-none absolute inset-y-0 left-0 hidden h-full xl:block" />
         <div className="relative">
           <div data-animate="left-item">
             <LogoBadge />
@@ -191,15 +173,13 @@ export default function LoginPage() {
       </div>
 
       <div className="ledger-page flex flex-1 items-center justify-center px-6 py-16">
-        <div data-animate="form-card" className="relative w-full max-w-sm pt-[129px]">
-        <Tarsi
-          mood={tarsiMood}
-          progress={email.length / 28}
-          className="pointer-events-none absolute left-1/2 top-0 z-10 h-[138px] w-[180px] -translate-x-1/2"
-        />
-        <div className="w-full rounded-[14px] border border-line/70 bg-card shadow-card p-8 pt-10 shadow-lg">
+        <div
+          data-animate="form-card"
+          className="w-full max-w-sm rounded-[14px] border border-line/70 bg-card shadow-card p-8 shadow-lg"
+        >
           <div className="flex flex-col items-center text-center">
-            <h2 className="font-display text-xl font-semibold text-ink">
+            <LogoBadge size="h-12 w-12" />
+            <h2 className="mt-4 font-display text-xl font-semibold text-ink">
               GAINS · {portal === "teacher" ? "Teacher" : "Student"} Portal
             </h2>
           </div>
@@ -267,7 +247,6 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    {...emailFocus}
                   />
                 </label>
 
@@ -291,7 +270,6 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  {...emailFocus}
                 />
               </label>
               <label className="flex flex-col gap-1">
@@ -303,20 +281,10 @@ export default function LoginPage() {
                     minLength={6}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    onFocus={() => setFocused("password")}
-                    onBlur={(e) => {
-                      // Clicking the show/hide eye keeps Tarsi's hands up.
-                      if (!e.relatedTarget?.hasAttribute("data-password-toggle")) setFocused(null);
-                    }}
                     className="w-full pr-10"
                   />
                   <button
                     type="button"
-                    data-password-toggle=""
-                    onFocus={() => setFocused("password")}
-                    onBlur={() => setFocused(null)}
-                    // Keep the caret in the password field when clicked.
-                    onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted hover:text-ink"
@@ -388,7 +356,6 @@ export default function LoginPage() {
           <p className="mt-6 text-center text-xs text-ink/40">
             GAINS · {portal === "teacher" ? "Teacher" : "Student"} Portal. All rights reserved.
           </p>
-        </div>
         </div>
       </div>
     </main>
