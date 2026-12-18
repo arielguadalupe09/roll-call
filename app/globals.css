@@ -409,3 +409,141 @@ h2 {
 .logo-shadow img {
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
 }
+
+/* Tarsi, the mascot (app/_components/tarsi.tsx). The hand positions are
+   state, not motion, so they apply with reduced motion too; everything
+   that moves on its own is under no-preference. */
+.tarsi .tarsi-hand-l,
+.tarsi .tarsi-hand-r,
+.tarsi .tarsi-eyes,
+.tarsi .tarsi-head,
+.tarsi .tarsi-wave,
+.tarsi .tarsi-ear-r {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tarsi-shy .tarsi-hand-l,
+.tarsi-peek .tarsi-hand-l {
+  transform: translate(22px, -72px) scale(1.55);
+}
+
+.tarsi-shy .tarsi-hand-r,
+.tarsi-peek .tarsi-hand-r {
+  transform: translate(-22px, -72px) scale(1.55);
+}
+
+/* Peeking: the left hand slides down off its eye. */
+.tarsi-peek .tarsi-hand-l {
+  transform: translate(12px, -30px) scale(1.3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tarsi {
+    animation: tarsi-rise 0.6s 0.2s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+  }
+  .tarsi .tarsi-hand-l,
+  .tarsi .tarsi-hand-r {
+    transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .tarsi .tarsi-head {
+    animation: tarsi-breathe 3.6s ease-in-out infinite;
+  }
+  .tarsi .tarsi-eyes {
+    animation: tarsi-blink 5s 1.5s infinite;
+  }
+  .tarsi .tarsi-ear-r {
+    animation: tarsi-twitch 7s 3s infinite;
+  }
+  .tarsi .tarsi-tassel {
+    transform-box: fill-box;
+    transform-origin: 0 0;
+    animation: tarsi-sway 3s ease-in-out infinite;
+  }
+  .tarsi .tarsi-wave {
+    transform-origin: 50% 100%;
+    animation: tarsi-wave 1.4s 0.9s ease-in-out both;
+  }
+  .tarsi-shy .tarsi-wave,
+  .tarsi-peek .tarsi-wave {
+    animation: none;
+  }
+}
+
+@keyframes tarsi-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tarsi-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+}
+
+@keyframes tarsi-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes tarsi-twitch {
+  0%,
+  90%,
+  100% {
+    transform: rotate(0);
+  }
+  93% {
+    transform: rotate(10deg);
+  }
+  96% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes tarsi-sway {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes tarsi-wave {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  20% {
+    transform: translate(24px, -58px) rotate(0);
+  }
+  35% {
+    transform: translate(24px, -58px) rotate(-16deg);
+  }
+  50% {
+    transform: translate(24px, -58px) rotate(14deg);
+  }
+  65% {
+    transform: translate(24px, -58px) rotate(-16deg);
+  }
+  80% {
+    transform: translate(24px, -58px) rotate(0);
+  }
+}
