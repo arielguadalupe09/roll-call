@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/app/_components/empty-state";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -424,7 +425,7 @@ export default function AssessmentRoster({
           );
         })}
         {assessments.length === 0 && (
-          <p className="text-muted">No {categoryLabel.toLowerCase()} yet.</p>
+          <EmptyState as="li" message={`No ${categoryLabel.toLowerCase()} yet.`} />
         )}
       </ul>
     </div>

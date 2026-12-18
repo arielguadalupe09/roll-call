@@ -468,6 +468,59 @@ h2 {
   .tarsi-peek .tarsi-wave {
     animation: none;
   }
+  .tarsi-figure .tarsi-wave-arm {
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+    animation: tarsi-wave-arm 1.6s 0.8s ease-in-out both;
+  }
+  .tarsi-sleep .tarsi-body,
+  .tarsi-sleep .tarsi-head {
+    transform-box: view-box;
+    transform-origin: 120px 250px;
+    animation: tarsi-snooze 4s ease-in-out infinite;
+  }
+  .tarsi-sleep .tarsi-z {
+    animation: tarsi-z 4s ease-in-out infinite;
+  }
+  .tarsi-sleep .tarsi-z-2 {
+    animation-delay: 1s;
+  }
+}
+
+@keyframes tarsi-wave-arm {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25%,
+  75% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes tarsi-snooze {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025, 0.985);
+  }
+}
+
+@keyframes tarsi-z {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
 }
 
 @keyframes tarsi-rise {

@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/app/_components/empty-state";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -127,7 +128,7 @@ export default function MaterialsClient({
           </li>
         ))}
         {materials.length === 0 && (
-          <p className="text-muted">No materials yet.</p>
+          <EmptyState as="li" message="No materials yet." />
         )}
       </ul>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/app/_components/empty-state";
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
@@ -107,7 +108,7 @@ export function SessionTrendChart({
     return (
       <div>
         {header}
-        <p className="text-sm text-muted">No sessions recorded yet.</p>
+        <EmptyState compact message="No sessions recorded yet." />
       </div>
     );
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/app/_components/empty-state";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { formatDateLabel } from "@/lib/date";
 import { gradeDescriptive } from "@/lib/dhvsu-grade";
@@ -582,7 +583,7 @@ export default function StudentProfilePage() {
       defaultOpen
     >
       {profile.attendanceEntries.length === 0 ? (
-        <p className="text-sm text-muted">No sessions recorded yet.</p>
+        <EmptyState compact message="No sessions recorded yet." />
       ) : (
         <ul className="flex flex-col gap-1.5">
           {[...profile.attendanceEntries].reverse().map((entry) => {
@@ -847,7 +848,7 @@ export default function StudentProfilePage() {
                   subtitle={`${profile.videoLectures.length} posted`}
                 >
                   {profile.videoLectures.length === 0 ? (
-                    <p className="text-sm text-muted">No lectures posted yet.</p>
+                    <EmptyState compact message="No lectures posted yet." />
                   ) : (
                     <ul className="flex flex-col gap-4">
                       {profile.videoLectures.map((lecture) => (
@@ -885,7 +886,7 @@ export default function StudentProfilePage() {
                   subtitle={`${profile.assignments.length} assigned`}
                 >
                   {profile.assignments.length === 0 ? (
-                    <p className="text-sm text-muted">No assignments yet.</p>
+                    <EmptyState compact message="No assignments yet." />
                   ) : (
                     <ul className="flex flex-col gap-4">
                       {profile.assignments.map((a) => {
@@ -992,7 +993,7 @@ export default function StudentProfilePage() {
                   }).length} available`}
                 >
                   {profile.exams.length === 0 ? (
-                    <p className="text-sm text-muted">No exams posted yet.</p>
+                    <EmptyState compact message="No exams posted yet." />
                   ) : (
                     <ul className="flex flex-col gap-3">
                       {profile.exams.map((exam) => {

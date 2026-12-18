@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import EmptyState from "@/app/_components/empty-state";
 import type { AssignmentClass, ClassRow, Submission } from "@/lib/types";
 import { CardRow } from "@/app/_components/card-row";
 import { StatusPill } from "@/app/_components/status-pill";
@@ -97,7 +98,7 @@ export default async function GradebookLandingPage() {
               />
             );
           })}
-          {classList.length === 0 && <p className="text-muted">No classes yet.</p>}
+          {classList.length === 0 && <EmptyState pose="hello" message="No classes yet." />}
         </div>
       </div>
     </div>

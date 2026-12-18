@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/app/_components/empty-state";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -322,7 +323,7 @@ export default function OnlineExamPanel({
             </div>
           </li>
         ))}
-        {exams.length === 0 && <p className="text-muted">No online {EXAM_KIND_LABEL[kind].toLowerCase()} yet.</p>}
+        {exams.length === 0 && <EmptyState as="li" compact message={`No online ${EXAM_KIND_LABEL[kind].toLowerCase()} yet.`} />}
       </ul>
     </div>
   );

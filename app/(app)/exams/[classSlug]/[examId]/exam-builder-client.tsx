@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/app/_components/empty-state";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { ExamOption, ExamQuestion, QuestionType } from "@/lib/types";
@@ -557,7 +558,7 @@ export default function ExamBuilderClient({
             </div>
           </li>
         ))}
-        {questions.length === 0 && <p className="text-muted">No questions yet.</p>}
+        {questions.length === 0 && <EmptyState as="li" message="No questions yet." />}
       </ul>
     </div>
   );

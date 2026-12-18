@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import EmptyState from "@/app/_components/empty-state";
 import { createClient, getUser, getTeacherRow } from "@/lib/supabase/server";
 import type { Attendance, ClassRow, GradingConfig, ScheduleEntry, Student } from "@/lib/types";
 import {
@@ -343,9 +344,10 @@ export default async function DashboardPage() {
           >
             <ClassList stats={stats} />
             {classList.length === 0 && (
-              <p className="mt-3 text-muted">
-                No classes yet. Add your first one with New class, at the top.
-              </p>
+              <EmptyState
+                pose="hello"
+                message="No classes yet. Add your first one with New class, at the top."
+              />
             )}
           </CollapsibleSection>
         </div>

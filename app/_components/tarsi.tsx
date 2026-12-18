@@ -1,20 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { CREAM, FUR, OUTLINE, TarsiHead } from "./tarsi-art";
 
-// Tarsi, the GAINS mascot: a Philippine tarsier in the school's cap.
-// This is the "peeking" pose, drawn to sit on the top edge of a card. Its
-// hands grip the edge at the bottom of the drawing (y ~172 of 184).
-// Cap and eyes use the palette tokens, so Admin -> Appearance recolors
-// them. The fur tones are the mascot's own and don't follow the palette.
-// The motion lives in globals.css (".tarsi ..."), and all of it is off
-// under prefers-reduced-motion.
-
-const FUR = "#b07a3c";
-const FACE = "#dcae6e";
-const CREAM = "#f1dcb0";
-const EAR = "#e9b48a";
-const OUTLINE = "#5a3a1c";
+// Tarsi peeking over the top edge of a card (the login page). Its hands
+// grip the edge at the bottom of the drawing (y ~172 of 184). The drawing
+// itself is shared with the other poses in tarsi-art.tsx.
 
 export type TarsiMood = "idle" | "watching" | "shy" | "peek";
 
@@ -48,10 +39,6 @@ function Hand({ cx, side }: { cx: number; side: "l" | "r" }) {
       </g>
     </g>
   );
-}
-
-function Eye({ cx }: { cx: number }) {
-  return <circle cx={cx} cy={104} r={27} fill="#fffaf0" stroke={OUTLINE} strokeWidth={3} />;
 }
 
 export default function Tarsi({ mood = "idle", progress = 0, className = "" }: Props) {
@@ -105,53 +92,7 @@ export default function Tarsi({ mood = "idle", progress = 0, className = "" }: P
       aria-label="Tarsi, the GAINS mascot"
       className={`tarsi tarsi-${mood} ${className}`}
     >
-      <g className="tarsi-head">
-        <g className="tarsi-ear tarsi-ear-l">
-          <ellipse cx={62} cy={62} rx={24} ry={30} transform="rotate(-24 62 62)" fill={FUR} stroke={OUTLINE} strokeWidth={3.5} />
-          <ellipse cx={63} cy={65} rx={13} ry={19} transform="rotate(-24 63 65)" fill={EAR} />
-        </g>
-        <g className="tarsi-ear tarsi-ear-r">
-          <ellipse cx={178} cy={62} rx={24} ry={30} transform="rotate(24 178 62)" fill={FUR} stroke={OUTLINE} strokeWidth={3.5} />
-          <ellipse cx={177} cy={65} rx={13} ry={19} transform="rotate(24 177 65)" fill={EAR} />
-        </g>
-        <circle cx={120} cy={104} r={64} fill={FUR} stroke={OUTLINE} strokeWidth={3.5} />
-        <ellipse cx={120} cy={112} rx={54} ry={48} fill={FACE} />
-
-        <g className="tarsi-eyes">
-          <Eye cx={94} />
-          <Eye cx={146} />
-          <g ref={pupilsRef}>
-            {[97, 143].map((cx) => (
-              <g key={cx}>
-                <circle cx={cx} cy={106} r={20} fill="var(--gold)" />
-                <circle cx={cx} cy={106} r={12} fill="var(--navy)" />
-                <circle cx={cx - 6} cy={99} r={5} fill="#fff" />
-                <circle cx={cx + 6} cy={112} r={2.2} fill="#fff" />
-              </g>
-            ))}
-          </g>
-        </g>
-
-        <path d="M114 133 Q120 129 126 133 Q120 139 114 133 Z" fill={OUTLINE} />
-        <path
-          className="tarsi-mouth"
-          d="M110 145 Q120 153 130 145"
-          fill="none"
-          stroke={OUTLINE}
-          strokeWidth={3}
-          strokeLinecap="round"
-        />
-
-        <g transform="rotate(-10 120 44)">
-          <path d="M88 44 L152 44 L152 62 Q120 70 88 62 Z" fill="var(--navy-soft)" stroke="var(--navy)" strokeWidth={2.5} />
-          <polygon points="120,22 182,38 120,54 58,38" fill="var(--navy)" stroke="var(--navy)" strokeWidth={2.5} strokeLinejoin="round" />
-          <circle cx={120} cy={38} r={3.5} fill="var(--gold)" />
-          <g className="tarsi-tassel">
-            <path d="M120 38 L174 42 L176 70" fill="none" stroke="var(--gold)" strokeWidth={3} strokeLinecap="round" />
-            <rect x={171} y={68} width={10} height={15} rx={3} fill="var(--gold)" />
-          </g>
-        </g>
-      </g>
+      <TarsiHead pupilsRef={pupilsRef} />
 
       <Hand cx={72} side="l" />
       <Hand cx={168} side="r" />

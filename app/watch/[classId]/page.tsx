@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import EmptyState from "@/app/_components/empty-state";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { VideoLecture } from "@/lib/types";
 import Button from "@/app/_components/button";
@@ -45,7 +46,7 @@ export default async function WatchPage({
         <p className="mt-1 text-muted">Video lectures</p>
 
         {withUrls.length === 0 && (
-          <p className="mt-8 text-muted">No lectures have been posted for this class yet.</p>
+          <EmptyState className="mt-8" message="No lectures have been posted for this class yet." />
         )}
 
         <ul className="mt-6 flex flex-col gap-6">

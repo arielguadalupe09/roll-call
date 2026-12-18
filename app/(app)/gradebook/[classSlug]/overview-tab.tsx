@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import EmptyState from "@/app/_components/empty-state";
 import type {
   Assessment,
   AssessmentScore,
@@ -992,9 +993,10 @@ export default function OverviewTab({
           </TableBody>
         </Table>
         {!hasAnyColumns && (
-          <p className="mt-3 text-muted">
-            No quizzes, activities, recitations, or major exams recorded yet.
-          </p>
+          <EmptyState
+            compact
+            message="No quizzes, activities, recitations, or major exams recorded yet."
+          />
         )}
       </CollapsibleSection>
     </div>

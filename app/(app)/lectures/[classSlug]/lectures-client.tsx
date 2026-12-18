@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/app/_components/empty-state";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -458,7 +459,7 @@ export default function LecturesClient({
             </div>
           </li>
         ))}
-        {lectures.length === 0 && <p className="text-muted">No lectures posted yet.</p>}
+        {lectures.length === 0 && <EmptyState as="li" message="No lectures posted yet." />}
       </ul>
     </div>
   );

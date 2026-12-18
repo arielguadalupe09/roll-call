@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/app/_components/empty-state";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -106,7 +107,7 @@ export default function AnnouncementsClient({
           </li>
         ))}
         {announcements.length === 0 && (
-          <p className="text-muted">No announcements yet.</p>
+          <EmptyState as="li" message="No announcements yet." />
         )}
       </ul>
     </div>

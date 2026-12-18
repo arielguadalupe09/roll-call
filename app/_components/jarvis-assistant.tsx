@@ -15,6 +15,7 @@ import {
 } from "@/lib/voice-commands";
 import { describeClassAliases, forgetClassAliases, getClassAliases, rememberClassAlias } from "@/lib/voice-memory";
 import Button from "./button";
+import { TarsiMark } from "./tarsi-art";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 type AmbiguousCommand = Extract<VoiceCommand, { type: "class-ambiguous" }>;
@@ -262,8 +263,8 @@ export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
         <div className="flex h-[28rem] w-80 flex-col overflow-hidden rounded-[14px] border border-line bg-paper shadow-lg">
           <div className="flex items-center justify-between gap-2 border-b border-line/40 bg-navy px-3 py-2.5">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold text-navy">
-                <WaveformIcon className="h-4 w-4" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-soft">
+                <TarsiMark className="h-8 w-8" />
               </span>
               <div>
                 <p className="text-sm font-semibold text-card">Jarvis</p>
@@ -281,7 +282,15 @@ export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
 
           <div className="subtle-scroll flex-1 space-y-2 overflow-y-auto px-3 py-3">
             {messages.map((m) => (
-              <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div
+                key={m.id}
+                className={`flex items-end gap-1.5 ${m.role === "user" ? "justify-end" : "justify-start"}`}
+              >
+                {m.role !== "user" && (
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold-soft">
+                    <TarsiMark className="h-6 w-6" />
+                  </span>
+                )}
                 <div
                   className={`max-w-[85%] whitespace-pre-line rounded-lg px-3 py-1.5 text-sm ${
                     m.role === "user" ? "bg-gold text-navy" : "bg-navy text-card"
@@ -338,25 +347,11 @@ export default function JarvisAssistant({ classes }: { classes: ClassRow[] }) {
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close Jarvis" : "Chat with Jarvis"}
         title={open ? "Close Jarvis" : "Chat with Jarvis"}
-        className="flex h-14 w-14 items-center justify-center rounded-full border border-line/40 bg-gold text-navy shadow-lg transition hover:brightness-110"
+        className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-gold bg-gold-soft text-navy shadow-lg transition hover:scale-105"
       >
-        {open ? <CloseIcon className="h-6 w-6" /> : <WaveformIcon className="h-6 w-6" />}
+        {open ? <CloseIcon className="h-6 w-6" /> : <TarsiMark className="h-12 w-12" />}
       </button>
     </div>
-  );
-}
-
-function WaveformIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <polyline
-        points="1,12 4,12 5,7 6,17 7,12 8,9 9,15 10,12 11,3 12,21 13,7 14,15 15,10 16,14 17,12 18,9 19,15 20,12 23,12"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/app/_components/empty-state";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Conversation, ConversationParticipant, Message, MessageReaction, TeacherOption } from "@/lib/types";
@@ -748,15 +749,15 @@ export default function MessagesClient({
               );
             })}
             {filteredConversationRows.length === 0 && (
-              <p className="px-3 py-6 text-center text-sm text-muted">No conversations yet.</p>
+              <EmptyState compact message="No conversations yet." />
             )}
           </div>
         </div>
 
         <div className="flex min-h-0 flex-col">
           {!selectedConversationId || !selectedMeta ? (
-            <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-muted">
-              Select a conversation, or start a new one.
+            <div className="flex flex-1 items-center justify-center px-6">
+              <EmptyState pose="hello" message="Select a conversation, or start a new one." />
             </div>
           ) : (
             <>
@@ -829,7 +830,7 @@ export default function MessagesClient({
 
               <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
                 {threadMessages.length === 0 && (
-                  <p className="py-6 text-center text-sm text-muted">No messages yet. Say hello.</p>
+                  <EmptyState compact pose="hello" message="No messages yet. Say hello." />
                 )}
                 {groupByDate(threadMessages).map(([dateLabel, dayMessages]) => (
                   <div key={dateLabel}>

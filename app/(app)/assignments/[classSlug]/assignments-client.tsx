@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/app/_components/empty-state";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -375,7 +376,7 @@ export default function AssignmentsClient({
             </li>
           ))}
           {assignments.length === 0 && (
-            <p className="text-muted">No assignments yet.</p>
+            <EmptyState as="li" message="No assignments yet." />
           )}
         </ul>
       </div>
