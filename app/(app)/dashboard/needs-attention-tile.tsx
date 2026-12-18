@@ -5,7 +5,10 @@ import { useEffect, useState } from "react";
 import type { AttentionItem } from "@/lib/dashboard-insights";
 import { formatMissed } from "@/lib/absence-risk";
 import { TarsiFigure } from "@/app/_components/tarsi-art";
+import { TileIcon } from "@/app/_components/tile-icon";
 import FaRemindButton from "./classes/[classSlug]/fa-remind-button";
+
+const ICON_ALERT = "M8 2.5 14 13H2L8 2.5zM8 6.5v3M8 11.2v.1";
 
 const SHOWN = 3;
 
@@ -31,8 +34,13 @@ export default function NeedsAttentionTile({ items, reminders }: { items: Attent
     <div className="relative flex w-full flex-col rounded-[14px] border border-line/70 bg-card p-5 shadow-card">
       <div className="flex h-8 items-center justify-between gap-2">
         <p className="text-sm font-medium text-muted">Needs Attention</p>
-        {/* Tarsi's "Heads up" pose, or asleep when nobody is at risk. */}
-        <TarsiFigure pose={total > 0 ? "worried" : "sleep"} className="-my-3 h-14 w-[50px] shrink-0" />
+        {/* The same small icon as the other KPI cards; Tarsi only shows up
+            asleep when nobody is at risk (the worried pose is in "View all"). */}
+        {total > 0 ? (
+          <TileIcon path={ICON_ALERT} tone="danger" />
+        ) : (
+          <TarsiFigure pose="sleep" className="-my-3 h-14 w-[50px] shrink-0" />
+        )}
       </div>
       <p
         className={`mt-3 font-display text-3xl font-semibold tabular-nums tracking-tight ${total > 0 ? "text-danger" : "text-ink"}`}

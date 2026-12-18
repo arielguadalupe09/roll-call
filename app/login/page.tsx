@@ -138,12 +138,11 @@ export default function LoginPage() {
       <div className="relative flex flex-col justify-center overflow-hidden bg-navy px-8 py-16 sm:px-14 md:w-1/2 md:py-0 xl:pl-[max(240px,calc(24.5vh+40px))]">
         <TarsiOnBamboo className="pointer-events-none absolute inset-y-0 left-0 hidden h-full xl:block" />
         <div className="relative">
-          <div data-animate="left-item">
-            <LogoBadge />
-          </div>
+          {/* No logo here: the sign-in card shows it, and Tarsi's bubble leads
+              into the heading instead. */}
           <span
             data-animate="left-item"
-            className="mt-6 inline-block rounded-full border border-line/40 px-3 py-1 text-xs text-card/70"
+            className="inline-block rounded-full border border-line/40 px-3 py-1 text-xs text-card/70"
           >
             {portal === "teacher" ? "Teacher" : "Student"} portal
           </span>
